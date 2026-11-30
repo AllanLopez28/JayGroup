@@ -9,13 +9,18 @@ export const heroClips: HeroClip[] = [
   },
   {
     id: "99-fleet-01",
-    src: "/videos/99FleetPl.mp4",
+    src: "/videos/99FleetPl-trimed.mp4",
     buildingId: "99-fleet",
   },
   {
-    id: "the-fleet-02",
-    src: "/videos/TheFleetBrooklyn.mp4",
-    buildingId: "the-fleet",
+    id: "sunrose-01",
+    src: "/videos/SunroseTower.mp4",
+    buildingId: "sunrose",
+  },
+  {
+    id: "dome-01",
+    src: "/videos/TheDome.mp4",
+    buildingId: "dome",
   },
 ];
 
