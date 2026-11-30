@@ -22,6 +22,11 @@ export const heroClips: HeroClip[] = [
     src: "/videos/TheDome.mp4",
     buildingId: "dome",
   },
+  {
+    id: "inwood-01",
+    src: "/videos/Inwood%20Living.mp4",
+    buildingId: "inwood",
+  },
 ];
 
 export const heroContent = {
