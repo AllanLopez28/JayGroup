@@ -1,9 +1,36 @@
+import { PayNowButton } from "@/components/portal/PayNowButton";
 import { EmptyState, StatusPill } from "@/components/portal/ui";
 import type { PortalRequestRecord } from "@/lib/portal/repository";
 
 export interface RequestListProps {
   requests: readonly PortalRequestRecord[];
   kind?: "key" | "booking";
+}
+
+function pillToneFor(
+  item: PortalRequestRecord
+): "ok" | "pend" | "err" | "muted" {
+  switch (item.lifecycleStatus) {
+    case "paid_pending_pickup":
+    case "approved":
+      return "ok";
+    case "declined":
+    case "payment_not_completed":
+      return "err";
+    case "cancelled":
+    case "refunded":
+      return "muted";
+    default:
+      return "pend";
+  }
+}
+
+function needsPaymentAction(item: PortalRequestRecord): boolean {
+  return (
+    Boolean(item.paymentId) &&
+    (item.lifecycleStatus === "pending_payment" ||
+      item.lifecycleStatus === "payment_not_completed")
+  );
 }
 
 export function RequestList({ requests, kind }: RequestListProps) {
@@ -30,7 +57,12 @@ export function RequestList({ requests, kind }: RequestListProps) {
             <b>{item.title}</b>
             <small>{item.meta}</small>
           </span>
-          <StatusPill tone="pend">{item.status}</StatusPill>
+          <div className="rp-req-right">
+            <StatusPill tone={pillToneFor(item)}>{item.status}</StatusPill>
+            {needsPaymentAction(item) && (
+              <PayNowButton requestId={item.id} label="Pay now" />
+            )}
+          </div>
         </li>
       ))}
     </ul>

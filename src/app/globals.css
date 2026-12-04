@@ -5492,6 +5492,24 @@
   background: var(--color-portal-warn-bg);
 }
 
+.rp-status.is-err {
+  color: var(--color-danger);
+  background: var(--color-portal-danger-bg);
+}
+
+.rp-status.is-muted {
+  color: var(--color-portal-slate);
+  background: var(--color-portal-tint);
+}
+
+.rp-req-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: none;
+}
+
 /* overview announcements card */
 .rp-ann-card {
   display: block;
@@ -7279,15 +7297,54 @@
 /* demo panel (dev + mock only) */
 .rp-demo-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 10px;
   background: #fff8e8;
   border-bottom: 1px solid #ecd9ae;
   padding: 8px 18px;
   font-size: 13px;
   color: #6b4c12;
+}
+
+.rp-demo-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rp-demo-payments {
+  border-top: 1px solid #ecd9ae;
+  padding-top: 8px;
+}
+
+.rp-demo-payments-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rp-demo-payments-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.rp-demo-payments-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  background: rgb(255 255 255 / 0.7);
+  border: 1px solid #ecd9ae;
+  border-radius: 6px;
+  padding: 6px 10px;
 }
 
 .rp-demo-bar select,

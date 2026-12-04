@@ -15,6 +15,7 @@ export interface TermsConsentDialogProps {
   formattedTime: string;
   guests: string;
   totalCents: number;
+  approvalDays: number;
   agreement: LoungeAgreementData;
   isSubmitting: boolean;
   serverError?: string;
@@ -30,6 +31,7 @@ export function TermsConsentDialog({
   formattedTime,
   guests,
   totalCents,
+  approvalDays,
   agreement,
   isSubmitting,
   serverError,
@@ -50,12 +52,18 @@ export function TermsConsentDialog({
   }, [open]);
 
   const handleClose = () => {
+    if (isSubmitting) {
+      return;
+    }
     setChecked(false);
     setConsentError(false);
     onClose();
   };
 
   const handleConfirmClick = () => {
+    if (isSubmitting) {
+      return;
+    }
     if (!checked) {
       setConsentError(true);
       checkboxRef.current?.focus();
@@ -70,6 +78,7 @@ export function TermsConsentDialog({
       labelledBy="rp-terms-modal-title"
       describedBy="rp-terms-modal-desc"
       className="rp-terms-dialog"
+      preventClose={isSubmitting}
       onClose={handleClose}
     >
       <header className="flex shrink-0 items-start justify-between gap-4 border-b border-portal-line px-7 pb-5 pt-6">
@@ -84,8 +93,9 @@ export function TermsConsentDialog({
         <button
           type="button"
           onClick={handleClose}
+          disabled={isSubmitting}
           aria-label="Close terms and conditions"
-          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-portal-line bg-white text-portal-night"
+          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-portal-line bg-white text-portal-night disabled:cursor-not-allowed disabled:opacity-50"
         >
           <PortalIcon name="close" size={18} />
         </button>
@@ -206,6 +216,7 @@ export function TermsConsentDialog({
             ref={checkboxRef}
             type="checkbox"
             checked={checked}
+            disabled={isSubmitting}
             aria-describedby="rp-consent-error"
             onChange={(e) => {
               setChecked(e.target.checked);
@@ -232,6 +243,14 @@ export function TermsConsentDialog({
           </p>
         )}
 
+        {isLounge && (
+          <p className="m-0 mt-3 rounded-[8px] border border-portal-line bg-portal-tint px-3.5 py-2.5 text-xs leading-[1.5] text-portal-slate">
+            We&apos;ll place a hold of {formatMoneyCents(totalCents)} on your
+            card. You&apos;re only charged if The Fleet approves your
+            reservation within {approvalDays} days.
+          </p>
+        )}
+
         <div className="mt-4 flex flex-wrap justify-end gap-3">
           <button
             type="button"
@@ -245,9 +264,14 @@ export function TermsConsentDialog({
             type="button"
             className="rp-btn is-sm"
             disabled={isSubmitting}
+            aria-busy={isSubmitting}
             onClick={handleConfirmClick}
           >
-            {isSubmitting ? "Confirming..." : "Confirm reservation"}
+            {isSubmitting
+              ? isLounge
+                ? "Opening secure checkout…"
+                : "Confirming..."
+              : "Confirm reservation"}
           </button>
         </div>
       </footer>

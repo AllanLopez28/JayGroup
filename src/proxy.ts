@@ -2,8 +2,17 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const SESSION_COOKIE_NAME = "jg_session";
 const LOGIN_PATH = "/resident-portal/login";
+const PUBLIC_API_PREFIXES = ["/api/stripe/webhook"];
 
 export function proxy(request: NextRequest) {
+  if (
+    PUBLIC_API_PREFIXES.some((prefix) =>
+      request.nextUrl.pathname.startsWith(prefix)
+    )
+  ) {
+    return NextResponse.next();
+  }
+
   const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
   if (hasSessionCookie) {
     return NextResponse.next();
@@ -15,6 +24,8 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(loginUrl);
 }
 
+// Note: /api/stripe/webhook is intentionally excluded from the matcher because
+// Stripe webhooks authenticate via stripe-signature rather than a resident cookie.
 export const config = {
   matcher: ["/resident-portal/dashboard/:path*"],
 };

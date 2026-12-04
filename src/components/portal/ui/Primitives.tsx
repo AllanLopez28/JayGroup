@@ -72,7 +72,7 @@ export function StatusPill({
   tone,
   children,
 }: {
-  tone: "ok" | "pend";
+  tone: "ok" | "pend" | "err" | "muted";
   children: ReactNode;
 }) {
   return <span className={`rp-status is-${tone}`}>{children}</span>;

@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { PayNowButton } from "@/components/portal/PayNowButton";
 import { RequestList } from "@/components/portal/RequestList";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
 import { Alert, Button, Card } from "@/components/portal/ui";
@@ -12,12 +14,20 @@ import {
 } from "@/lib/portal/actions";
 import type { PortalRequestRecord } from "@/lib/portal/repository";
 
+export interface ExtraKeyCheckoutBanner {
+  kind: "paid" | "pending" | "cancelled";
+  title: string;
+  detail?: string;
+  requestId?: string;
+}
+
 export interface ExtraKeyFormProps {
   keyTypes: readonly PortalKeyType[];
   feePerKeyCents: number;
   minQty: number;
   maxQty: number;
   requests: readonly PortalRequestRecord[];
+  checkoutBanner?: ExtraKeyCheckoutBanner;
 }
 
 function QuantityStepper({
@@ -98,8 +108,8 @@ function KeyRequestSummary({
         <b>{formatMoneyCents(feePerKeyCents * quantity, true)}</b>
       </div>
       <p className="rp-muted" style={{ fontSize: 13.5, margin: "8px 0 0" }}>
-        Added to your next rent statement. Ready for pickup at the management
-        office within 2 business days.
+        Paid securely at checkout. Ready for pickup at the management office
+        within 2 business days.
       </p>
     </Card>
   );
@@ -113,12 +123,27 @@ export function ExtraKeyForm({
   minQty,
   maxQty,
   requests,
+  checkoutBanner,
 }: ExtraKeyFormProps) {
+  const router = useRouter();
   const [selectedType, setSelectedType] = useState<PortalKeyType["id"]>(
     keyTypes[0].id
   );
   const [quantity, setQuantity] = useState(minQty);
   const [reason, setReason] = useState("");
+  const retryCountRef = useRef(0);
+
+  // Short client retry if resident returned from Checkout before webhook/confirmation settled.
+  useEffect(() => {
+    if (checkoutBanner?.kind !== "pending" || retryCountRef.current >= 3) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      retryCountRef.current += 1;
+      router.refresh();
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [checkoutBanner?.kind, router]);
 
   const [state, formAction, isPending] = useActionState(
     async (prev: ExtraKeyActionState, fd: FormData) => {
@@ -149,10 +174,30 @@ export function ExtraKeyForm({
         </div>
       </div>
 
-      {state.status === "ok" && state.requestTitle && (
-        <Alert kind="ok" title={`Request sent: ${state.requestTitle}`}>
-          We&apos;ll email you when it&apos;s ready for pickup at the management
-          office.
+      {checkoutBanner?.kind === "paid" && (
+        <Alert kind="ok" title={checkoutBanner.title}>
+          {checkoutBanner.detail ??
+            "We'll let you know when it's ready for pickup at the management office."}
+        </Alert>
+      )}
+
+      {checkoutBanner?.kind === "pending" && (
+        <Alert kind="info" title={checkoutBanner.title}>
+          We&apos;re checking your payment status with Stripe. This page will
+          update shortly.
+        </Alert>
+      )}
+
+      {checkoutBanner?.kind === "cancelled" && (
+        <Alert kind="warn" title={checkoutBanner.title}>
+          {checkoutBanner.requestId && (
+            <div style={{ marginTop: 10 }}>
+              <PayNowButton
+                requestId={checkoutBanner.requestId}
+                label="Pay now"
+              />
+            </div>
+          )}
         </Alert>
       )}
 
@@ -175,6 +220,7 @@ export function ExtraKeyForm({
                       name="keyType"
                       value={kt.id}
                       checked={selectedType === kt.id}
+                      disabled={isPending}
                       onChange={() => setSelectedType(kt.id)}
                     />
                     <span className="rp-opt-box">
@@ -216,16 +262,28 @@ export function ExtraKeyForm({
                 name="reason"
                 maxLength={300}
                 value={reason}
+                disabled={isPending}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="A spare set for my partner, who is moving in next month."
               />
             </div>
 
             <div className="rp-row is-ctas">
-              <Button type="submit" arrow disabled={isPending}>
-                {isPending ? "Sending..." : "Send request"}
+              <Button
+                type="submit"
+                arrow
+                disabled={isPending}
+                aria-busy={isPending}
+              >
+                {isPending ? "Opening secure checkout…" : "Send request"}
               </Button>
             </div>
+            <p
+              className="rp-muted"
+              style={{ fontSize: 13, margin: "10px 0 0" }}
+            >
+              You&apos;ll pay securely with Stripe — card, Apple Pay or Link.
+            </p>
           </form>
         </Card>
 

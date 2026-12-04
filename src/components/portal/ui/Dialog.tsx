@@ -8,6 +8,7 @@ export interface PortalDialogProps {
   labelledBy: string;
   describedBy?: string;
   className?: string;
+  preventClose?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
@@ -17,6 +18,7 @@ export function Dialog({
   labelledBy,
   describedBy,
   className = "rp-dialog",
+  preventClose = false,
   onClose,
   children,
 }: PortalDialogProps) {
@@ -58,10 +60,12 @@ export function Dialog({
       className={className}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        if (!preventClose) {
+          onClose();
+        }
       }}
       onClick={(event) => {
-        if (event.target !== dialogRef.current) {
+        if (preventClose || event.target !== dialogRef.current) {
           return;
         }
         const rect = dialogRef.current.getBoundingClientRect();

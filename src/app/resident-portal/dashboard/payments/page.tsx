@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Alert, Card, LinkButton } from "@/components/portal/ui";
+import { PayNowButton } from "@/components/portal/PayNowButton";
+import { Alert, Card, LinkButton, StatusPill } from "@/components/portal/ui";
 import { formatDateNY, formatMoneyCents } from "@/lib/clock";
 import { portalDemoData } from "@/lib/data/portal-demo";
+import { getPaymentRepository } from "@/lib/payments/repository";
 import { getPortalRepository } from "@/lib/portal/repository";
 
 export const metadata: Metadata = {
@@ -9,10 +11,42 @@ export const metadata: Metadata = {
 };
 
 export default async function ResidentDashboardPaymentsPage() {
-  const keyRequests = await getPortalRepository().listRequests("key");
-  const pendingTotalCents = keyRequests.reduce(
+  const residentId = portalDemoData.primaryResident.id;
+  const [keyRequests, payments] = await Promise.all([
+    getPortalRepository().listRequests("key", residentId),
+    getPaymentRepository().listForResident(residentId),
+  ]);
+
+  const paymentByRequestId = new Map(payments.map((p) => [p.requestId, p]));
+
+  // Only unpaid key requests remain in "Pending charges"; paid keys move to card history.
+  const pendingKeyRequests = keyRequests.filter((item) => {
+    const p = paymentByRequestId.get(item.id);
+    if (p) {
+      return (
+        p.status === "pending_payment" ||
+        p.status === "expired" ||
+        p.status === "failed"
+      );
+    }
+    return (
+      item.lifecycleStatus !== "paid_pending_pickup" &&
+      item.lifecycleStatus !== "refunded"
+    );
+  });
+
+  const pendingTotalCents = pendingKeyRequests.reduce(
     (sum, item) => sum + (item.feeCents ?? 0),
     0
+  );
+
+  const cardHistoryPayments = payments.filter(
+    (p) =>
+      p.status === "paid" ||
+      p.status === "captured" ||
+      p.status === "authorized" ||
+      p.status === "refunded" ||
+      p.status === "partially_refunded"
   );
 
   const rentFormatted = formatMoneyCents(
@@ -52,14 +86,94 @@ export default async function ResidentDashboardPaymentsPage() {
         </div>
       </div>
 
-      {keyRequests.length > 0 && (
+      {pendingKeyRequests.length > 0 && (
         <Alert
           kind="warn"
           title={`Pending charges: ${formatMoneyCents(pendingTotalCents, true)}`}
         >
-          {keyRequests.map((item) => item.title).join(", ")}. Added to your next
-          rent statement.
+          <ul
+            style={{
+              listStyle: "none",
+              margin: "8px 0 0",
+              padding: 0,
+              display: "grid",
+              gap: 8,
+            }}
+          >
+            {pendingKeyRequests.map((item) => (
+              <li
+                key={item.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  flexWrap: "wrap",
+                }}
+              >
+                <span>
+                  <strong>{item.title}</strong> — Payment pending
+                </span>
+                {item.paymentId && (
+                  <PayNowButton requestId={item.id} label="Pay now" />
+                )}
+              </li>
+            ))}
+          </ul>
         </Alert>
+      )}
+
+      {cardHistoryPayments.length > 0 && (
+        <div style={{ marginBottom: 20 }}>
+          <Card ariaLabelledBy="rp-card-history-title">
+            <p className="rp-lbl">Card payments</p>
+            <h2
+              className="rp-sec-t"
+              id="rp-card-history-title"
+              style={{ marginTop: 0 }}
+            >
+              Portal charges
+            </h2>
+            <ul className="rp-reqs">
+              {cardHistoryPayments.map((p) => {
+                const label =
+                  p.lineItems.map((li) => li.label).join(" + ") ||
+                  (p.purpose === "extra_key"
+                    ? "Extra key request"
+                    : "Space reservation");
+                const cardSuffix = p.cardLast4
+                  ? ` · ${p.cardBrand ? `${p.cardBrand.toUpperCase()} ` : ""}•••• ${p.cardLast4}`
+                  : "";
+                const statusInfo =
+                  p.status === "paid" || p.status === "captured"
+                    ? { text: "Paid by card", tone: "ok" as const }
+                    : p.status === "authorized"
+                      ? { text: "Card hold placed", tone: "pend" as const }
+                      : p.status === "partially_refunded"
+                        ? {
+                            text: `Partially refunded (${formatMoneyCents(p.refundedCents, true)})`,
+                            tone: "muted" as const,
+                          }
+                        : { text: "Refunded", tone: "muted" as const };
+
+                return (
+                  <li key={p.id}>
+                    <span>
+                      <b>{label}</b>
+                      <small>
+                        {formatMoneyCents(p.amountCents, true)}
+                        {cardSuffix}
+                      </small>
+                    </span>
+                    <StatusPill tone={statusInfo.tone}>
+                      {statusInfo.text}
+                    </StatusPill>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        </div>
       )}
 
       <Card>

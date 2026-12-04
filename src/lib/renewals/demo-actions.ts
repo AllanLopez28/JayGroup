@@ -7,6 +7,9 @@ import {
   RENEWAL_DEMO_CONSTANTS,
   createInitialRenewalOffer,
 } from "@/lib/data/renewals-demo";
+import { resetMockGatewayStore } from "@/lib/payments/mock-gateway";
+import { resetCheckoutRateLimit } from "@/lib/payments/rate-limit";
+import { getPaymentRepository } from "@/lib/payments/repository";
 import { getPortalRepository } from "@/lib/portal/repository";
 import { getRenewalRepository, isDemoPanelEnabled } from "@/lib/renewals";
 import {
@@ -246,6 +249,9 @@ export async function demoResetPortal(): Promise<{ ok: true }> {
   assertDemoEnabled();
   await getRenewalRepository().reset();
   await getPortalRepository().reset();
+  await getPaymentRepository().reset();
+  resetMockGatewayStore();
+  resetCheckoutRateLimit();
   revalidateAllPortal();
   return { ok: true };
 }

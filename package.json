@@ -4,21 +4,29 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:pay": "concurrently -n next,stripe -c cyan,magenta \"npm run dev\" \"npm run stripe:listen\"",
+    "stripe:listen": "node scripts/stripe-listen.mjs",
+    "stripe:secret": "node scripts/stripe-webhook-secret.mjs",
+    "stripe:setup": "node scripts/stripe-setup.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import ./scripts/register-ts-paths.mjs --test tests/payments.test.ts"
   },
   "dependencies": {
     "next": "16.2.9",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "server-only": "^0.0.1",
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "concurrently": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",

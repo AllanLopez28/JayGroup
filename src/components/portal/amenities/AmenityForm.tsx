@@ -1,11 +1,21 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import type { FormEvent } from "react";
+import { PayNowButton } from "@/components/portal/PayNowButton";
 import { BookingSummary } from "@/components/portal/amenities/BookingSummary";
 import { ReservationTermsPanel } from "@/components/portal/amenities/ReservationTermsPanel";
 import { TermsConsentDialog } from "@/components/portal/amenities/TermsConsentDialog";
+import { YourBookingsSection } from "@/components/portal/amenities/YourBookingsSection";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
+import { Alert } from "@/components/portal/ui";
 import { useBookingForm } from "@/hooks/useBookingForm";
 import { formatDateNY, formatHour24, formatMoneyCents } from "@/lib/clock";
 import type { LoungeAgreementData } from "@/lib/data/lounge-agreement";
@@ -18,6 +28,14 @@ import {
   requestAmenityBooking,
   type AmenityBookingActionState,
 } from "@/lib/portal/actions";
+import type { PortalRequestRecord } from "@/lib/portal/repository";
+
+export interface BookingCheckoutBanner {
+  kind: "authorized" | "pending" | "cancelled";
+  title: string;
+  detail?: string;
+  requestId?: string;
+}
 
 export interface AmenityFormProps {
   buildingName: string;
@@ -38,6 +56,9 @@ export interface AmenityFormProps {
   agreement: LoungeAgreementData;
   phone: string;
   phoneHref: string;
+  approvalDays: number;
+  bookings: readonly PortalRequestRecord[];
+  checkoutBanner?: BookingCheckoutBanner;
 }
 
 const initialState: AmenityBookingActionState = { status: "idle", seq: 0 };
@@ -61,7 +82,11 @@ export function AmenityForm({
   agreement,
   phone,
   phoneHref,
+  approvalDays,
+  bookings,
+  checkoutBanner,
 }: AmenityFormProps) {
+  const router = useRouter();
   const form = useBookingForm({
     spaces,
     defaultSpaceId,
@@ -73,12 +98,24 @@ export function AmenityForm({
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isTransitionPending, startTransition] = useTransition();
+  const retryCountRef = useRef(0);
 
   const dateRef = useRef<HTMLInputElement>(null);
   const startContainerRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const termsSectionRef = useRef<HTMLElement>(null);
   const termsHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (checkoutBanner?.kind !== "pending" || retryCountRef.current >= 3) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      retryCountRef.current += 1;
+      router.refresh();
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [checkoutBanner?.kind, router]);
 
   const [actionState, dispatchBooking, isActionPending] = useActionState(
     async (prev: AmenityBookingActionState, fd: FormData) => {
@@ -179,6 +216,32 @@ export function AmenityForm({
           {residentName} · {unitLabel}
         </span>
       </header>
+
+      {checkoutBanner?.kind === "authorized" && (
+        <Alert kind="ok" title={checkoutBanner.title}>
+          {checkoutBanner.detail}
+        </Alert>
+      )}
+
+      {checkoutBanner?.kind === "pending" && (
+        <Alert kind="info" title={checkoutBanner.title}>
+          We&apos;re confirming your card authorization with Stripe. This page
+          will update shortly.
+        </Alert>
+      )}
+
+      {checkoutBanner?.kind === "cancelled" && (
+        <Alert kind="warn" title={checkoutBanner.title}>
+          {checkoutBanner.requestId && (
+            <div style={{ marginTop: 10 }}>
+              <PayNowButton
+                requestId={checkoutBanner.requestId}
+                label="Pay now"
+              />
+            </div>
+          )}
+        </Alert>
+      )}
 
       {form.successTitle && (
         <div
@@ -384,6 +447,8 @@ export function AmenityForm({
         </div>
       </form>
 
+      <YourBookingsSection bookings={bookings} />
+
       {form.selectedSpace.pricing && (
         <ReservationTermsPanel
           headingRef={termsHeadingRef}
@@ -403,6 +468,7 @@ export function AmenityForm({
         formattedTime={form.formattedTime}
         guests={form.guests}
         totalCents={form.totalCents}
+        approvalDays={approvalDays}
         agreement={agreement}
         isSubmitting={isSubmitting}
         serverError={

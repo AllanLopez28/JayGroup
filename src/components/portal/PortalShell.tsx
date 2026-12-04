@@ -10,6 +10,8 @@ import { PortalDemoPanel } from "@/components/portal/PortalDemoPanel";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
 import { ToastProvider } from "@/components/sections/resident-portal/dashboard/ToastProvider";
 import type { PortalNavEntry } from "@/lib/data/portal-demo";
+import type { PaymentsMode } from "@/lib/env";
+import type { PaymentRecord } from "@/lib/payments/types";
 import type { PortalNotificationItem } from "@/lib/portal/notifications";
 import type { RenewalStage } from "@/lib/renewals/types";
 
@@ -24,6 +26,8 @@ export interface PortalShellProps {
   renewalNeedsAttention: boolean;
   renewalStage: RenewalStage;
   demoPanelEnabled: boolean;
+  demoPayments?: readonly PaymentRecord[];
+  paymentsMode?: PaymentsMode;
   buildingTeam: {
     phone: string;
     email: string;
@@ -43,6 +47,8 @@ export function PortalShell({
   renewalNeedsAttention,
   renewalStage,
   demoPanelEnabled,
+  demoPayments = [],
+  paymentsMode = "mock",
   buildingTeam,
   resident,
   notificationItems,
@@ -155,7 +161,13 @@ export function PortalShell({
   return (
     <ToastProvider>
       <div className={`rp-root ${drawerOpen ? "is-nav-open" : ""}`.trim()}>
-        {demoPanelEnabled && <PortalDemoPanel currentStage={renewalStage} />}
+        {demoPanelEnabled && (
+          <PortalDemoPanel
+            currentStage={renewalStage}
+            payments={demoPayments}
+            paymentsMode={paymentsMode}
+          />
+        )}
 
         <div
           className="rp-scrim"

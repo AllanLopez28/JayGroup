@@ -1,13 +1,53 @@
+export type KeyLifecycleStatus =
+  | "pending_payment"
+  | "paid_pending_pickup"
+  | "payment_not_completed"
+  | "refunded";
+
+export type BookingLifecycleStatus =
+  | "requested"
+  | "pending_payment"
+  | "pending_approval"
+  | "approved"
+  | "declined"
+  | "cancelled"
+  | "payment_not_completed";
+
+export type RequestLifecycleStatus =
+  | KeyLifecycleStatus
+  | BookingLifecycleStatus;
+
+export interface RequestAuditEntry {
+  at: string;
+  type: string;
+  actor: string;
+  note?: string;
+}
+
 export interface PortalRequestRecord {
   id: string;
   kind: "key" | "booking";
+  residentId?: string;
+  paymentId?: string;
   title: string;
   meta: string;
   status: string;
+  lifecycleStatus?: RequestLifecycleStatus;
   feeCents?: number;
+  refundedCents?: number;
   createdAtIso: string;
   agreementVersion?: string;
   agreementAcceptedAtIso?: string;
+  spaceId?: string;
+  eventDateIso?: string;
+  startHour?: number;
+  durationHours?: number;
+  guests?: string;
+  keyTypeId?: string;
+  quantity?: number;
+  approvalDeadlineIso?: string;
+  declineReason?: string;
+  audit?: RequestAuditEntry[];
 }
 
 export interface PortalFeedbackRecord {
@@ -21,8 +61,16 @@ export interface PortalFeedbackRecord {
 }
 
 export interface PortalRepository {
-  listRequests(kind?: "key" | "booking"): Promise<readonly PortalRequestRecord[]>;
+  listRequests(
+    kind?: "key" | "booking",
+    residentId?: string
+  ): Promise<readonly PortalRequestRecord[]>;
+  getRequest(id: string): Promise<PortalRequestRecord | null>;
   addRequest(record: PortalRequestRecord): Promise<void>;
+  updateRequest(
+    id: string,
+    updater: (current: PortalRequestRecord) => PortalRequestRecord
+  ): Promise<PortalRequestRecord | null>;
   addFeedback(record: PortalFeedbackRecord): Promise<void>;
   reset(): Promise<void>;
 }
@@ -47,12 +95,31 @@ function getPortalStore(): GlobalPortalStore {
 }
 
 const mockPortalRepository: PortalRepository = {
-  async listRequests(kind) {
-    const all = getPortalStore().requests;
-    return kind ? all.filter((r) => r.kind === kind) : all;
+  async listRequests(kind, residentId) {
+    let list = getPortalStore().requests;
+    if (kind) {
+      list = list.filter((r) => r.kind === kind);
+    }
+    if (residentId) {
+      list = list.filter((r) => !r.residentId || r.residentId === residentId);
+    }
+    return list;
+  },
+  async getRequest(id) {
+    return getPortalStore().requests.find((r) => r.id === id) ?? null;
   },
   async addRequest(record) {
     getPortalStore().requests.unshift(record);
+  },
+  async updateRequest(id, updater) {
+    const store = getPortalStore();
+    const index = store.requests.findIndex((r) => r.id === id);
+    if (index === -1) {
+      return null;
+    }
+    const next = updater(store.requests[index]);
+    store.requests[index] = next;
+    return next;
   },
   async addFeedback(record) {
     getPortalStore().feedback.unshift(record);
