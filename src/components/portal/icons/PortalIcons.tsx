@@ -39,7 +39,10 @@ export type PortalIconId =
   | "lounge"
   | "game"
   | "fitness"
-  | "arrow";
+  | "arrow"
+  | "megaphone"
+  | "droplet"
+  | "thermometer";
 
 export interface PortalIconProps extends SVGProps<SVGSVGElement> {
   name: PortalIconId;
@@ -324,6 +327,26 @@ export function PortalIcon({
       return (
         <svg {...base}>
           <path d="M4 12h16m-6-6 6 6-6 6" />
+        </svg>
+      );
+    case "megaphone":
+      return (
+        <svg {...base}>
+          <path d="M18 5v14l-7-4H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h5l7-4Z" />
+          <path d="M8 15v4" />
+        </svg>
+      );
+    case "droplet":
+      return (
+        <svg {...base}>
+          <path d="M12 3.5C12 3.5 6 10.2 6 14.5a6 6 0 0 0 12 0C18 10.2 12 3.5 12 3.5Z" />
+        </svg>
+      );
+    case "thermometer":
+      return (
+        <svg {...base}>
+          <path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z" />
+          <circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none" />
         </svg>
       );
   }

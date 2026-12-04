@@ -422,4 +422,49 @@ export const portalDemoData = {
     ] as const,
     maxLength: 1000,
   },
+  announcements: {
+    featured: {
+      badge: "Important · Rent policy",
+      amount: "$50",
+      amountNoteLine1: "Late fee after",
+      amountNoteLine2: "the 5th day",
+      title: "Rent is due on the 1st of every month",
+      description:
+        "Rent not received within 5 days of the due date is charged a $50 late fee on your next statement.",
+      nextDueLabel: "Jan 1, 2027",
+      autopayNote: "Autopay on",
+    },
+    items: [
+      {
+        id: "water-shutoff",
+        icon: "droplet" as const,
+        category: "Maintenance",
+        title: "Water shut-off · Tue, Dec 9, 10 AM – 2 PM",
+        description:
+          "Floors 10–16 for a scheduled riser repair. Please store water ahead of time.",
+        dateLabel: "Dec 3",
+        unread: true,
+      },
+      {
+        id: "office-hours",
+        icon: "calendar" as const,
+        category: "Office hours",
+        title: "Management office closed Dec 25 and Jan 1",
+        description:
+          "Rent payments and portal requests still work as usual on holidays.",
+        dateLabel: "Dec 2",
+        unread: true,
+      },
+      {
+        id: "heat-season",
+        icon: "thermometer" as const,
+        category: "Heat season",
+        title: "Heat is on through May 31",
+        description:
+          "No heat or hot water? Call the building team at (718) 963-0536.",
+        dateLabel: "Oct 1",
+        unread: false,
+      },
+    ],
+  },
 } as const;

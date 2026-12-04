@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { AnnouncementsCard } from "@/components/portal/AnnouncementsCard";
 import { RequestList } from "@/components/portal/RequestList";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
 import { Card, LinkButton } from "@/components/portal/ui";
@@ -143,44 +144,60 @@ export default async function ResidentDashboardOverviewPage() {
         </Card>
       </div>
 
-      <div className="rp-g2" style={{ marginTop: 20 }}>
+      <AnnouncementsCard
+        featured={portalDemoData.announcements.featured}
+        items={portalDemoData.announcements.items}
+      />
+
+      <div style={{ marginTop: 20 }}>
         <Card ariaLabelledBy="rp-req-title">
           <h2 className="rp-sec-t" id="rp-req-title">
             Your requests
           </h2>
           <RequestList requests={requests} />
         </Card>
+      </div>
 
-        <Card ariaLabelledBy="rp-team-title">
-          <h2 className="rp-sec-t" id="rp-team-title">
-            Building team
-          </h2>
-          <p className="rp-muted" style={{ margin: "0 0 12px", fontSize: 14.5 }}>
+      <footer className="rp-support-bar" aria-label="Resident support">
+        <div className="rp-support-info">
+          <p className="rp-support-lead">
             For questions about your apartment, rent or the building.
           </p>
-          <p style={{ margin: "0 0 2px" }}>
-            <b>{portalDemoData.buildingTeam.phone}</b>
-          </p>
-          <p style={{ margin: "0 0 16px" }}>
-            {portalDemoData.buildingTeam.email}
-          </p>
-          <div className="rp-row">
-            <LinkButton
-              href="/resident-portal/dashboard/documents"
-              variant="ghost"
-              size="sm"
+          <div className="rp-support-contact">
+            <a
+              href={portalDemoData.buildingTeam.phoneHref}
+              className="rp-support-phone"
             >
-              House rules &amp; guides
-            </LinkButton>
-            <Link
-              href="/resident-portal/dashboard/feedback"
-              className="rp-link"
+              {portalDemoData.buildingTeam.phone}
+            </a>
+            <span className="rp-support-dot" aria-hidden="true">
+              ·
+            </span>
+            <a
+              href={portalDemoData.buildingTeam.emailHref}
+              className="rp-support-email"
             >
-              Share feedback
-            </Link>
+              {portalDemoData.buildingTeam.email}
+            </a>
           </div>
-        </Card>
-      </div>
+        </div>
+
+        <div className="rp-support-actions">
+          <LinkButton
+            href="/resident-portal/dashboard/documents"
+            variant="ghost"
+            size="sm"
+          >
+            House rules &amp; guides
+          </LinkButton>
+          <Link
+            href="/resident-portal/dashboard/feedback"
+            className="rp-link"
+          >
+            Feedback
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }
