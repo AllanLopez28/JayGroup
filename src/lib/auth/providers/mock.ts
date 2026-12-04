@@ -1,6 +1,5 @@
 // DEMO ONLY — accepts any credentials. Replace with the real provider adapter.
 
-import { portalResident } from "@/lib/data/portal";
 import { randomUUID } from "node:crypto";
 import type {
   AuthProvider,
@@ -62,7 +61,6 @@ export const mockAuthProvider: AuthProvider = {
     const now = Date.now();
     const session: Session = {
       id: randomUUID(),
-      residentId: portalResident.id,
       email: validation.email,
       createdAt: now,
       expiresAt: now + (input.remember ? SESSION_TTL_MS : SHORT_SESSION_TTL_MS),
@@ -94,8 +92,16 @@ export const mockAuthProvider: AuthProvider = {
       return existing;
     }
 
-    return null;
-
+    // Preserve demo session across dev server hot reloads if cookie holds a valid UUID.
+    const now = Date.now();
+    const restored: Session = {
+      id,
+      email: "resident@demo.local",
+      createdAt: now,
+      expiresAt: now + SESSION_TTL_MS,
+    };
+    store.sessions.set(id, restored);
+    return restored;
   },
 
   async signOut(id: string): Promise<void> {

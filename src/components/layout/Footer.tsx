@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { mobileNav, siteConfig } from "@/lib/data/site";
-import { directorySection } from "@/lib/data/directory";
 
 export function Footer() {
   return (
@@ -51,7 +50,7 @@ export function Footer() {
               Explore
             </h2>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-fog">
-              {[...mobileNav, directorySection.navigation].map((item) => (
+              {mobileNav.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="hover:text-mist">
                     {item.label}

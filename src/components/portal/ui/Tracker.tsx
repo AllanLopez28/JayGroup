@@ -1,1 +1,0 @@
-export function Tracker({items,current}:{items:readonly {title:string;description:string}[];current:number}){return <ol className="p-tracker">{items.map((item,i)=><li key={item.title} className={i<current?"is-done":i===current?"is-current":""}><span aria-hidden="true">{i<current?"✓":i+1}</span><div><strong>{item.title}</strong><p>{item.description}</p></div></li>)}</ol>;}

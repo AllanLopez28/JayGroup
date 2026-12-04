@@ -15,7 +15,6 @@ export type SignInResult =
     };
 
 export interface Session {
-  residentId: string;
   id: string;
   email: string;
   createdAt: number;

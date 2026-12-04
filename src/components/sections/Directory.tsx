@@ -1,21 +1,16 @@
 import { Container } from "@/components/ui/Container";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Section } from "@/components/ui/Section";
-import { DirectoryInteractive } from "@/components/sections/directory/DirectoryInteractive";
-import { directory, directorySection } from "@/lib/data/directory";
 
 export function Directory() {
   return (
-    <Section
-      id="directory"
-      tone="light"
-      ariaLabel={`${directorySection.titlePrefix} ${directorySection.titleEmphasis}`}
-      className="dir-section"
-    >
-      <Container>
-        <DirectoryInteractive
-          entries={directory.slice(0, directorySection.visibleEntryCount)}
-          copy={directorySection}
-        />
+    <Section id="directory" tone="dark">
+      <Container className="space-y-4">
+        <Eyebrow>Directory</Eyebrow>
+        {/* TODO: confirmar título */}
+        <h2 className="text-3xl font-medium tracking-tight md:text-5xl">
+          Bushwick <em>Directory</em>
+        </h2>
       </Container>
     </Section>
   );

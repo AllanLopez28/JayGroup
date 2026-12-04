@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
-import { Card,Alert,StatusPill,LinkButton } from "@/components/portal/ui";
-import { getPortalContext } from "@/lib/portal/context";
-import { portalForms,portalPaths } from "@/lib/data/portal";
-import { portalShellContent } from "@/lib/data/residentDashboard";
-import { formatDate,formatMoney } from "@/lib/renewals/clock";
-export const metadata:Metadata={title:"Payments"};
-export default async function PaymentsPage(){
- const {resident,building,requests}=await getPortalContext(),pending=requests.filter(r=>r.kind==="key"),total=pending.reduce((sum,r)=>sum+r.totalCents,0);
- return <><header className="p-page-head"><div><p className="p-eyebrow">Account {resident.account}</p><h1 tabIndex={-1}>Payments</h1></div></header><div className="p-stats"><Card className="p-dark-card"><p className="p-label">Monthly rent</p><strong className="p-large">{formatMoney(resident.rentCents,true)}</strong><p className="p-muted">{resident.unit} · {building.name}</p></Card><Card><p className="p-label">Next rent due</p><strong className="p-large">{formatDate(resident.nextDue,{month:"short",day:"numeric"})}</strong><p className="p-muted">{formatDate(resident.nextDue,{year:"numeric"})} · charged automatically</p></Card><Card><p className="p-label">Autopay</p><strong className="p-large">On</strong><p className="p-muted">From your {resident.bank}</p></Card></div>{pending.length>0&&<Alert tone="warn" title={"Pending charges: "+formatMoney(total,true)}>{pending.map(r=>r.title).join(", ")}. Added to your next rent statement.</Alert>}<Card><div className="p-row"><h2>Payment history</h2><span className="p-muted">Last 4 months</span></div><table className="p-table"><caption className="sr-only">Rent payment history</caption><thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Receipt</th></tr></thead><tbody>{portalForms.paymentHistory.map(payment=><tr key={payment.id}><td data-label="Date">{formatDate(payment.date)}</td><td data-label="Description">{payment.description}</td><td data-label="Amount"><b>{formatMoney(resident.rentCents,true)}</b></td><td data-label="Status"><StatusPill ok>Paid</StatusPill></td><td data-label="Receipt"><a className="p-link" aria-label={"Download receipt for "+payment.description+", PDF"} href={portalPaths.documents+"/receipt/"+payment.id}>Receipt</a></td></tr>)}</tbody></table><p className="p-note"><strong>Autopay is on</strong>, so there&apos;s nothing to pay by hand. To make a one-time payment or change your bank account, use ManageGo.</p><LinkButton href={portalShellContent.buildingTeam.manageGoUrl} external arrow>Open ManageGo</LinkButton></Card></>;
+import { PaymentsView } from "@/components/sections/resident-portal/dashboard/PaymentsView";
+import { paymentsContent, residentDemo } from "@/lib/data/residentDashboard";
+
+export const metadata: Metadata = {
+  title: "Payments",
+};
+
+export default function ResidentDashboardPaymentsPage() {
+  return (
+    <PaymentsView
+      title={paymentsContent.title}
+      accountPrefix={paymentsContent.accountPrefix}
+      monthlyRentLabel={paymentsContent.monthlyRentLabel}
+      nextRentDueLabel={paymentsContent.nextRentDueLabel}
+      autopayLabel={paymentsContent.autopayLabel}
+      tableCaption={paymentsContent.tableCaption}
+      columns={paymentsContent.columns}
+      unavailableTooltip={paymentsContent.unavailableTooltip}
+      manageGoCtaLabel={paymentsContent.manageGoCtaLabel}
+      manageGoUrl={paymentsContent.manageGoUrl}
+      profile={residentDemo.profile}
+      payments={residentDemo.payments}
+    />
+  );
 }

@@ -17,7 +17,6 @@ export function AmenityTermsGlance({ agreement }: AmenityTermsGlanceProps) {
 
   return (
     <section
-      id="reservation-terms"
       ref={sectionRef}
       aria-labelledby={headingId}
       className={`dash-am-terms ${inView ? "is-in" : ""}`}
@@ -27,7 +26,6 @@ export function AmenityTermsGlance({ agreement }: AmenityTermsGlanceProps) {
           {agreement.eyebrow}
         </div>
         <h2
-          tabIndex={-1}
           id={headingId}
           className="mt-3 font-display text-[clamp(36px,3.6vw,50px)] font-normal leading-none tracking-[0.01em]"
         >

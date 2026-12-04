@@ -1,2 +1,0 @@
-import type { InputHTMLAttributes,ReactNode } from "react";
-export function Checkbox({children,error,...props}:InputHTMLAttributes<HTMLInputElement>&{children:ReactNode;error?:string}){return <div><label className="p-checkbox"><input {...props} type="checkbox" aria-invalid={!!error} aria-describedby={error?props.name+"-error":undefined}/><span>{children}</span></label>{error&&<p className="p-error" id={props.name+"-error"}>{error}</p>}</div>;}
