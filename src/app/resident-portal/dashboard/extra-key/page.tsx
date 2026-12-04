@@ -1,29 +1,22 @@
 import type { Metadata } from "next";
-import { ExtraKeyForm } from "@/components/sections/resident-portal/dashboard/ExtraKeyForm";
-import { extraKeyContent } from "@/lib/data/residentDashboard";
+import { ExtraKeyForm } from "@/components/portal/ExtraKeyForm";
+import { portalDemoData } from "@/lib/data/portal-demo";
+import { getPortalRepository } from "@/lib/portal/repository";
 
 export const metadata: Metadata = {
   title: "Extra key",
 };
 
-export default function ResidentDashboardExtraKeyPage() {
+export default async function ResidentDashboardExtraKeyPage() {
+  const requests = await getPortalRepository().listRequests("key");
+
   return (
     <ExtraKeyForm
-      titlePrefix={extraKeyContent.titlePrefix}
-      titleEmphasis={extraKeyContent.titleEmphasis}
-      description={extraKeyContent.description}
-      feeLabel={extraKeyContent.feeLabel}
-      feeAmount={extraKeyContent.feeAmount}
-      feeNote={extraKeyContent.feeNote}
-      keyTypeLabel={extraKeyContent.keyTypeLabel}
-      keyTypes={extraKeyContent.keyTypes}
-      quantityLabel={extraKeyContent.quantityLabel}
-      quantities={extraKeyContent.quantities}
-      defaultQuantity={extraKeyContent.defaultQuantity}
-      reasonLabel={extraKeyContent.reasonLabel}
-      reasonPlaceholder={extraKeyContent.reasonPlaceholder}
-      submitLabel={extraKeyContent.submitLabel}
-      toastMessage={extraKeyContent.toastMessage}
+      keyTypes={portalDemoData.keys.types}
+      feePerKeyCents={portalDemoData.keys.feePerKeyCents}
+      minQty={portalDemoData.keys.minQty}
+      maxQty={portalDemoData.keys.maxQty}
+      requests={requests}
     />
   );
 }
