@@ -1,0 +1,130 @@
+[
+  {
+    "name": "894 Bushwick Avenue",
+    "src": "/images/directory/894-bushwick-avenue.webp",
+    "bytes": 93828,
+    "reused": false,
+    "focusTop": true,
+    "sourceSha256": "2b92c3cff3523a60a6f2640baec41cb4cd1b5549ecc215ab75c4e0e685185deb"
+  },
+  {
+    "name": "70 Bushwick Avenue",
+    "src": "/images/directory/70-bushwick-avenue.webp",
+    "bytes": 57860,
+    "reused": false,
+    "focusTop": true,
+    "sourceSha256": "99506bd6e5b90bcd5c8b5a1d36fc706e72dba84477cb02b366736137534ddb37"
+  },
+  {
+    "name": "276-278 Nostrand Avenue",
+    "src": "/images/directory/276-278-nostrand-avenue.webp",
+    "bytes": 79014,
+    "reused": false,
+    "focusTop": false,
+    "sourceSha256": "d501afd9b2b0a39b79ab4b546106721566a1a2446f11f5df4812b470845bbd89"
+  },
+  {
+    "name": "1634 Church Avenue",
+    "src": "/images/directory/1634-church-avenue.webp",
+    "bytes": 53042,
+    "reused": false,
+    "focusTop": true,
+    "sourceSha256": "98011854a2840cd8b2686b4092b09a5826c504512639da7e8e824759022aa6d0"
+  },
+  {
+    "name": "620 West 153rd Street",
+    "src": "/images/directory/620-west-153rd-street.webp",
+    "bytes": 29636,
+    "reused": false,
+    "focusTop": true,
+    "sourceSha256": "5390e4e71c63bc177cc8c30307984ccd4fdf88c9fb669de54331eedeae574afd"
+  },
+  {
+    "name": "101 Fleet Place",
+    "src": "/images/directory/101-fleet-place.webp",
+    "bytes": 57072,
+    "reused": false,
+    "focusTop": true,
+    "sourceSha256": "8e392a1cccec74f236cb902f7cd9746fe6864551ed64b8cf46c9857fb921f860"
+  },
+  {
+    "name": "1889 Atlantic Avenue",
+    "src": "/images/buildings/1889-atlantic.webp",
+    "bytes": 135386,
+    "reused": true,
+    "focusTop": true,
+    "sourceSha256": "f00adba1ba298abf0167f87815f2c55ed72f586e3d30db74f55c36e08d28bd1c"
+  },
+  {
+    "name": "401 West 207th Street",
+    "src": "/images/directory/401-west-207th-street.webp",
+    "bytes": 122516,
+    "reused": false,
+    "focusTop": false,
+    "sourceSha256": "52d3eabcec492393322e2e9a540cfdfdb574f4e11588377493e407e6a1dd238c"
+  },
+  {
+    "name": "210 Greenpoint Avenue",
+    "src": "/images/buildings/dome.webp",
+    "bytes": 230490,
+    "reused": true,
+    "focusTop": true,
+    "sourceSha256": "28c5156c52106a0c8c36a70c5a80646baaa1f18caf1d01c4aabfa67fb6e28071"
+  },
+  {
+    "name": "102 Fleet Place",
+    "src": "/images/buildings/the-fleet-h.webp",
+    "bytes": 106926,
+    "reused": true,
+    "focusTop": true,
+    "sourceSha256": "fddc5deb07da820c3c72bf3bdcf6922e445559a6abaa3b127ca59775003a96b9"
+  },
+  {
+    "name": "97 West Street",
+    "src": "/images/directory/97-west-street.webp",
+    "bytes": 119186,
+    "reused": false,
+    "focusTop": true,
+    "sourceSha256": "4b865973175d30044b2294e53a44e7b5dfaf3a29bafb08f8cb1e69cf19576e09"
+  },
+  {
+    "name": "679 Grand Street",
+    "src": "/images/directory/679-grand-street.webp",
+    "bytes": 146014,
+    "reused": false,
+    "focusTop": false,
+    "sourceSha256": "101b8300231ba69046a06aeeb3d1d0825bc15d2cb804d345cd542c86ccbfd472"
+  },
+  {
+    "name": "735-737 Bushwick Avenue",
+    "src": "/images/directory/735-737-bushwick-avenue.webp",
+    "bytes": 261750,
+    "reused": false,
+    "focusTop": false,
+    "sourceSha256": "d1865b930f9000448de4fc71d15a308d392350dbe129fc7e3f0b81fec090117d"
+  },
+  {
+    "name": "17 Troutman Street",
+    "src": "/images/directory/17-troutman-street.webp",
+    "bytes": 53832,
+    "reused": false,
+    "focusTop": false,
+    "sourceSha256": "b7ed49fb0bba88f36134c3eb6a7b469880c596c0774dfdc43013bce5ae1d04ae"
+  },
+  {
+    "name": "934 Lafayette Avenue",
+    "src": "/images/directory/934-lafayette-avenue.webp",
+    "bytes": 88952,
+    "reused": false,
+    "focusTop": false,
+    "sourceSha256": "8e109adca0562338ebbfe6e71fd7bfad385255dc2615e920a7e68638f8de8ebc"
+  },
+  {
+    "name": "801 Bedford Avenue",
+    "src": "/images/directory/801-bedford-avenue.webp",
+    "bytes": 117380,
+    "reused": false,
+    "focusTop": false,
+    "sourceSha256": "277fca86962757a47096d3d60d4fe9e3c4c716d371c4f3a8f814b897f74a5ad5"
+  }
+]

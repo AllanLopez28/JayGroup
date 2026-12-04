@@ -1,6 +1,6 @@
 // import { AmenitySpotlight } from "@/components/sections/AmenitySpotlight";
 // import { Approach } from "@/components/sections/Approach";
-// import { Directory } from "@/components/sections/Directory";
+import { Directory } from "@/components/sections/Directory";
 // import { FindHome } from "@/components/sections/FindHome";
 import { Hero } from "@/components/sections/Hero";
 // import { InDevelopment } from "@/components/sections/InDevelopment";
@@ -18,7 +18,7 @@ export default function HomePage() {
       <Portfolio />
       {/* <Approach /> */}
       {/* <InDevelopment /> */}
-      {/* <Directory /> */}
+      <Directory />
       {/* <FindHome /> */}
       {/* <AmenitySpotlight /> */}
       {/* <Retail /> */}

@@ -1,0 +1,3 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+export function LinkButton({href,children,ghost=false,arrow=false,external=false,download,ariaLabel}:{href:string;children:ReactNode;ghost?:boolean;arrow?:boolean;external?:boolean;download?:boolean|string;ariaLabel?:string}){const cls="p-button"+(ghost?" p-button-ghost":"")+(arrow?" p-button-arrow":"");const content=<>{children}{arrow&&<span className="p-arrow" aria-hidden="true">→</span>}</>;return external||download?<a href={href} className={cls} aria-label={ariaLabel} download={download} target={external?"_blank":undefined} rel={external?"noopener noreferrer":undefined}>{content}</a>:<Link href={href} className={cls} aria-label={ariaLabel}>{content}</Link>;}

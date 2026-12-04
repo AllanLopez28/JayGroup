@@ -1,3 +1,5 @@
+// DEMO DATA — valores de la preview, reemplazar por datos reales.
+import { portalBuilding, portalResident, renewalDemo } from "@/lib/data/portal";
 import { residentPortalConfig } from "@/lib/data/residents";
 import { siteConfig } from "@/lib/data/site";
 import {
@@ -177,8 +179,8 @@ export const extraKeyContent = {
     { id: "fob", label: "Building fob" },
   ] satisfies readonly KeyTypeOption[],
   quantityLabel: "Quantity",
-  quantities: [1, 2, 3] as const,
-  defaultQuantity: 2,
+  quantities: [1, 2, 3, 4] as const,
+  defaultQuantity: 1,
   reasonLabel: "Reason (optional)",
   reasonPlaceholder:
     "A spare set for my partner, who is moving in next month.",
@@ -400,40 +402,38 @@ export const amenitiesContent = {
   defaultSpaceId: "resident-lounge",
   spaces: [
     {
-      id: "rooftop-terrace",
+      id: "rooftop-terrace", openHour: 8, closeHour: 22,
       category: "Outdoor",
       name: "Rooftop terrace",
       hoursLabel: "8 AM – 10 PM",
     },
     {
-      id: "resident-lounge",
+      id: "resident-lounge", openHour: 9, closeHour: 23,
       category: "Private events",
       name: "Resident lounge",
-      hoursLabel: `Until ${formatShortHour(
-        residentLoungePricing.closeHour
-      )} · ${formatCurrency(residentLoungePricing.hourlyRateCents)}/hr`,
+      hoursLabel: `Until ${formatShortHour(residentLoungePricing.closeHour)}`,
       badge: "Terms",
       pricing: residentLoungePricing,
       agreement: residentLoungeAgreement,
     },
     {
-      id: "game-room",
+      id: "game-room", openHour: 9, closeHour: 22,
       category: "Indoor",
       name: "Game room",
       hoursLabel: "9 AM – 10 PM",
     },
     {
-      id: "fitness-center",
+      id: "fitness-center", openHour: 0, closeHour: 24,
       category: "Wellness",
       name: "Fitness center",
       hoursLabel: "Open 24 hours",
     },
   ] satisfies readonly AmenitySpace[],
+  durations: [3, 4, 5] as const,
   dateLabel: "Date",
   pickDatePlaceholder: "Pick a date",
   guestsLabel: "Guests",
   guestOptions: [
-    { id: "just-me", label: "Just me", maxGuests: 1 },
     { id: "1-10", label: "1–10 guests", maxGuests: 10 },
     { id: "11-20", label: "11–20 guests", maxGuests: 20 },
     { id: "21-30", label: "21–30 guests", maxGuests: 30 },
@@ -501,17 +501,20 @@ export const feedbackContent = {
 
 // DEMO DATA — replace with real resident data from the ManageGo integration.
 export const residentDemo: ResidentDemoData = {
+  buildingImage: portalBuilding.image,
+  residents: renewalDemo.residents,
   profile: {
+    email: portalResident.email,
     fullName: "Daniel Reyes",
     firstName: "Daniel",
     initials: "DR",
     building: "The Fleet Brooklyn",
     unit: "Unit 14C",
-    leaseEndDate: "08/31/2027",
+    leaseEndDate: portalResident.leaseEnd,
     accountId: "JG-104827",
     monthlyRent: 3250,
     monthlyRentFormatted: "$3,250.00",
-    nextRentDueDate: "12/01/2026",
+    nextRentDueDate: portalResident.nextDue,
     autopayEnabled: true,
     autopayStatusLabel: "On",
     autopayNote: "Charged automatically",

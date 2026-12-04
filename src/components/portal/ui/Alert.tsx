@@ -1,0 +1,2 @@
+import type { ReactNode } from "react";
+export function Alert({tone="info",title,children}:{tone?:"ok"|"err"|"info"|"warn";title?:string;children?:ReactNode}){return <div className={"p-alert p-alert-"+tone} role={tone==="err"?"alert":"status"} aria-live={tone==="err"?"assertive":"polite"}><span aria-hidden="true">{tone==="ok"?"✓":tone==="err"?"!":"i"}</span><div>{title&&<strong>{title}</strong>}{children}</div></div>;}

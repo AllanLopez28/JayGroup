@@ -57,13 +57,19 @@ export interface HeroClip {
   buildingId: Building["id"];
 }
 
+export type DirectoryCategory = "res" | "mix" | "dev";
+
 export interface DirectoryEntry {
+  id: string;
   name: string;
-  hood: string;
-  boro: string;
-  category: "res" | "mix" | "dev";
+  neighborhood: string;
+  borough: "Brooklyn" | "Manhattan";
+  category: DirectoryCategory;
   footnote: string;
-  image?: string;
+  status: "active" | "coming-soon";
+  image: { src: string; alt: string; focusTop?: boolean };
+  buildingId?: string;
+  href?: string;
 }
 
 export interface RetailSpace {
@@ -117,6 +123,7 @@ export interface PortalNavItem {
 }
 
 export interface ResidentProfile {
+  email?: string;
   fullName: string;
   firstName: string;
   initials: string;
@@ -224,6 +231,8 @@ export interface AmenityAgreement {
 }
 
 export interface AmenitySpace {
+  openHour: number;
+  closeHour: number;
   id: string;
   category: string;
   name: string;
@@ -277,6 +286,8 @@ export interface OverviewQuickAction {
 }
 
 export interface ResidentDemoData {
+  buildingImage?: {src:string;alt:string};
+  residents?: readonly {id:string;name:string;email:string}[];
   profile: ResidentProfile;
   payments: readonly PaymentRecord[];
   documents: readonly PortalDocument[];

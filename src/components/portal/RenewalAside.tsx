@@ -1,0 +1,9 @@
+import Image from "next/image";
+import { Card,KeyValueList,Button } from "./ui";
+import { formatDate,formatMoney } from "@/lib/renewals/clock";
+import type { LeaseOption,RenewalOffer } from "@/lib/renewals/types";
+import type { portalBuilding,portalResident } from "@/lib/data/portal";
+export function RenewalAside({offer,building,resident,option,onAsk}:{offer:RenewalOffer;building:typeof portalBuilding;resident:typeof portalResident;option?:LeaseOption;onAsk:()=>void}){
+ const manager=building.manager;
+ return <aside className="p-aside"><Card className="p-home-card" aria-label="Your home">{offer.status!=="completed"&&<div className="p-building-photo"><Image src={building.image.src} alt={building.image.alt} fill sizes="(max-width:760px) 100vw, (max-width:1100px) 45vw, 340px"/></div>}<div className="p-home-body"><p className="p-label">Your home</p><h2>{resident.unit}</h2><p className="p-muted">{offer.signers.map(s=>s.name).join(" · ")}</p><KeyValueList rows={[{label:"Current rent",value:formatMoney(offer.currentRentCents)+"/mo"},{label:"Current lease ends",value:formatDate(offer.currentEnd)},...(option&&offer.status!=="declined"?[{label:offer.accepted?"New term":"Selected term",value:option.term+" months"},{label:"New rent",value:formatMoney(option.rentCents)+"/mo"},{label:"Starts",value:formatDate(option.start)}]:[])]}/></div></Card><Card><p className="p-label">Questions?</p><div className="p-manager"><span className="p-avatar" aria-hidden="true">{manager.name[0]}</span><div><h3>{manager.name}</h3><p>Your {manager.role}</p></div></div><Button sm onClick={onAsk}>Message {manager.name}</Button><p className="p-contact">Call <a href={manager.phoneHref}>{manager.phone}</a><br/><a href={"mailto:"+manager.email}>{manager.email}</a><br/>Replies within 1 business day</p></Card></aside>;
+}
