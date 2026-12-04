@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { PortalIcon } from "@/components/portal/icons/PortalIcons";
-import { Alert, Card, LinkButton, StatusPill } from "@/components/portal/ui";
+import { Alert, Card, LinkButton } from "@/components/portal/ui";
 import { formatDateNY, formatMoneyCents } from "@/lib/clock";
 import { portalDemoData } from "@/lib/data/portal-demo";
 import { getPortalRepository } from "@/lib/portal/repository";
@@ -37,7 +36,7 @@ export default async function ResidentDashboardPaymentsPage() {
         </div>
       </div>
 
-      <div className="rp-stats">
+      <div className="rp-g2" style={{ marginBottom: 20 }}>
         <div className="rp-stat is-dark">
           <p className="rp-lbl">Monthly rent</p>
           <span className="rp-big">{rentFormatted}</span>
@@ -49,17 +48,7 @@ export default async function ResidentDashboardPaymentsPage() {
         <div className="rp-stat">
           <p className="rp-lbl">Next rent due</p>
           <span className="rp-big">{nextDueMonthDay}</span>
-          <span className="rp-muted">
-            {nextDueYear} · charged automatically
-          </span>
-        </div>
-
-        <div className="rp-stat">
-          <p className="rp-lbl">Autopay</p>
-          <span className="rp-big text-success">On</span>
-          <span className="rp-muted">
-            From your {portalDemoData.lease.bankLabel}
-          </span>
+          <span className="rp-muted">{nextDueYear}</span>
         </div>
       </div>
 
@@ -74,59 +63,9 @@ export default async function ResidentDashboardPaymentsPage() {
       )}
 
       <Card>
-        <div
-          className="rp-row"
-          style={{ justifyContent: "space-between", marginBottom: 6 }}
-        >
-          <h2 className="rp-sec-t" style={{ margin: 0 }}>
-            Payment history
-          </h2>
-          <span className="rp-muted" style={{ fontSize: 13.5 }}>
-            Last {portalDemoData.paymentHistory.length} months
-          </span>
-        </div>
-
-        <table className="rp-tbl">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Description</th>
-              <th className="is-num">Amount</th>
-              <th>Status</th>
-              <th className="is-num">Receipt</th>
-            </tr>
-          </thead>
-          <tbody>
-            {portalDemoData.paymentHistory.map((row) => (
-              <tr key={row.id}>
-                <td>{formatDateNY(row.dateIso)}</td>
-                <td>{row.description}</td>
-                <td className="is-num">
-                  <b>{formatMoneyCents(row.amountCents, true)}</b>
-                </td>
-                <td>
-                  <StatusPill tone="ok">{row.status}</StatusPill>
-                </td>
-                <td className="is-num">
-                  <a
-                    href={`/resident-portal/dashboard/documents/receipt/${row.id}`}
-                    className="rp-rc"
-                    aria-label={`Download receipt for ${row.description}`}
-                  >
-                    <PortalIcon name="download" size={15} />
-                    <span>Receipt</span>
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <div className="rp-note">
-          <b>Autopay is on</b>, so there&apos;s nothing to pay by hand. To make
-          a one-time payment or change your bank account, use ManageGo.
-        </div>
-
+        <p className="rp-muted" style={{ margin: "0 0 18px" }}>
+          Pay rent, view receipts or manage your payment methods in ManageGo.
+        </p>
         <div className="rp-row">
           <LinkButton
             href={portalDemoData.buildingTeam.manageGoUrl}
