@@ -12,7 +12,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --import ./scripts/register-ts-paths.mjs --test tests/payments.test.ts"
+    "test": "node --import ./scripts/register-ts-paths.mjs --test tests/payments.test.ts tests/admin-demo.test.ts"
   },
   "dependencies": {
     "next": "16.2.9",
