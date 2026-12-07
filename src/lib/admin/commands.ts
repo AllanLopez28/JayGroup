@@ -78,7 +78,6 @@ export interface Fx {
 type Out<T> = string | { message: string; value: T };
 
 export const CAPABILITY_LABEL: Record<Capability, string> = {
-  money: "view money",
   edit: "edit records",
   approve: "approve requests",
   refund: "issue refunds",
