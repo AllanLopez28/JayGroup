@@ -1,14 +1,21 @@
 // Commercial inventory provided by The Jay Group (Dec 2026). Lease rents intentionally not published.
 import { getBuildingById } from "@/lib/data/buildings";
 import type { CommercialBuilding, CommercialPhoto, SpaceStatus } from "@/lib/types";
+import coldStoneStorefront from "../../../public/images/commercial/cold-stone-storefront.jpg";
+import coldStoneInterior from "../../../public/images/commercial/cold-stone-interior.jpg";
 
 const coldStone = [
-  { src: "/images/commercial/cold-stone-storefront.jpg", caption: "Storefront", alt: "Cold Stone Creamery storefront at The Dome Greenpoint" },
-  { src: "/images/commercial/cold-stone-interior.jpg", caption: "Interior", alt: "Cold Stone Creamery service counter and seating area" },
+  { src: coldStoneStorefront.src, caption: "Storefront", alt: "Illuminated Cold Stone Creamery storefront at The Dome Greenpoint at night" },
+  { src: coldStoneInterior.src, caption: "Interior", alt: "Ice cream display cases and menu boards inside Cold Stone Creamery" },
 ];
 const crunch = [
   { src: "/images/commercial/crunch-training-floor.jpg", caption: "Training floor", alt: "Free weights and training benches at Crunch Fitness in Inwood" },
   { src: "/images/commercial/crunch-recovery-area.jpg", caption: "Recovery area", alt: "Recovery stations with wood dividers at Crunch Fitness in Inwood" },
+];
+const ponceBank = [
+  { src: "/images/commercial/ponce-bank-exterior.jpeg", caption: "Exterior", alt: "Street-level entrance of Ponce Bank at Inwood Living" },
+  { src: "/images/commercial/ponce-bank-interior.jpeg", caption: "Interior", alt: "Lobby and service area inside the Ponce Bank branch in Inwood" },
+  { src: "/images/commercial/ponce-bank-counter.jpeg", caption: "Service counter", alt: "Employee at the service counter inside Ponce Bank in Inwood" },
 ];
 
 function featured(id: string, { facade, additionalPhotos = [] }: {
@@ -42,6 +49,7 @@ const westCover = {
 export const retail: CommercialBuilding[] = [
   {
     ...featured("dome", {
+      facade: "/images/commercial/the-dome-vertical.jpg",
       additionalPhotos: [
         { ...coldStone[0], caption: "Cold Stone Creamery" },
         { ...coldStone[1], caption: "Cold Stone · interior" },
@@ -102,24 +110,24 @@ export const retail: CommercialBuilding[] = [
   },
   {
     ...featured("inwood", {
-      facade: "/images/buildings/inwood-location.webp",
+      facade: "/images/commercial/Crunch.jpeg",
       additionalPhotos: [
         { ...crunch[0], caption: "Crunch Fitness" },
-        { ...crunch[1], caption: "Crunch · recovery area" },
+        { ...ponceBank[1], caption: "Ponce Bank" },
       ],
     }),
     slug: "inwood", titleLead: "Inwood", titleAccent: "Living",
     address: "401 W 207th St / 3880 Ninth Ave, Manhattan",
     category: "Commercial", state: "available",
     totalSf: { value: 32500, plus: true }, availableSf: { value: 2500 }, leasedSf: { value: 30000, plus: true },
-    summary: "Corner storefront available · 2,500 SF", summaryNote: "Crunch Fitness, Dyckman Beer Company and 2 more",
+    summary: "Corner storefront available · 2,500 SF", summaryNote: "Crunch Fitness, Ponce Bank and 2 more",
     description: "A commercial podium beneath 270 homes, facing the University Heights Bridge. Crunch Fitness, Dyckman Beer Company, Ponce Bank and Golden Era Adult Daycare are open here, and a corner storefront is ready now.",
     transit: "Close to the A and 1 trains.",
     spaces: [
-      { name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
       { name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch },
+      { name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
+      { name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
       { name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor" },
-      { name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium" },
       { name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium" },
     ],
   },
