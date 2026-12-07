@@ -146,8 +146,19 @@
   animation: photoIn 1.4s var(--ease-out) both;
 }
 
-.meta {
+.details {
+  display: grid;
   min-width: 0;
+}
+
+.meta {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+/* All stops contribute their natural text height to the same grid cell. */
+.meta[aria-hidden="true"] {
+  visibility: hidden;
 }
 
 .metaIn > * {
@@ -236,35 +247,6 @@
   display: none;
 }
 
-/* ghost borough word */
-
-.backdrop {
-  position: relative;
-  grid-area: 1 / 1 / -1 / 2;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.ghost {
-  position: absolute;
-  left: calc(var(--pad) * -.3);
-  bottom: clamp(64px,12vh,130px);
-  z-index: 1;
-  margin: 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(150px,15vw,270px);
-  line-height: .8;
-  letter-spacing: -.04em;
-  color: rgba(7,11,32,.045);
-  white-space: nowrap;
-  pointer-events: none;
-  transition: opacity .5s var(--ease-out),transform .9s var(--ease-out);
-}
-
-.ghostIn {
-  animation: metaIn .7s var(--ease-out) both;
-}
 /* controls */
 
 .ctrl {
@@ -747,9 +729,6 @@
   .lede {
     display: none;
   }
-  .backdrop {
-    display: none;
-  }
   .now {
     grid-template-columns: 96px minmax(0,1fr);
     gap: 16px;
@@ -845,7 +824,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .media img.photoIn[data-loaded], .metaIn > *, .ghostIn {
+  .media img.photoIn[data-loaded], .metaIn > * {
     animation: none;
   }
 

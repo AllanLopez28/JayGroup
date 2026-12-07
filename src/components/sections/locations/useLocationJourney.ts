@@ -8,6 +8,7 @@ import {
   cameraMatrix,
   clamp,
   getCameraFrame,
+  getOverviewCameras,
   lastStop,
   lerp,
   projectPoint,
@@ -44,6 +45,8 @@ export function useLocationJourney() {
     let previousTime = 0;
     let width = 0;
     let height = 0;
+    let overviews: ReturnType<typeof getOverviewCameras> | undefined;
+    let perspective = 1100;
     let progress = activeStop.current;
     let from = progress;
     let startedAt = 0;
@@ -56,18 +59,21 @@ export function useLocationJourney() {
     function measure() {
       width = stage.clientWidth;
       height = stage.clientHeight;
+      if (!width || !height) return;
+      perspective = narrow.matches ? 900 : 1100;
+      overviews = getOverviewCameras(width, height, perspective);
       requestFrame();
     }
 
     function render(time: number) {
       frame = 0;
-      if (!width || !height) return;
+      if (!width || !height || !overviews) return;
 
       const fraction = reducedMotion.matches || duration === 0
         ? 1
         : clamp((time - startedAt) / duration, 0, 1);
       progress = lerp(from, destination.current, fraction);
-      const { camera, stop, drawn } = getCameraFrame(progress, width, height, narrow.matches);
+      const { camera, stop, drawn } = getCameraFrame(progress, height, narrow.matches, overviews);
       if (activeStop.current !== stop) {
         activeStop.current = stop;
         setSelection((previous) => ({ current: stop, previous: previous.current }));
@@ -81,7 +87,6 @@ export function useLocationJourney() {
       const distant = camera.zoom < 1.2;
       plane.style.transform = matrix.toString();
       route.style.strokeDashoffset = String(routeLength - drawn);
-      const perspective = narrow.matches ? 900 : 1100;
 
       buildings.forEach((building, index) => {
         const { element, marker, roof, height: fullHeight } = building;

@@ -1,4 +1,5 @@
 import { locations } from "@/lib/data/locations";
+import { mapLand } from "./map-land";
 
 export const lastStop = locations.length + 1;
 export const mapWidth = 600;
@@ -30,22 +31,69 @@ type Camera = {
   zoom: number;
   tilt: number;
   rotation: number;
+  anchorX: number;
   anchor: number;
 };
 
-export function getCameraFrame(progress: number, width: number, height: number, mobile: boolean) {
+const coastline = mapLand.flatMap(({ coordinates }) =>
+  Array.from(coordinates.matchAll(/(-?\d+(?:\.\d+)?)[ ,]+(-?\d+(?:\.\d+)?)/g), ([, x, y]) =>
+    [Number(x), Number(y)] as const,
+  ),
+);
+
+export function getOverviewCameras(width: number, height: number, perspective: number) {
   const fit = (tilt: number) =>
     Math.min(width * 0.86 / mapWidth, height * 0.9 / (mapHeight * Math.cos(tilt * Math.PI / 180)));
+  const landPoints = coastline.map(([x, y]) => new DOMPoint(x, y));
 
+  function center(camera: Camera, fullPortfolio: boolean) {
+    const roofs = locations.map(({ x, y, stories, opening }) => new DOMPoint(
+      x,
+      y,
+      buildingHeight(stories, opening) * (fullPortfolio ? 1 : restingHeight) + 4,
+    ));
+
+    // Perspective makes the map's projected center differ from the center of its source artwork.
+    for (let pass = 0; pass < 6; pass++) {
+      const matrix = cameraMatrix(camera, width, height);
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
+      function include(point: DOMPoint, marker = false) {
+        const { x, y } = projectPoint(matrix, point, width, height, perspective);
+        left = Math.min(left, x - (marker ? 12 : 0));
+        right = Math.max(right, x + (marker ? 12 : 0));
+        top = Math.min(top, y - (marker ? 24 : 0));
+        bottom = Math.max(bottom, y);
+      }
+      landPoints.forEach((point) => include(point));
+      roofs.forEach((point) => include(point, true));
+      camera.zoom *= Math.min(1, width * 0.9 / (right - left), height * 0.9 / (bottom - top));
+      camera.anchorX += 0.5 - (left + right) / (2 * width);
+      camera.anchor += 0.5 - (top + bottom) / (2 * height);
+    }
+
+    return camera;
+  }
+
+  return {
+    opening: center({ x: 300, y: 590, zoom: fit(34) * 0.9, tilt: 34, rotation: -6, anchorX: 0.5, anchor: 0.5 }, false),
+    portfolio: center({ x: 300, y: 650, zoom: fit(50) * 0.86, tilt: 50, rotation: -14, anchorX: 0.5, anchor: 0.5 }, true),
+  };
+}
+
+export function getCameraFrame(
+  progress: number,
+  height: number,
+  mobile: boolean,
+  overviews: ReturnType<typeof getOverviewCameras>,
+) {
   function cameraFor(stop: number): Camera {
-    if (stop === 0) {
-      return { x: 300, y: 590, zoom: fit(34) * 0.9, tilt: 34, rotation: -6, anchor: 0.5 };
-    }
-    if (stop === lastStop) {
-      return { x: 300, y: 650, zoom: fit(50) * 0.86, tilt: 50, rotation: -14, anchor: 0.5 };
-    }
+    if (stop === 0) return overviews.opening;
+    if (stop === lastStop) return overviews.portfolio;
     const { x, y } = locations[stop - 1];
-    return { x, y, zoom: clamp(height / 900 * 2.5, 1.5, 2.8), tilt: 52, rotation: -18, anchor: mobile ? 0.72 : 0.7 };
+    return { x, y, zoom: clamp(height / 900 * 2.5, 1.5, 2.8), tilt: 52, rotation: -18, anchorX: 0.5, anchor: mobile ? 0.72 : 0.7 };
   }
 
   const start = Math.floor(progress);
@@ -61,6 +109,7 @@ export function getCameraFrame(progress: number, width: number, height: number, 
     zoom: lerp(from.zoom, to.zoom, eased),
     tilt: lerp(from.tilt, to.tilt, eased),
     rotation: lerp(from.rotation, to.rotation, eased),
+    anchorX: lerp(from.anchorX, to.anchorX, eased),
     anchor: lerp(from.anchor, to.anchor, eased),
   };
   if (start > 0 && start < locations.length) {
@@ -78,7 +127,7 @@ export function getCameraFrame(progress: number, width: number, height: number, 
 
 export function cameraMatrix(camera: Camera, width: number, height: number) {
   return new DOMMatrix()
-    .translate(width / 2, height * camera.anchor)
+    .translate(width * camera.anchorX, height * camera.anchor)
     .rotateAxisAngle(1, 0, 0, camera.tilt)
     .rotateAxisAngle(0, 0, 1, camera.rotation)
     .scale(camera.zoom, camera.zoom, camera.zoom)

@@ -16,6 +16,43 @@ function picturedBuilding(stop: number) {
   return locations[stop === lastStop ? 0 : stop - 1];
 }
 
+function LocationDetails({ stop, visible }: { stop: number; visible: boolean }) {
+  const active = locations[stop - 1];
+  const overview = stop === 0;
+  const facts = active ? [
+    { label: "Units", value: active.units, suffix: " units" },
+    { label: "Stories", value: active.stories, suffix: " stories" },
+    { label: "Status", value: active.status },
+    { label: "Opening", value: active.opening },
+    { label: "Type", value: active.category },
+  ].filter(({ value }) => value !== undefined) : [];
+
+  return (
+    <div className={`${styles.meta} ${visible && !overview ? styles.metaIn : ""}`} aria-hidden={!visible || undefined}>
+      <p className={styles.nk}>
+        {active ? <><b>{numbered(stop)}</b> / {total} · {active.neighborhood}</> :
+          overview ? "Manhattan and Brooklyn" : "Inwood to Flatbush"}
+      </p>
+      <h3 className={styles.nn}>{active?.name ?? (overview ? `${total} buildings` : "The full portfolio")}</h3>
+      <p className={styles.na}>
+        {active?.address ?? (overview
+          ? "Select a building on the map, use the arrows or swipe to explore."
+          : `All ${total} buildings on one map.`)}
+      </p>
+      {facts.length > 0 && (
+        <dl className={styles.nf}>
+          {facts.map(({ label, value, suffix }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}{suffix && <span className={styles.sfx} aria-hidden="true">{suffix}</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
 function Arrow({ left = false }: { left?: boolean }) {
   return (
     <svg viewBox="0 0 16 10" aria-hidden="true" focusable="false">
@@ -27,18 +64,9 @@ function Arrow({ left = false }: { left?: boolean }) {
 export function Locations() {
   const { sectionRef, selection, goTo, stepBy, onTouchStart, onTouchEnd, onTouchCancel } = useLocationJourney();
   const stop = selection.current;
-  const active = locations[stop - 1];
   const overview = stop === 0;
   const photo = picturedBuilding(stop);
   const previousPhoto = picturedBuilding(selection.previous);
-  const borough = active?.borough ?? "New York";
-  const facts = active ? [
-    { label: "Units", value: active.units, suffix: " units" },
-    { label: "Stories", value: active.stories, suffix: " stories" },
-    { label: "Status", value: active.status },
-    { label: "Opening", value: active.opening },
-    { label: "Type", value: active.category },
-  ].filter(({ value }) => value !== undefined) : [];
 
   return (
     <section
@@ -53,9 +81,6 @@ export function Locations() {
         onTouchEnd={onTouchEnd}
         onTouchCancel={onTouchCancel}
       >
-        <div className={styles.backdrop} aria-hidden="true">
-          <p key={borough} className={`${styles.ghost} ${styles.ghostIn}`}>{borough}</p>
-        </div>
         <header className={styles.head}>
           <p className={styles.kicker}>Locations</p>
           <h2 className={styles.title} id="locations-title">Across <em>New York</em></h2>
@@ -81,27 +106,10 @@ export function Locations() {
               onLoad={(event) => { event.currentTarget.dataset.loaded = "true"; }}
             />
           </div>
-          <div key={stop} className={`${styles.meta} ${overview ? "" : styles.metaIn}`}>
-            <p className={styles.nk}>
-              {active ? <><b>{numbered(stop)}</b> / {total} · {active.neighborhood}</> :
-                overview ? "Manhattan and Brooklyn" : "Inwood to Flatbush"}
-            </p>
-            <h3 className={styles.nn}>{active?.name ?? (overview ? `${total} buildings` : "The full portfolio")}</h3>
-            <p className={styles.na}>
-              {active?.address ?? (overview
-                ? "Select a building on the map, use the arrows or swipe to explore."
-                : "All 16 buildings on one map.")}
-            </p>
-            {facts.length > 0 && (
-              <dl className={styles.nf}>
-                {facts.map(({ label, value, suffix }) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}{suffix && <span className={styles.sfx} aria-hidden="true">{suffix}</span>}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
+          <div className={styles.details}>
+            {Array.from({ length: lastStop + 1 }, (_, index) => (
+              <LocationDetails key={index} stop={index} visible={index === stop} />
+            ))}
           </div>
         </article>
 
