@@ -8,7 +8,6 @@ import { Icon } from "@/components/admin/icons";
 import { ResidentPreviewDrawer, useOpenDocument } from "@/components/admin/shared";
 import { Alert, Card, Drawer, Empty, Field, Kv, Pill, Stars, SyncNote, Tabs, Tone, capTitle } from "@/components/admin/ui";
 import { auditDot } from "@/components/admin/views/OverviewView";
-import { RecordPaymentDrawer } from "@/components/admin/views/RentLedgerView";
 import {
   editResident,
   messageResident,
@@ -20,16 +19,15 @@ import {
 } from "@/lib/admin/commands";
 import { checkPdf, rememberUpload } from "@/lib/admin/files";
 import * as sel from "@/lib/admin/selectors";
-import { fmtDate, fmtHour, fmtPeriod, fmtShort, fmtStamp } from "@/lib/admin/time";
+import { fmtDate, fmtHour, fmtShort, fmtStamp } from "@/lib/admin/time";
 
-type Tab = "overview" | "payments" | "documents" | "renewal" | "requests" | "feedback" | "activity";
+type Tab = "overview" | "documents" | "renewal" | "requests" | "feedback" | "activity";
 
 export function ResidentFileView({ residentId }: { residentId: string }) {
   const { state, scope, can, act, ask } = useAdmin();
   const q = useQuery();
   const [preview, setPreview] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [paying, setPaying] = useState<string | null>(null);
   const openDoc = useOpenDocument();
   const ctx = sel.residentContext(state, residentId);
   if (!ctx || !sel.inScope({ ...scope, selected: "all" }, ctx.building.id)) {
@@ -44,18 +42,16 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
   const household = sel.household(state, l.id);
   const ren = sel.renewalForLease(state, l.id);
   const balance = sel.leaseBalance(state, l.id);
-  const money = can("money");
   const edit = can("edit");
-  const tab = (q.get("tab", "overview") as Tab) || "overview";
-  const charges = state.rent.filter((c) => c.leaseId === l.id).sort((a, c) => c.period.localeCompare(a.period));
+  const rawTab = q.get("tab", "overview");
+  const tab: Tab = rawTab === "documents" || rawTab === "renewal" || rawTab === "requests" || rawTab === "feedback" || rawTab === "activity" ? rawTab : "overview";
   const ids = household.map((x) => x.id);
-  const pays = state.payments.filter((p) => ids.includes(p.residentId));
   const bookings = state.bookings.filter((x) => ids.includes(x.residentId));
   const keys = state.keys.filter((x) => ids.includes(x.residentId));
   const docs = sel.documentsForResident(state, primary.id);
   const allDocs = state.documents.filter((d) => d.leaseId === l.id || (d.group === "bld" && (d.buildings === "all" || (Array.isArray(d.buildings) && d.buildings.includes(b.id)))));
   const fb = state.feedback.filter((f) => f.sender.kind === "resident" && ids.includes(f.sender.residentId));
-  const refs = new Set([l.id, ...ids, ...bookings.map((x) => x.id), ...keys.map((x) => x.id), ...pays.map((x) => x.id), ...charges.map((x) => x.id), ...(ren ? [ren.id] : []), ...docs.map((d) => d.id)]);
+  const refs = new Set([l.id, ...ids, ...bookings.map((x) => x.id), ...keys.map((x) => x.id), ...(ren ? [ren.id] : []), ...docs.map((d) => d.id)]);
   const activity = state.audit.filter((a) => refs.has(a.refId) || ids.some((id) => a.actor === `resident:${id}`));
 
   const sendMessage = async () => {
@@ -80,7 +76,6 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
 
   const tabs: { value: Tab; label: string; badge?: number }[] = [
     { value: "overview", label: "Overview" },
-    ...(money ? [{ value: "payments" as Tab, label: "Payments" }] : []),
     { value: "documents", label: "Documents", badge: docs.length },
     { value: "renewal", label: "Renewal" },
     { value: "requests", label: "Requests", badge: bookings.length + keys.length },
@@ -104,7 +99,6 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
             <span className="chip">Autopay {l.autopay ? "on" : "off"}</span>
             {primary.portal === "invited" ? <Tone tone="brass">Portal invited</Tone> : null}
             {ren ? <Pill kind="renewal" status={ren.offer.stage} vars={sel.renewalVars(ren)} /> : null}
-            {money && balance ? <Tone tone="err">Balance {sel.money(balance)}</Tone> : null}
           </div>
         </div>
         <div className="row">
@@ -131,7 +125,6 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
                 ["Lease", `${fmtDate(l.startIso)} – ${fmtDate(l.endIso)}`],
                 ["Lease status", l.status.replace("_", " ")],
                 ["Monthly rent", sel.money(l.rentCents)],
-                ["Security deposit", money ? sel.money(l.depositCents) : "—"],
                 ["Autopay", l.autopay ? `On · ${l.bankLabel ?? "bank on file"}` : "Off"],
                 ["Portal", primary.portal === "invited" ? "Invited · not activated" : primary.portal === "disabled" ? "Disabled" : `Active · last visit ${primary.lastVisitIso ? fmtShort(primary.lastVisitIso) : "—"}`],
               ]}
@@ -173,40 +166,6 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
             </div>
           </Card>
         </div>
-      ) : null}
-
-      {tab === "payments" && money ? (
-        <section className="card p0">
-          <div className="tw">
-            <table className="tbl">
-              <thead>
-                <tr><th>Period / date</th><th>Description</th><th className="num">Amount</th><th className="num">Paid</th><th>Status</th><th /></tr>
-              </thead>
-              <tbody>
-                {charges.map((c) => (
-                  <tr key={c.id}>
-                    <td>{fmtPeriod(c.period)}</td>
-                    <td>Rent{c.lateFeeCents ? ` + ${sel.money(c.lateFeeCents, false)} late fee` : ""}{c.waivedReason ? <small className="muted"> · fee waived</small> : null}</td>
-                    <td className="num">{sel.money(sel.chargeExpected(c))}</td>
-                    <td className="num">{sel.money(sel.chargePaid(c))}</td>
-                    <td><Pill kind="rent" status={sel.chargeStatus(state, c)} /></td>
-                    <td className="num">{sel.chargeOutstanding(c) ? <button className="rc" type="button" disabled={!edit} title={capTitle("edit", edit)} onClick={() => setPaying(c.id)}>Record payment</button> : null}</td>
-                  </tr>
-                ))}
-                {pays.map((p) => (
-                  <tr key={p.id}>
-                    <td>{fmtShort(p.createdIso)}</td>
-                    <td>{p.purpose === "extra_key" ? "Extra key" : "Space booking"} · {p.requestId}</td>
-                    <td className="num">{sel.money(p.amountCents)}</td>
-                    <td className="num">{p.refundedCents ? `−${sel.money(p.refundedCents)}` : ""}</td>
-                    <td><Pill kind="payment" status={p.status} /></td>
-                    <td className="num"><Link className="link" href={`/admin/card-payments?open=${p.id}`}>Details</Link></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
       ) : null}
 
       {tab === "documents" ? (
@@ -326,7 +285,6 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
 
       <ResidentPreviewDrawer residentId={primary.id} open={preview} onClose={() => setPreview(false)} />
       <EditResidentDrawer key={`${primary.id}-${editing}`} residentId={primary.id} open={editing} onClose={() => setEditing(false)} />
-      <RecordPaymentDrawer chargeId={paying} onClose={() => setPaying(null)} />
     </>
   );
 }

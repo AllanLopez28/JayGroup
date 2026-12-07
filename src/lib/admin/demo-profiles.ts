@@ -17,10 +17,10 @@ export const DEMO_PROFILES: readonly DemoProfile[] = [
 
 /** Static demo capability matrix (from the reference). */
 export const CAPABILITIES: Readonly<Record<StaffRole, readonly Capability[]>> = {
-  admin: ["money", "edit", "approve", "refund", "keys", "renew", "publish", "system", "demo"],
-  manager: ["money", "edit", "approve", "refund", "keys", "renew", "publish"],
+  admin: ["edit", "approve", "refund", "keys", "renew", "publish", "system", "demo"],
+  manager: ["edit", "approve", "refund", "keys", "renew", "publish"],
   staff: ["keys"],
-  readonly: ["money"],
+  readonly: [],
 };
 
 export function can(profile: DemoProfile | null | undefined, cap: Capability): boolean {

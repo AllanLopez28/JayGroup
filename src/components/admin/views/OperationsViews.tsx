@@ -1,12 +1,10 @@
 "use client";
 
 import { useAdmin } from "@/components/admin/AdminProvider";
-import { BookingDrawer, KeyDrawer, PaymentDrawer } from "@/components/admin/drawers";
+import { BookingDrawer, KeyDrawer } from "@/components/admin/drawers";
 import { useQuery } from "@/components/admin/hooks";
-import { Icon } from "@/components/admin/icons";
-import { PageHead, Pill, Seg, Tone, Who, capTitle } from "@/components/admin/ui";
+import { PageHead, Pill, Seg, Who, capTitle } from "@/components/admin/ui";
 import { approveBooking, declineBooking, releaseExpiredHolds } from "@/lib/admin/commands";
-import { downloadText, toCsv } from "@/lib/admin/files";
 import * as sel from "@/lib/admin/selectors";
 import { statusDef } from "@/lib/admin/status";
 import { addDays, fmtDate, fmtHour, fmtShort, nowLocal, weekday } from "@/lib/admin/time";
@@ -15,62 +13,6 @@ import type { AdminKeyStatus } from "@/lib/admin/types";
 function sub(state: ReturnType<typeof useAdmin>["state"], residentId: string) {
   const ctx = sel.residentContext(state, residentId);
   return ctx ? `${ctx.building.name} · ${ctx.unit}` : "";
-}
-
-/* ---------------- card payments ---------------- */
-
-export function CardPaymentsView() {
-  const { state, scope } = useAdmin();
-  const q = useQuery();
-  const f = q.get("filter");
-  const rows = state.payments
-    .filter((p) => sel.inScope(scope, p.buildingId))
-    .filter((p) => !f || (f === "review" ? p.needsReview : p.purpose === f))
-    .sort((a, b) => b.createdIso.localeCompare(a.createdIso) || b.id.localeCompare(a.id));
-  const exportCsv = () =>
-    downloadText(
-      `card-payments-demo-${state.todayIso}.csv`,
-      toCsv(["id", "date", "resident", "purpose", "request", "amount", "refunded", "status", "card"], rows.map((p) => [p.id, p.createdIso, sel.residentName(state, p.residentId), p.purpose, p.requestId, (p.amountCents / 100).toFixed(2), (p.refundedCents / 100).toFixed(2), p.status, p.cardLabel]))
-    );
-  return (
-    <>
-      <PageHead eyebrow="Money" title="Card payments" lead="Extra keys and space bookings paid by card. Fictional, simulated records: holds are captured on approval or released on decline, and no provider is called.">
-        <button className="abtn ghost sm" type="button" onClick={exportCsv}><Icon name="down" />Export CSV</button>
-      </PageHead>
-      <div className="filters">
-        <Seg label="Filter" value={f} onChange={(v) => q.set({ filter: v })} options={[{ value: "", label: "All" }, { value: "extra_key", label: "Extra keys" }, { value: "space_booking", label: "Bookings" }, { value: "review", label: "Needs review" }]} />
-      </div>
-      <section className="card p0">
-        <div className="tw">
-          <table className="tbl">
-            <thead>
-              <tr><th>Date</th><th>Payment</th><th>Resident</th><th>Purpose</th><th className="num">Amount</th><th className="num">Refunded</th><th>Status</th><th>Card</th><th>Hold expires</th></tr>
-            </thead>
-            <tbody>
-              {rows.map((p) => {
-                const h = p.status === "authorized" ? sel.holdHoursLeft(state, p.approvalDeadline) : null;
-                return (
-                  <tr key={p.id} className="click" tabIndex={0} onClick={() => q.set({ open: p.id })} onKeyDown={(e) => e.key === "Enter" && q.set({ open: p.id })}>
-                    <td>{fmtShort(p.createdIso)}</td>
-                    <td><b>{p.id}</b>{p.needsReview ? <> <Tone tone="err">Dispute</Tone></> : null}</td>
-                    <td><Who name={sel.residentName(state, p.residentId)} sub={sub(state, p.residentId)} /></td>
-                    <td>{p.purpose === "extra_key" ? "Extra key" : "Space booking"} · <span className="muted">{p.requestId}</span></td>
-                    <td className="num">{sel.money(p.amountCents)}</td>
-                    <td className="num">{p.refundedCents ? sel.money(p.refundedCents) : "—"}</td>
-                    <td><Pill kind="payment" status={p.status} /></td>
-                    <td className="muted">{p.cardLabel ?? "—"}</td>
-                    <td>{h != null ? <b style={{ color: h <= 48 ? "var(--err)" : "inherit" }}>{h > 0 ? `${h} h` : "expired"}</b> : "—"}</td>
-                  </tr>
-                );
-              })}
-              {!rows.length ? <tr><td colSpan={9}><div className="empty">No payments.</div></td></tr> : null}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <PaymentDrawer id={q.get("open") || null} onClose={() => q.set({ open: null })} />
-    </>
-  );
 }
 
 /* ---------------- bookings ---------------- */

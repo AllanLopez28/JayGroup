@@ -22,12 +22,9 @@ export function OverviewView() {
   const { state, scope, profile, can, act } = useAdmin();
   const k = sel.kpis(state, scope);
   const T = sel.tasks(state, scope);
-  const hist = sel.rentHistory(state, scope);
-  const max = Math.max(1, ...hist.map((h) => h.expected));
   const week = sel.week(state, scope);
   const where = scope.selected === "all" ? "across your buildings" : `at ${sel.building(state, scope.selected)?.name ?? ""}`;
   const feed = state.audit.filter((a) => auditInScope(state, scope, a)).slice(0, 7);
-  const money = can("money");
 
   return (
     <>
@@ -38,12 +35,6 @@ export function OverviewView() {
 
       <div className="kpis">
         <Kpi tone="dark" label="Occupancy" value={`${k.occupancy.pct}%`} sub={`${k.occupancy.leased} of ${k.occupancy.units} sample units leased`} href="/admin/buildings" meter={k.occupancy.pct} />
-        {money ? (
-          <Kpi label={`Rent collected · ${fmtDate(state.todayIso, { month: "short" })}`} value={`${k.rentPct}%`} sub={`${sel.money(k.rent.collected, false)} of ${sel.money(k.rent.expected, false)}`} href="/admin/rent-ledger" meter={k.rentPct} />
-        ) : null}
-        {money ? (
-          <Kpi tone={k.overdue ? "alert" : undefined} label="Overdue rent" value={k.overdue} sub={`Leases past the ${state.policies.lateFeeGraceDays}-day grace period`} href="/admin/rent-ledger?status=overdue" />
-        ) : null}
         <Kpi label="Bookings to approve" value={k.bookings} sub="Holds and free-space requests" href="/admin/bookings?status=needs" />
         <Kpi tone={k.holds48 ? "alert" : undefined} label="Holds expiring < 48 h" value={k.holds48} sub="Approve or release before expiry" href="/admin/bookings?status=needs" />
         <Kpi label="Keys to prepare" value={k.keys} sub={`Paid · pickup SLA ${state.policies.keySlaBusinessDays} business days`} href="/admin/extra-keys" />
@@ -96,35 +87,6 @@ export function OverviewView() {
               <Empty>All caught up.</Empty>
             )}
           </Card>
-          {money ? (
-            <Card
-              title="Rent collection"
-              actions={
-                <span className="legend">
-                  <span><i />Collected</span>
-                  <span><i className="e" />Expected</span>
-                </span>
-              }
-            >
-              <div className="chart" role="img" aria-label="Rent collected versus expected, last six months">
-                {hist.map((h) => (
-                  <div className="bar" key={h.period}>
-                    <i style={{ height: `${(h.expected / max) * 100}%` }} />
-                    <i className="c" style={{ height: `${(h.collected / max) * 100}%` }} />
-                    <span>{h.expected ? Math.round((h.collected / h.expected) * 100) : 0}%</span>
-                  </div>
-                ))}
-              </div>
-              <div className="chart-x">
-                {hist.map((h) => (
-                  <span key={h.period}>
-                    {h.label}
-                    {h.toDate ? " (to date)" : ""}
-                  </span>
-                ))}
-              </div>
-            </Card>
-          ) : null}
         </div>
         <div className="stack">
           <Card title="Next 7 days" actions={<Link className="link" href="/admin/bookings?view=calendar">Calendar</Link>}>

@@ -9,7 +9,6 @@ import type { RenewalOffer } from "@/lib/renewals/types";
 export const ADMIN_STATE_VERSION = 1;
 
 export type Capability =
-  | "money"
   | "edit"
   | "approve"
   | "refund"

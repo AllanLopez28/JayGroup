@@ -1,23 +1,20 @@
 "use client";
 
-// Detail drawers for bookings, card payments and key requests (opened with ?open=<id>).
+// Detail drawers for bookings and key requests (opened with ?open=<id>).
 
 import Link from "next/link";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
-import { Alert, Drawer, Field, Kv, Pill, SyncNote, Timeline, Tone, Who, capTitle } from "@/components/admin/ui";
+import { Alert, Drawer, Field, Kv, Pill, SyncNote, Timeline, Who, capTitle } from "@/components/admin/ui";
 import {
   addBookingNote,
   addKeyNote,
   approveBooking,
   cancelBooking,
   declineBooking,
-  expireCheckout,
-  markDisputeReviewed,
   markKeysPickedUp,
   markKeysReady,
   refundKeys,
-  refundPayment,
   toggleChecklist,
 } from "@/lib/admin/commands";
 import * as sel from "@/lib/admin/selectors";
@@ -128,7 +125,6 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
           ...(b.quote ? ([["Rental", sel.money(b.quote.rentalCents)], ["Cleaning fee", sel.money(b.quote.cleaningCents)]] as [string, string][]) : []),
           ["Total", total ? sel.money(total) : "Free"],
           ...(b.quote ? ([["Cancellation policy", `Free up to ${b.quote.freeCancellationDays} days · then ${sel.money(b.quote.lateCancellationFeeCents, false)} fee`]] as [string, string][]) : []),
-          ...(p ? ([["Payment", <Link key="p" className="link" href={`/admin/card-payments?open=${p.id}`}>{p.id}</Link>]] as [string, React.ReactNode][]) : []),
           ...(b.agreement ? ([["Agreement", `${sp?.name} ${b.agreement.version} · accepted ${fmtDate(b.agreement.acceptedIso)}`]] as [string, string][]) : []),
         ]}
       />
@@ -157,69 +153,6 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
         </div>
       ) : null}
       {approve ? <NoteBox onSave={(t) => act((s, c) => addBookingNote(s, c, b.id, t)).ok} /> : null}
-    </Drawer>
-  );
-}
-
-export function PaymentDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { state, can, act, ask } = useAdmin();
-  const p = id ? sel.payment(state, id) : undefined;
-  if (!p) return <Drawer open={false} onClose={onClose} title="Payment"><span /></Drawer>;
-  const max = sel.refundable(p);
-  const isKey = p.purpose === "extra_key";
-  const h = sel.holdHoursLeft(state, p.approvalDeadline);
-
-  const refund = async () => {
-    const amount = await ask({ title: `Refund ${p.id}`, body: `Up to ${sel.money(max)}. Simulated: no money moves and no provider is called.`, input: { label: "Amount ($)", required: true, initial: (max / 100).toFixed(2) }, confirmLabel: "Continue", tone: "danger" });
-    if (!amount) return;
-    const reason = await ask({ title: "Refund reason", input: { label: "Reason", required: true }, confirmLabel: "Refund (simulated)", tone: "danger" });
-    if (reason) act((s, c) => refundPayment(s, c, p.id, Math.round(Number(amount) * 100), reason));
-  };
-  const reviewed = async () => {
-    const note = await ask({ title: "Mark dispute as reviewed", input: { label: "Review note", required: true, multiline: true }, confirmLabel: "Mark reviewed" });
-    if (note) act((s, c) => markDisputeReviewed(s, c, p.id, note));
-  };
-
-  return (
-    <Drawer
-      open
-      onClose={onClose}
-      eyebrow={p.id}
-      title={`${isKey ? "Extra key" : "Space booking"} · ${p.requestId}`}
-      footer={
-        <>
-          {p.status === "authorized" ? (
-            <>
-              <Link className="abtn ghost" href={`/admin/bookings?open=${p.requestId}`}>Review booking</Link>
-            </>
-          ) : null}
-          {max ? <button className="abtn danger" type="button" disabled={!can("refund")} title={capTitle("refund", can("refund"))} onClick={refund}>Refund</button> : null}
-          {p.status === "pending_payment" ? <button className="abtn ghost" type="button" disabled={!can("edit")} title={capTitle("edit", can("edit"))} onClick={() => act((s, c) => expireCheckout(s, c, p.id))}>Expire checkout</button> : null}
-          {p.needsReview ? <button className="abtn ghost" type="button" disabled={!can("refund")} title={capTitle("refund", can("refund"))} onClick={reviewed}>Mark reviewed</button> : null}
-        </>
-      }
-    >
-      <div className="row" style={{ gap: 6 }}>
-        <Pill kind="payment" status={p.status} />
-        {p.needsReview ? <Tone tone="err">Dispute · needs review</Tone> : null}
-      </div>
-      <Alert tone="info" title="Simulated payment">Fictional data. The panel never reads payment-provider keys, never calls a gateway and is independent of PAYMENTS_MODE.</Alert>
-      <Who name={sel.residentName(state, p.residentId)} sub={whoSub(state, p.residentId)} />
-      <Kv
-        rows={[
-          ...p.lineItems.map((li) => [li.label, sel.money(li.amountCents)] as [string, string]),
-          ["Amount", sel.money(p.amountCents)],
-          ["Refunded", sel.money(p.refundedCents)],
-          ["Card", p.cardLabel ?? "—"],
-          ["Created", fmtDate(p.createdIso)],
-          ...(p.approvalDeadline && p.status === "authorized" ? ([["Approval deadline", `${fmtStamp(p.approvalDeadline)} · ${h} h left`]] as [string, string][]) : []),
-          ["Request", <Link key="r" className="link" href={isKey ? `/admin/extra-keys?open=${p.requestId}` : `/admin/bookings?open=${p.requestId}`}>{p.requestId}</Link>],
-        ]}
-      />
-      <div>
-        <p className="lbl">Provider events (simulated)</p>
-        <Timeline items={[...p.events].reverse().map((e) => ({ title: <b>{e.label}</b>, sub: `${e.ref} · ${fmtStamp(e.atIso)}` }))} />
-      </div>
     </Drawer>
   );
 }
@@ -269,7 +202,6 @@ export function KeyDrawer({ id, onClose }: { id: string | null; onClose: () => v
           ["Paid", k.paidIso ? fmtDate(k.paidIso) : "Not paid"],
           ["SLA due", due ? `${fmtDate(due)} · ${state.policies.keySlaBusinessDays} business days` : "—"],
           ["Unit price", sel.money(k.unitPriceCents)],
-          ...(k.paymentId && can("money") ? ([["Payment", <Link key="p" className="link" href={`/admin/card-payments?open=${k.paymentId}`}>{k.paymentId}</Link>]] as [string, React.ReactNode][]) : []),
           ...(k.pickedUpBy ? ([["Picked up by", k.pickedUpBy]] as [string, string][]) : []),
         ]}
       />

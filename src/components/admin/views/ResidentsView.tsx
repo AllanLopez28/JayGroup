@@ -28,16 +28,15 @@ export function ResidentsView() {
   const filters: sel.ResidentFilters = {
     q: q.get("q"),
     status: q.get("status") as sel.ResidentFilters["status"],
-    balance: q.get("balance") as sel.ResidentFilters["balance"],
+    balance: "",
     autopay: q.get("autopay") as sel.ResidentFilters["autopay"],
   };
   const rows = sel.residentRows(state, scope, filters);
-  const money = can("money");
   const edit = can("edit");
   const where = scope.selected === "all" ? " across your buildings" : ` at ${sel.building(state, scope.selected)?.name}`;
 
   const exportCsv = () => {
-    const header = ["building", "unit", "primary_resident", "co_residents", "email", "phone", "account_number", "lease_start", "lease_end", "monthly_rent", ...(money ? ["balance"] : []), "autopay", "portal"];
+    const header = ["building", "unit", "primary_resident", "co_residents", "email", "phone", "account_number", "lease_start", "lease_end", "monthly_rent", "autopay", "portal"];
     const data = rows.map((r) => [
       r.building.name,
       r.unit,
@@ -49,7 +48,6 @@ export function ResidentsView() {
       r.lease.startIso,
       r.lease.endIso,
       (r.lease.rentCents / 100).toFixed(2),
-      ...(money ? [(r.balance / 100).toFixed(2)] : []),
       r.lease.autopay ? "on" : "off",
       r.resident.portal,
     ]);
@@ -81,20 +79,13 @@ export function ResidentsView() {
           <option value="invited">Invited</option>
           <option value="former">Former</option>
         </select>
-        {money ? (
-          <select aria-label="Balance" value={filters.balance} onChange={(e) => q.set({ balance: e.target.value })}>
-            <option value="">Any balance</option>
-            <option value="ok">Up to date</option>
-            <option value="due">Balance due</option>
-          </select>
-        ) : null}
         <select aria-label="Autopay" value={filters.autopay} onChange={(e) => q.set({ autopay: e.target.value })}>
           <option value="">Autopay any</option>
           <option value="true">Autopay on</option>
           <option value="false">Autopay off</option>
         </select>
-        {filters.q || filters.status || filters.balance || filters.autopay ? (
-          <button type="button" className="link" onClick={() => q.set({ q: null, status: null, balance: null, autopay: null })}>
+        {filters.q || filters.status || filters.autopay ? (
+          <button type="button" className="link" onClick={() => q.set({ q: null, status: null, autopay: null })}>
             Clear filters
           </button>
         ) : null}
@@ -108,7 +99,6 @@ export function ResidentsView() {
                 <th>Building · unit</th>
                 <th>Status</th>
                 <th className="num">Rent</th>
-                {money ? <th className="num">Balance</th> : null}
                 <th>Autopay</th>
                 <th>Lease ends</th>
                 <th>Renewal</th>
@@ -140,7 +130,6 @@ export function ResidentsView() {
                     <StatusPill row={r} />
                   </td>
                   <td className="num">{sel.money(r.lease.rentCents, false)}</td>
-                  {money ? <td className={`num${r.balance ? " neg" : ""}`}>{sel.money(r.balance, false)}</td> : null}
                   <td>{r.lease.autopay ? <Tone tone="ok">On</Tone> : <Tone tone="neutral">Off</Tone>}</td>
                   <td>{fmtDate(r.lease.endIso)}</td>
                   <td>{r.renewal ? <Pill kind="renewal" status={r.renewal.offer.stage} vars={sel.renewalVars(r.renewal)} /> : <span className="muted">—</span>}</td>
@@ -149,7 +138,7 @@ export function ResidentsView() {
               ))}
               {!rows.length ? (
                 <tr>
-                  <td colSpan={9}>
+                  <td colSpan={8}>
                     <div className="empty">No residents match these filters.</div>
                   </td>
                 </tr>

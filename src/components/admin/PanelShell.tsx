@@ -26,10 +26,6 @@ export const NAV: [string | null, NavItem[]][] = [
     { href: "/admin/residents", label: "Residents", icon: "users" },
     { href: "/admin/buildings", label: "Buildings & units", icon: "bld" },
   ]],
-  ["MONEY", [
-    { href: "/admin/rent-ledger", label: "Rent ledger", icon: "ledger", cap: "money" },
-    { href: "/admin/card-payments", label: "Card payments", icon: "card", cap: "money" },
-  ]],
   ["OPERATIONS", [
     { href: "/admin/bookings", label: "Space bookings", icon: "cal", badge: "bookings" },
     { href: "/admin/extra-keys", label: "Extra keys", icon: "key", badge: "keys" },
@@ -169,7 +165,6 @@ function Search() {
       if (hay.includes(t)) out.push({ label: r.fullName, sub: `${ctx.building.name} · ${ctx.unit} · ${ctx.lease.accountNumber}${r.isPrimary ? "" : " · co-resident"}`, href: `/admin/residents/${primary?.id ?? r.id}` });
     }
     const id = t.toUpperCase();
-    state.payments.filter((p) => p.id.includes(id) && sel.inScope(scope, p.buildingId)).forEach((p) => out.push({ label: p.id, sub: `Card payment · ${sel.money(p.amountCents)}`, href: `/admin/card-payments?open=${p.id}` }));
     state.bookings.filter((b) => b.id.includes(id) && sel.inScope(scope, b.buildingId)).forEach((b) => out.push({ label: b.id, sub: "Space booking", href: `/admin/bookings?open=${b.id}` }));
     state.keys.filter((k) => k.id.includes(id) && sel.inScope(scope, k.buildingId)).forEach((k) => out.push({ label: k.id, sub: "Extra keys", href: `/admin/extra-keys?open=${k.id}` }));
     state.renewals.filter((r) => r.hasOffer && r.id.includes(id) && sel.inScope(scope, sel.lease(state, r.leaseId)?.buildingId ?? "")).forEach((r) => out.push({ label: r.id, sub: "Lease renewal", href: `/admin/renewals/${r.id}` }));
@@ -186,7 +181,7 @@ function Search() {
         <Icon name="search" />
         <input
           type="search"
-          placeholder="Search resident, unit, payment, ref…"
+          placeholder="Search resident, unit, ref…"
           aria-label="Search"
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}

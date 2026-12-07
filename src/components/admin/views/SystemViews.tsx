@@ -20,7 +20,6 @@ import {
   savePolicies,
   saveTemplate,
   setDemoDate,
-  simulateDispute,
   toggleSpace,
   toggleStaffUser,
   unblockDate,
@@ -330,7 +329,8 @@ export function AuditLogView() {
 
 export function SettingsView() {
   const q = useQuery();
-  const tab = (q.get("tab", "staff") as "staff" | "policies" | "payments" | "email") || "staff";
+  const raw = q.get("tab", "staff");
+  const tab: "staff" | "policies" | "email" = raw === "policies" || raw === "email" ? raw : "staff";
   return (
     <>
       <PageHead eyebrow="System" title="Settings" lead="Demo settings for this panel only. They don't change the resident portal or any real account." />
@@ -338,9 +338,9 @@ export function SettingsView() {
         label="Settings"
         value={tab}
         onChange={(v) => q.set({ tab: v === "staff" ? null : v })}
-        tabs={[{ value: "staff", label: "Staff users" }, { value: "policies", label: "Policies" }, { value: "payments", label: "Payments" }, { value: "email", label: "Email templates" }]}
+        tabs={[{ value: "staff", label: "Staff users" }, { value: "policies", label: "Policies" }, { value: "email", label: "Email templates" }]}
       />
-      {tab === "staff" ? <StaffTab /> : tab === "policies" ? <PoliciesTab /> : tab === "payments" ? <PaymentsTab /> : <TemplatesTab />}
+      {tab === "staff" ? <StaffTab /> : tab === "policies" ? <PoliciesTab /> : <TemplatesTab />}
     </>
   );
 }
@@ -440,23 +440,6 @@ function PoliciesTab() {
   );
 }
 
-function PaymentsTab() {
-  return (
-    <Card>
-      <Kv
-        rows={[
-          ["Mode in this panel", <Tone key="m" tone="warn">simulated</Tone>],
-          ["Payment provider", "Not connected · this panel never reads payment keys or environment variables"],
-          ["Card payments shown", "Fictional fixtures (ids like cs_demo_… / pi_demo_…)"],
-          ["Refunds, holds, disputes", "Simulated state changes only; no money moves"],
-          ["Rent collection", "External system (TODO(client): confirm) · this ledger is a demo mirror"],
-        ]}
-      />
-      <Alert tone="info">The resident portal&apos;s payment configuration is untouched and is not used by /admin.</Alert>
-    </Card>
-  );
-}
-
 function TemplatesTab() {
   const { state, can } = useAdmin();
   const [editing, setEditing] = useState<string | null>(null);
@@ -517,7 +500,6 @@ export function DemoToolsView() {
     },
     { title: "Expire holds now", body: "Declines every booking whose card hold passed its approval deadline (simulated release).", label: "Run", run: () => act((s, c) => releaseExpiredHolds(s, c)), edit: true },
     { title: "Generate 5 requests", body: "Adds bookings, key requests and feedback (one anonymous) at The Fleet Brooklyn.", label: "Generate", run: () => act((s, c) => generateDemoRequests(s, c)) },
-    { title: "Simulate a dispute", body: "Marks a captured booking payment as disputed so the Card payments flow can be reviewed.", label: "Simulate", run: () => act((s, c) => simulateDispute(s, c)) },
   ];
   return (
     <>
