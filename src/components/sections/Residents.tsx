@@ -69,6 +69,11 @@ export function Residents() {
           );
         })}
       </div>
+      <div className="mt-8 flex justify-center">
+        <Link href="/admin" className="who-btn who-btn-outline btn">
+          Employee Access
+        </Link>
+      </div>
     </section>
   );
 }

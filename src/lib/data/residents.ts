@@ -91,7 +91,7 @@ export const brokerPortalConfig: ResidentPortalWelcomeContent = {
 
 export const residentsContent: ResidentsContent = {
   sectionId: "residents",
-  ariaLabel: "Residents and brokers",
+  ariaLabel: "Residents, brokers and employees",
   cards: [
     {
       watermark: "home",
