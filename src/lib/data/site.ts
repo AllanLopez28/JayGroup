@@ -50,6 +50,7 @@ export const mainNav: NavItem[] = [
     children: [{ label: "News", href: "/news" }],
   },
   { label: "Properties", href: "/#figures" },
+  { label: "Locations", href: "/#locations" },
  // { label: "Commercial", href: "/#retail" },
   { label: "In-Development", href: "/#next" },
 ];
@@ -69,7 +70,7 @@ export const mobileNav: NavItem[] = [
   // { label: "In Development", href: "/#next" },
   // { label: "Brokers", href: "/#find" },
   // { label: "Commercial", href: "/#retail" },
-  // { label: "Locations", href: "/#locations" },
+  { label: "Locations", href: "/#locations" },
   { label: "Residents", href: "/#residents" },
   { label: "Contact", href: "/#contact" },
 ];

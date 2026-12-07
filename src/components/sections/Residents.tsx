@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { residentsContent } from "@/lib/data/residents";
 
 export function Residents() {
@@ -11,7 +12,7 @@ export function Residents() {
       className="who-section who light"
     >
       <div className="who-grid">
-        {cards.map((card) => {
+        {cards.map((card, cardIdx) => {
           const btnClass =
             card.cta.variant === "solid"
               ? "who-btn who-btn-solid btn solid"
@@ -36,7 +37,12 @@ export function Residents() {
           );
 
           return (
-            <div key={card.eyebrow} className="who-panel panel">
+            <div
+              key={card.eyebrow}
+              data-reveal
+              style={{ "--i": cardIdx } as CSSProperties}
+              className="who-panel panel"
+            >
               <span className="who-watermark big" aria-hidden="true">
                 {card.watermark}
               </span>

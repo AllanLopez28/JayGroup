@@ -33,10 +33,10 @@ export function HeroReel({ clips, children }: HeroReelProps) {
     <section
       ref={sectionRef}
       aria-label="Introduction"
-      className="relative flex min-h-[max(620px,100svh)] flex-col justify-between overflow-hidden bg-night"
+      className="hero-section relative flex min-h-[max(620px,100svh)] flex-col justify-between overflow-hidden bg-night"
     >
       {/* Background video layer */}
-      <div className="absolute inset-0">
+      <div className="hero-media absolute inset-0">
         {clips.map((clip, index) => {
           const isActive = index === activeIndex;
           const preloadMode =
@@ -88,7 +88,7 @@ export function HeroReel({ clips, children }: HeroReelProps) {
       </Container>
 
       {/* Bottom row: server-rendered hero headline, copy, CTA, and scroll cue */}
-      <Container className="hero-meta-safe relative z-10 w-full pt-10">
+      <Container className="hero-meta-safe hero-parallax-content relative z-10 w-full pt-10">
         {children}
       </Container>
     </section>

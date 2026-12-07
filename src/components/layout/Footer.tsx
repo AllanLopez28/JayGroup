@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Container } from "@/components/ui/Container";
 import { mobileNav, siteConfig } from "@/lib/data/site";
 
@@ -11,7 +12,11 @@ export function Footer() {
     >
       <Container className="space-y-12">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="space-y-3">
+          <div
+            data-reveal
+            style={{ "--i": 0 } as CSSProperties}
+            className="space-y-3"
+          >
             <h2 className="font-sans text-xs font-medium uppercase tracking-[0.14em] text-brass">
               Office
             </h2>
@@ -21,7 +26,11 @@ export function Footer() {
             </address>
           </div>
 
-          <div className="space-y-3">
+          <div
+            data-reveal
+            style={{ "--i": 1 } as CSSProperties}
+            className="space-y-3"
+          >
             <h2 className="font-sans text-xs font-medium uppercase tracking-[0.14em] text-brass">
               Contact
             </h2>
@@ -45,7 +54,11 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="space-y-3">
+          <div
+            data-reveal
+            style={{ "--i": 2 } as CSSProperties}
+            className="space-y-3"
+          >
             <h2 className="font-sans text-xs font-medium uppercase tracking-[0.14em] text-brass">
               Explore
             </h2>
@@ -61,7 +74,10 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-4 border-t border-line-dark pt-8 text-xs text-fog md:flex-row md:items-center">
+        <div
+          data-reveal
+          style={{ "--i": 3 } as CSSProperties}
+          className="flex flex-col justify-between gap-4 border-t border-line-dark pt-8 text-xs text-fog md:flex-row md:items-center">
           <div className="flex flex-wrap items-center gap-4">
             <span className="font-serif italic text-mist">{siteConfig.tagline}</span>
             <span>{siteConfig.copyright}</span>

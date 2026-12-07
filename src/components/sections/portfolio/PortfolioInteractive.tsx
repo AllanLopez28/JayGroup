@@ -260,6 +260,7 @@ export function PortfolioInteractive({
               <div
                 key={stat.id}
                 data-stat-idx={idx}
+                style={{ "--i": idx } as React.CSSProperties}
                 className="stat rv"
               >
                 <div className="n">
@@ -298,6 +299,7 @@ export function PortfolioInteractive({
                     onMouseLeave={() => setIsDimmed(false)}
                     onFocus={() => setIsDimmed(true)}
                     onBlur={() => setIsDimmed(false)}
+                    style={{ "--i": 0 } as React.CSSProperties}
                     className="bld nx"
                   >
                     <span className="nx-tag">
@@ -316,7 +318,7 @@ export function PortfolioInteractive({
                   <div className="sky-div" aria-hidden="true" />
 
                   {/* 6 Featured Buildings */}
-                  {orderedSkyline.map(({ building, indexInAll }) => (
+                  {orderedSkyline.map(({ building, indexInAll }, order) => (
                     <button
                       key={building.id}
                       type="button"
@@ -331,6 +333,7 @@ export function PortfolioInteractive({
                       onMouseLeave={() => setIsDimmed(false)}
                       onFocus={() => setIsDimmed(true)}
                       onBlur={() => setIsDimmed(false)}
+                      style={{ "--i": order + 1 } as React.CSSProperties}
                       className="bld"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -346,7 +349,10 @@ export function PortfolioInteractive({
                 <div className="sky-ground" aria-hidden="true" />
 
                 <div style={skylineGridStyle} className="sky-names">
-                  <div className="nx-name">
+                  <div
+                    className="nx-name"
+                    style={{ "--i": 0 } as React.CSSProperties}
+                  >
                     <b>{nextProject.name}</b>
                     <span>
                       {nextProject.statusLabel}
@@ -357,8 +363,11 @@ export function PortfolioInteractive({
 
                   <div aria-hidden="true" />
 
-                  {orderedSkyline.map(({ building }) => (
-                    <div key={`name-${building.id}`}>
+                  {orderedSkyline.map(({ building }, order) => (
+                    <div
+                      key={`name-${building.id}`}
+                      style={{ "--i": order + 1 } as React.CSSProperties}
+                    >
                       <b>{building.name}</b>
                       <span>
                         {building.stories} stories

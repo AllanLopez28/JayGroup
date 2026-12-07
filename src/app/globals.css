@@ -7617,3 +7617,234 @@
 
 
 
+
+/* ==========================================================================
+   Landing motion layer
+   Rare, once-per-visit reveals on a marketing page. Transform/opacity/
+   clip-path only. Curves reuse --ease-expo (strong ease-out) and --ease-soft.
+   ========================================================================== */
+
+/* Header: drops in once on first load */
+@keyframes header-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header-enter {
+  animation: header-drop 0.9s var(--ease-expo) 0.25s backwards;
+}
+
+/* Hero: camera "settles" into the footage, then the pill fades in */
+@keyframes hero-settle {
+  from {
+    scale: 1.1;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+.hero-media {
+  animation: hero-settle 2.6s var(--ease-expo) both;
+}
+
+.hero-building-pill {
+  animation: hero-fade-up 1s var(--ease-soft) 0.7s backwards;
+}
+
+/* Hero scroll parallax: off the main thread where scroll timelines exist.
+   Media uses `translate`, the intro uses `scale`, so they compose. */
+@keyframes hero-media-drift {
+  to {
+    translate: 0 18%;
+  }
+}
+
+@keyframes hero-content-lift {
+  to {
+    translate: 0 -14vh;
+    opacity: 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .hero-section {
+    view-timeline: --hero block;
+  }
+
+  .hero-media {
+    animation:
+      hero-settle 2.6s var(--ease-expo) both,
+      hero-media-drift linear both;
+    animation-timeline: auto, --hero;
+    animation-range: normal, exit 0% exit 100%;
+  }
+
+  .hero-parallax-content {
+    animation: hero-content-lift linear both;
+    animation-timeline: --hero;
+    animation-range: exit 0% exit 75%;
+  }
+}
+
+/* Generic scroll reveal driven by <ScrollReveal /> */
+[data-reveal] {
+  transition:
+    opacity 0.9s var(--ease-soft) calc(var(--i, 0) * 90ms),
+    transform 1s var(--ease-expo) calc(var(--i, 0) * 90ms);
+}
+
+[data-reveal].reveal-pending {
+  opacity: 0;
+  transform: translateY(32px);
+}
+
+/* Portfolio stats: stagger the existing .rv reveal */
+.stat.rv {
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* Portfolio skyline: buildings rise out of the ground one by one,
+   the ground line draws outward, then the names follow. */
+.sky.rv.wait {
+  opacity: 1;
+  transform: none;
+}
+
+.sky .bld {
+  clip-path: inset(-60% -50% -50% -50%);
+  transition: clip-path 1.2s var(--ease-expo) calc(var(--i, 0) * 80ms + 0.25s);
+}
+
+.sky.wait .bld {
+  clip-path: inset(100% -50% -50% -50%);
+}
+
+.sky-ground {
+  transform-origin: center;
+  transition: transform 1.2s var(--ease-expo);
+}
+
+.sky.wait .sky-ground {
+  transform: scaleX(0);
+}
+
+.sky-names > div {
+  transition:
+    opacity 0.7s var(--ease-soft) calc(var(--i, 0) * 80ms + 0.6s),
+    transform 0.9s var(--ease-expo) calc(var(--i, 0) * 80ms + 0.6s);
+}
+
+.sky.wait .sky-names > div {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.sky-div::before {
+  transform-origin: bottom;
+  transition: transform 1s var(--ease-expo) 0.2s;
+}
+
+.sky.wait .sky-div::before {
+  transform: scaleY(0);
+}
+
+/* Residents & brokers panels: rise in, watermark glides, eyebrow rule draws */
+.who-panel[data-reveal] {
+  transition:
+    opacity 0.9s var(--ease-soft) calc(var(--i, 0) * 120ms),
+    transform 1s var(--ease-expo) calc(var(--i, 0) * 120ms),
+    translate 0.35s var(--ease-expo),
+    border-color 0.4s var(--ease-soft),
+    box-shadow 0.4s var(--ease-soft);
+}
+
+.who-watermark {
+  transition:
+    opacity 1.1s var(--ease-soft) calc(var(--i, 0) * 120ms + 0.2s),
+    transform 1.5s var(--ease-expo) calc(var(--i, 0) * 120ms + 0.2s),
+    -webkit-text-stroke-color 0.4s var(--ease-soft);
+}
+
+.who-panel.reveal-pending .who-watermark {
+  opacity: 0;
+  transform: translateX(14%);
+}
+
+.who-eyebrow::before {
+  transform-origin: left;
+  transition: transform 0.9s var(--ease-expo)
+    calc(var(--i, 0) * 120ms + 0.35s);
+}
+
+.who-panel.reveal-pending .who-eyebrow::before {
+  transform: scaleX(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .who-panel:hover {
+    translate: 0 -6px;
+  }
+
+  .who-panel:hover .who-watermark {
+    -webkit-text-stroke-color: rgb(199 150 59 / 0.45);
+  }
+}
+
+/* Press feedback on every pill button */
+.btn,
+.who-btn {
+  transition-property: color, border-color, background, transform;
+  transition-duration: 0.5s, 0.5s, 0.35s, 0.16s;
+  transition-timing-function: var(--ease-soft), var(--ease-soft),
+    var(--ease-soft), var(--ease-expo);
+}
+
+.btn:active,
+.who-btn:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-media,
+  .hero-parallax-content,
+  .header-enter,
+  .hero-building-pill {
+    animation: none !important;
+    translate: none !important;
+    scale: none !important;
+    opacity: 1 !important;
+  }
+
+  [data-reveal],
+  [data-reveal] *,
+  .sky *,
+  .stat.rv {
+    transition-delay: 0s !important;
+  }
+
+  [data-reveal].reveal-pending,
+  .who-panel.reveal-pending .who-watermark,
+  .sky.wait .sky-names > div {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .sky.wait .bld,
+  .sky .bld {
+    clip-path: none !important;
+  }
+
+  .who-panel:hover,
+  .btn:active,
+  .who-btn:active {
+    translate: none;
+    transform: none;
+  }
+}

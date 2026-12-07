@@ -19,7 +19,7 @@ export function Header() {
   return (
     <>
       <header
-        className={`header-safe-top fixed left-0 right-0 z-60 transition-[background-color,backdrop-filter] duration-500 ease-soft ${
+        className={`header-safe-top header-enter fixed left-0 right-0 z-60 transition-[background-color,backdrop-filter] duration-500 ease-soft ${
           showSolid ? "bg-night/78 backdrop-blur-[14px]" : "bg-transparent"
         }`}
       >
