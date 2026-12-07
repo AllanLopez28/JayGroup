@@ -66,15 +66,46 @@ export interface DirectoryEntry {
   image?: string;
 }
 
-export interface RetailSpace {
+export type SpaceStatus = "available" | "leased" | "inquire" | "development";
+
+export type CommercialPhoto = { src: string; caption: string; alt: string };
+
+export type CommercialSpace = {
   name: string;
-  hood: string;
-  type: string;
-  sqft: number;
-  status: string;
-  statusKind: "done" | "tbd";
-  image?: string;
-}
+  status: SpaceStatus;
+  use: string;
+  sf: number | null;
+  sfApprox?: boolean;
+  sfNote?: string;
+  where: string;
+  terms?: string;
+  photos?: CommercialPhoto[];
+};
+
+export type CommercialBuilding = {
+  slug: string;
+  name: string;
+  titleLead: string;
+  titleAccent: string;
+  neighborhood: string;
+  address: string;
+  category: "Retail" | "Commercial" | "Community facility";
+  state: SpaceStatus;
+  totalSf: { value: number | null; plus?: boolean; note?: string };
+  availableSf: { value: number | null; approx?: boolean; note?: string };
+  leasedSf: { value: number | null; plus?: boolean; note?: string };
+  homes?: number;
+  stories?: number;
+  developmentNote?: string;
+  summary: string;
+  summaryNote: string;
+  description: string;
+  transit?: string;
+  website?: string;
+  heroImage: { src: string; alt: string };
+  gallery: CommercialPhoto[];
+  spaces: CommercialSpace[];
+};
 
 /* ---------- Resident Portal Dashboard ---------- */
 

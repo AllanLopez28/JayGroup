@@ -6,7 +6,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Locations } from "@/components/sections/Locations";
 import { Portfolio } from "@/components/sections/Portfolio";
 import { Residents } from "@/components/sections/Residents";
-// import { Retail } from "@/components/sections/Retail";
+import { Retail } from "@/components/sections/Retail";
 import { Story } from "@/components/sections/Story";
 
 export default function HomePage() {
@@ -19,7 +19,7 @@ export default function HomePage() {
       {/* <InDevelopment /> */}
       {/* <FindHome /> */}
       {/* <AmenitySpotlight /> */}
-      {/* <Retail /> */}
+      <Retail />
       <Locations />
       <Residents />
     </>

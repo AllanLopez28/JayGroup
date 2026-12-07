@@ -4,8 +4,10 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export default function SiteLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   return (
     <>
@@ -16,7 +18,7 @@ export default function SiteLayout({
         Skip to content
       </a>
       <Header />
-      <main id="top">{children}</main>
+      <main id="top">{children}{modal}</main>
       <Footer />
       <ScrollReveal />
     </>

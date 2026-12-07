@@ -1,16 +1,14 @@
 import { Container } from "@/components/ui/Container";
-import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Section } from "@/components/ui/Section";
+import { retail } from "@/lib/data/retail";
+import { RetailInventory } from "./retail/RetailInventory";
+import styles from "./retail/Commercial.module.css";
 
 export function Retail() {
   return (
-    <Section id="retail" tone="light">
-      <Container className="space-y-4">
-        <Eyebrow>Retail &amp; Commercial</Eyebrow>
-        <h2 className="text-3xl font-medium tracking-tight md:text-5xl">
-          Space for <em>neighborhood business</em>
-        </h2>
+    <section id="retail" aria-labelledby="retail-heading" className={styles.section}>
+      <Container className={styles.listContainer}>
+        <RetailInventory buildings={retail} />
       </Container>
-    </Section>
+    </section>
   );
 }
