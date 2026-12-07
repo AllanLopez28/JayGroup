@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { AUTH_BYPASS } from "@/lib/auth/bypass";
 
 const SESSION_COOKIE_NAME = "jg_session";
 const LOGIN_PATH = "/resident-portal/login";
@@ -14,7 +15,7 @@ export function proxy(request: NextRequest) {
   }
 
   const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
-  if (hasSessionCookie) {
+  if (hasSessionCookie || AUTH_BYPASS) {
     return NextResponse.next();
   }
 

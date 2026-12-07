@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from "react";
 import { IDENTITY_KEY, LocalAdminRepository, STATE_KEY, type AdminRepository } from "@/lib/admin/demo-repository";
 import { resolveProfile } from "@/lib/admin/demo-profiles";
+import { AUTH_BYPASS, BYPASS_ADMIN_EMAIL } from "@/lib/auth/bypass";
 import type { AdminState, CommandContext, CommandResult, DemoProfile } from "@/lib/admin/types";
 import { forgetUploads } from "@/lib/admin/files";
 
@@ -37,7 +38,7 @@ function init(): AdminSnapshot {
   if (snap) return snap;
   repo = new LocalAdminRepository(window.localStorage);
   const { state, recovered } = repo.load();
-  const email = readIdentity();
+  const email = readIdentity() ?? (AUTH_BYPASS ? BYPASS_ADMIN_EMAIL : null);
   const profile = email ? resolveProfile(email) : null;
   let selected = "all";
   try {

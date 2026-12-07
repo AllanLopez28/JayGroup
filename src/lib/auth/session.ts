@@ -1,4 +1,9 @@
 import { cookies } from "next/headers";
+import {
+  AUTH_BYPASS,
+  BYPASS_RESIDENT_EMAIL,
+  BYPASS_RESIDENT_SESSION_ID,
+} from "@/lib/auth/bypass";
 import { getAuthProvider } from "@/lib/auth/provider";
 import type { Session } from "@/lib/auth/types";
 
@@ -25,14 +30,25 @@ export async function getSessionId(): Promise<string | null> {
   return cookieStore.get(SESSION_COOKIE_NAME)?.value ?? null;
 }
 
+function bypassSession(): Session {
+  const now = Date.now();
+  return {
+    id: BYPASS_RESIDENT_SESSION_ID,
+    email: BYPASS_RESIDENT_EMAIL,
+    createdAt: now,
+    expiresAt: now + 1000 * 60 * 60 * 24,
+  };
+}
+
 export async function getSession(): Promise<Session | null> {
   const id = await getSessionId();
   if (!id) {
-    return null;
+    return AUTH_BYPASS ? bypassSession() : null;
   }
 
   const provider = getAuthProvider();
-  return provider.verifySession(id);
+  const session = await provider.verifySession(id);
+  return session ?? (AUTH_BYPASS ? bypassSession() : null);
 }
 
 export async function clearSession(): Promise<void> {
