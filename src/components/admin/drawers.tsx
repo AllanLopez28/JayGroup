@@ -194,7 +194,7 @@ export function KeyDrawer({ id, onClose }: { id: string | null; onClose: () => v
           ...(k.pickedUpBy ? ([["Picked up by", k.pickedUpBy]] as [string, string][]) : []),
         ]}
       />
-      <SyncNote>{residentLabel("key", k.status)}{k.status === "ready_for_pickup" || k.status === "picked_up" ? " (the current resident portal still shows “Paid” until it adds pickup steps)" : ""}</SyncNote>
+      <SyncNote>{residentLabel("key", k.status)}</SyncNote>
       {k.notes.length ? <div><p className="lbl">Notes</p>{k.notes.map((n, i) => <p key={i} className="note">{n}</p>)}</div> : null}
       {keys ? <NoteBox onSave={async (t) => (await act("addKeyNote", k.id, t)).ok} /> : null}
     </Drawer>

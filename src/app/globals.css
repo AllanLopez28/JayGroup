@@ -5457,7 +5457,7 @@
   gap: 8px;
 }
 
-.rp-reqs li {
+.rp-reqs > li {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -5474,15 +5474,105 @@
   font-size: 13px;
 }
 
-.rp-reqs li.is-ready {
+.rp-reqs > li.is-ready {
   border-color: #b7d7c4;
+  border-left: 3.5px solid var(--color-success);
   background: #f4faf6;
 }
 
-.rp-reqs small.rp-req-pickup {
-  color: var(--color-success);
+.rp-req-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.rp-req-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.rp-req-steps {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--color-portal-slate);
+}
+
+.rp-req-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: 12px;
+  background: transparent;
+}
+
+.rp-req-step-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-portal-line-2);
+  background: #ffffff;
+  color: var(--color-portal-slate);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.rp-req-steps li.is-done {
+  color: var(--color-portal-night);
   font-weight: 600;
-  margin-top: 3px;
+}
+
+.rp-req-steps li.is-done .rp-req-step-dot {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: #ffffff;
+}
+
+.rp-req-steps li.is-cur {
+  color: var(--color-portal-night);
+  font-weight: 700;
+}
+
+.rp-req-steps li.is-cur .rp-req-step-dot {
+  background: var(--color-brass);
+  border-color: var(--color-brass);
+  color: var(--color-portal-night);
+}
+
+.rp-req-steps li.is-ready-now {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.rp-req-steps li.is-ready-now .rp-req-step-dot {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #ffffff;
+}
+
+.rp-req-pickup-box {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .rp-status {

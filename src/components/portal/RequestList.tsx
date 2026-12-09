@@ -35,6 +35,21 @@ function needsPaymentAction(item: PortalRequestRecord): boolean {
   );
 }
 
+function keyStepIndex(status: PortalRequestRecord["lifecycleStatus"]): number | null {
+  switch (status) {
+    case "paid_pending_pickup":
+      return 0;
+    case "ready_for_pickup":
+      return 1;
+    case "picked_up":
+      return 2;
+    default:
+      return null;
+  }
+}
+
+const KEY_PICKUP_STEPS = ["Paid", "Ready for pickup", "Picked up"] as const;
+
 export function RequestList({ requests, kind }: RequestListProps) {
   const list = kind ? requests.filter((r) => r.kind === kind) : requests;
 
@@ -56,17 +71,51 @@ export function RequestList({ requests, kind }: RequestListProps) {
       {list.map((item) => {
         const isReadyKey =
           item.kind === "key" && item.lifecycleStatus === "ready_for_pickup";
+        const stepIdx =
+          item.kind === "key" ? keyStepIndex(item.lifecycleStatus) : null;
+
         return (
           <li key={item.id} className={isReadyKey ? "is-ready" : undefined}>
-            <span>
+            <div className="rp-req-main">
               <b>{item.title}</b>
               <small>{item.meta}</small>
-              {isReadyKey && (
-                <small className="rp-req-pickup">
-                  Ready at the front desk — bring a photo ID.
-                </small>
+
+              {stepIdx !== null && (
+                <ol
+                  className="rp-req-steps"
+                  aria-label="Key request progress"
+                >
+                  {KEY_PICKUP_STEPS.map((label, idx) => {
+                    const isDone =
+                      idx < stepIdx || (stepIdx === 2 && idx === 2);
+                    const isCurrent = idx === stepIdx && stepIdx < 2;
+                    const cls = isDone
+                      ? "is-done"
+                      : isCurrent
+                        ? isReadyKey && idx === 1
+                          ? "is-ready-now"
+                          : "is-cur"
+                        : "";
+                    return (
+                      <li key={label} className={cls || undefined}>
+                        <span className="rp-req-step-dot" aria-hidden="true">
+                          {isDone ? "✓" : idx + 1}
+                        </span>
+                        <span>{label}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
-            </span>
+
+              {isReadyKey && (
+                <p className="rp-req-pickup-box" role="status">
+                  Your key is ready — stop by the front desk / management office
+                  with a photo ID to pick it up.
+                </p>
+              )}
+            </div>
+
             <div className="rp-req-right">
               <StatusPill tone={pillToneFor(item)}>{item.status}</StatusPill>
               {needsPaymentAction(item) && (

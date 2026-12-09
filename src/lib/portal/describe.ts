@@ -14,6 +14,7 @@ export function describeKey(k: {
   totalCents: number;
   createdDateIso: string;
   paidDateIso?: string | null;
+  pickedUpBy?: string | null;
   refundedCents?: number;
   cardLast4?: string | null;
   slaBusinessDays: number;
@@ -25,9 +26,11 @@ export function describeKey(k: {
     case "paid_pending_pickup":
       return { title, status: "Paid", meta: `Paid by card${card} · ${amount} · ready in ${k.slaBusinessDays} business days` };
     case "ready_for_pickup":
-      return { title, status: "Ready for pickup", meta: `Paid by card${card} · ${amount} · pick up at the front desk` };
-    case "picked_up":
-      return { title, status: "Picked up", meta: `Paid ${formatDateNY(k.paidDateIso ?? k.createdDateIso)} · ${amount}` };
+      return { title, status: "Ready for pickup", meta: `Paid by card${card} · ${amount} · ready at the front desk` };
+    case "picked_up": {
+      const by = k.pickedUpBy ? `Picked up by ${k.pickedUpBy} · ` : "";
+      return { title, status: "Picked up", meta: `${by}Paid ${formatDateNY(k.paidDateIso ?? k.createdDateIso)} · ${amount}` };
+    }
     case "refunded":
       return { title, status: "Refunded", meta: `Refunded ${formatMoneyCents(k.refundedCents || k.totalCents, true)} to card` };
     default:

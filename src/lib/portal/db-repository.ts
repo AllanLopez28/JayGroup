@@ -84,6 +84,7 @@ async function mapKeys(rows: KeyRow[]): Promise<PortalRequestRecord[]> {
       totalCents: k.totalCents,
       createdDateIso: dateToNyDate(k.createdAt),
       paidDateIso: k.paidAt ? dateToNyDate(k.paidAt) : null,
+      pickedUpBy: k.pickedUpBy,
       refundedCents: p?.refundedCents,
       cardLast4: p?.cardLast4,
       slaBusinessDays: sla,
@@ -101,6 +102,7 @@ async function mapKeys(rows: KeyRow[]): Promise<PortalRequestRecord[]> {
       createdAtIso: k.createdAt.toISOString(),
       keyTypeId: k.keyType,
       quantity: k.quantity,
+      ...(k.pickedUpBy ? { pickedUpBy: k.pickedUpBy } : {}),
     };
   });
 }

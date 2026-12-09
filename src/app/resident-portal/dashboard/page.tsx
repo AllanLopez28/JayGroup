@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AnnouncementsCard } from "@/components/portal/AnnouncementsCard";
 import { RequestList } from "@/components/portal/RequestList";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
-import { Alert, Card, LinkButton } from "@/components/portal/ui";
+import { Alert, Card, LinkButton, StatusPill } from "@/components/portal/ui";
 import { formatDateNY, formatMoneyCents } from "@/lib/clock";
 import { requirePortalPage } from "@/lib/portal/data";
 import { getPortalRepository } from "@/lib/portal/repository";
@@ -192,9 +192,18 @@ export default async function ResidentDashboardOverviewPage() {
 
       <div style={{ marginTop: 20 }}>
         <Card ariaLabelledBy="rp-req-title">
-          <h2 className="rp-sec-t" id="rp-req-title">
-            Your requests
-          </h2>
+          <div className="rp-req-head">
+            <h2 className="rp-sec-t" id="rp-req-title" style={{ margin: 0 }}>
+              Your requests
+            </h2>
+            {readyKeys.length > 0 && (
+              <StatusPill tone="ok">
+                {readyKeys.length === 1
+                  ? "1 key ready for pickup"
+                  : `${readyKeys.length} keys ready for pickup`}
+              </StatusPill>
+            )}
+          </div>
           <RequestList requests={requests} />
         </Card>
       </div>

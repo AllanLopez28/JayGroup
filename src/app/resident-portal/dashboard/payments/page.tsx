@@ -32,6 +32,8 @@ export default async function ResidentDashboardPaymentsPage() {
     }
     return (
       item.lifecycleStatus !== "paid_pending_pickup" &&
+      item.lifecycleStatus !== "ready_for_pickup" &&
+      item.lifecycleStatus !== "picked_up" &&
       item.lifecycleStatus !== "refunded"
     );
   });

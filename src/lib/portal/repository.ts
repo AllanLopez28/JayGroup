@@ -65,6 +65,7 @@ export interface PortalRequestRecord {
   guests?: string;
   keyTypeId?: string;
   quantity?: number;
+  pickedUpBy?: string;
   approvalDeadlineIso?: string;
   declineReason?: string;
   audit?: RequestAuditEntry[];
