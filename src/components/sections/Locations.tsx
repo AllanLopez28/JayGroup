@@ -9,6 +9,13 @@ import { useLocationJourney } from "./locations/useLocationJourney";
 
 const total = locations.length;
 const numbered = (stop: number) => String(stop).padStart(2, "0");
+// Overview facts fill the same row a building shows, so the panel keeps one height and the arrows sit right under the text.
+const portfolioFacts = [
+  { label: "Buildings", value: total },
+  { label: "Manhattan", value: locations.filter(({ borough }) => borough === "Manhattan").length },
+  { label: "Brooklyn", value: locations.filter(({ borough }) => borough === "Brooklyn").length },
+  { label: "Homes", value: locations.reduce((sum, { units }) => sum + (units ?? 0), 0).toLocaleString("en-US") },
+];
 const overviewBuilding = locations.find(({ id }) => id === "the-fleet") ?? locations[0];
 
 function picturedBuilding(stop: number) {
@@ -25,7 +32,7 @@ function LocationDetails({ stop, visible }: { stop: number; visible: boolean }) 
     { label: "Status", value: active.status },
     { label: "Opening", value: active.opening },
     { label: "Type", value: active.category },
-  ].filter(({ value }) => value !== undefined) : [];
+  ].filter(({ value }) => value !== undefined) : portfolioFacts;
 
   return (
     <div className={`${styles.meta} ${visible && !overview ? styles.metaIn : ""}`} aria-hidden={!visible || undefined}>
@@ -41,7 +48,7 @@ function LocationDetails({ stop, visible }: { stop: number; visible: boolean }) 
       </p>
       {facts.length > 0 && (
         <dl className={styles.nf}>
-          {facts.map(({ label, value, suffix }) => (
+          {facts.map(({ label, value, suffix }: { label: string; value: string | number | undefined; suffix?: string }) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}{suffix && <span className={styles.sfx} aria-hidden="true">{suffix}</span>}</dd>

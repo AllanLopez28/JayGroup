@@ -48,8 +48,9 @@
   min-height: calc(100svh - var(--header-height));
   display: grid;
   grid-template-columns: minmax(380px,.42fr) minmax(0,1fr);
-  grid-template-rows: auto minmax(min-content,1fr) auto;
-  grid-template-areas: "head stage" "now stage" "ctrl stage";
+  /* text, then the building switcher right under it; the spare height stays at the bottom */
+  grid-template-rows: auto auto auto minmax(0,1fr);
+  grid-template-areas: "head stage" "now stage" "ctrl stage" ". stage";
 }
 /* head */
 
@@ -113,7 +114,7 @@
   grid-area: now;
   position: relative;
   z-index: 2;
-  align-self: center;
+  align-self: start;
   display: grid;
   gap: 22px;
   padding: clamp(24px,4vh,44px) clamp(28px,3vw,56px) 0 var(--pad);
@@ -123,7 +124,7 @@
 .media {
   position: relative;
   aspect-ratio: 16/10;
-  max-height: 31vh;
+  max-height: 26vh;
   width: 100%;
   overflow: hidden;
   border-radius: 4px;
@@ -255,15 +256,15 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 26px clamp(28px,3vw,56px) clamp(28px,5vh,52px) var(--pad);
+  gap: 18px;
+  padding: 14px clamp(28px,3vw,56px) clamp(28px,5vh,52px) var(--pad);
 }
 
 .count {
   flex: none;
-  min-width: 64px;
+  min-width: 78px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: .1em;
   color: var(--panel-muted);
   font-variant-numeric: tabular-nums;
@@ -287,7 +288,7 @@
 .rail li {
   flex: 1;
   min-width: 0;
-  height: 2px;
+  height: 3px;
   border-radius: 2px;
   background: var(--panel-line);
   transition: background .35s ease,transform .3s var(--ease-out);
@@ -304,8 +305,8 @@
 
 .arw {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   border: 1px solid var(--panel-line);
   background: transparent;
@@ -316,8 +317,8 @@
 }
 
 .arw svg {
-  width: 16px;
-  height: 10px;
+  width: 20px;
+  height: 13px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.4;
@@ -920,7 +921,7 @@
     padding-top: 10px;
   }
   .ctrl {
-    padding-top: 18px;
+    padding-top: 16px;
     padding-bottom: 18px;
   }
 }
