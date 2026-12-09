@@ -430,11 +430,6 @@
 
 .buildingTitle em { color: var(--muted); }
 
-.buildingAddress {
-  margin-top: 8px;
-  font: italic 400 19px/1.3 var(--commercial-serif);
-}
-
 .buildingStats { display: flex; flex-wrap: wrap; }
 
 .buildingStats > div {

@@ -41,12 +41,6 @@ function featured(id: string, { facade, additionalPhotos = [] }: {
   };
 }
 
-const westCover = {
-  src: "/images/buildings/97-west-street.webp",
-  alt: "Waterfront rendering of 97 West Street in Greenpoint",
-  caption: "Rendering",
-};
-
 export const retail: CommercialBuilding[] = [
   {
     ...featured("dome", {
@@ -64,9 +58,9 @@ export const retail: CommercialBuilding[] = [
     description: "Ground-floor retail beneath 70 homes at McGuinness Boulevard and Greenpoint Avenue. Two spaces are ready now and can be combined into 4,250 SF.",
     transit: "Two blocks from the G train.",
     spaces: [
+      { slug: "cold-stone-creamery", titleLead: "Cold Stone", titleAccent: "Creamery", name: "Cold Stone Creamery", status: "leased", use: "Ice cream shop", sf: 1850, where: "Ground floor", terms: "10-year lease", photos: coldStone },
       { slug: "space-a", titleLead: "Space A", titleAccent: "Ground floor", cardPhotoPosition: "50% 85%", name: "Ground Floor · Space A", status: "available", use: "Retail", sf: 1450, where: "Ground floor", terms: "Immediate delivery" },
       { slug: "space-b", titleLead: "Space B", titleAccent: "Ground floor", cardPhotoPosition: "70% 85%", name: "Ground Floor · Space B", status: "available", use: "Retail", sf: 2800, where: "Ground floor, corner of McGuinness Blvd", terms: "Immediate delivery · combines with Space A for 4,250 SF" },
-      { slug: "cold-stone-creamery", titleLead: "Cold Stone", titleAccent: "Creamery", name: "Cold Stone Creamery", status: "leased", use: "Ice cream shop", sf: 1850, where: "Ground floor", terms: "10-year lease", photos: coldStone },
     ],
   },
   {
@@ -143,19 +137,6 @@ export const retail: CommercialBuilding[] = [
     transit: "Close to the 1, A, B, C and D trains.",
     spaces: [
       { slug: "round-the-clock-nursery", titleLead: "Round The Clock", titleAccent: "Nursery", cardPhotoPosition: "50% 90%", name: "Round The Clock Nursery", status: "leased", use: "Early childhood center", sf: 15512, where: "Ground floor and lower level", terms: "15-year lease" },
-    ],
-  },
-  {
-    slug: "97-west", name: "97 West Street", titleLead: "97", titleAccent: "West Street",
-    neighborhood: "Greenpoint, Brooklyn", address: "97 West St (79–91 West St / 14 Greenpoint Ave), Brooklyn",
-    category: "Retail", state: "development",
-    totalSf: { value: null, note: "In planning" }, availableSf: { value: null, note: "Target 2028" },
-    leasedSf: { value: null, note: "—" }, developmentNote: "Opening 2028",
-    summary: "In development · target 2028", summaryNote: "Riverfront retail podium",
-    description: "A retail podium on the East River waterfront, at the base of our next development in Greenpoint. Plans are in progress.",
-    heroImage: westCover, gallery: [westCover],
-    spaces: [
-      { slug: "riverfront-retail-podium", titleLead: "Riverfront", titleAccent: "Retail podium", name: "Riverfront retail podium", status: "development", use: "Retail", sf: null, sfNote: "Size being defined", where: "Base of the development, facing the East River", terms: "Target 2028" },
     ],
   },
 ];

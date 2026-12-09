@@ -30,7 +30,6 @@ export function BuildingBlock({ building }: { building: CommercialBuilding }) {
           <h2 id={titleId} className={styles.buildingTitle}>
             {building.name} <em>· <FilteredCount statuses={statuses} /></em>
           </h2>
-          <p className={styles.buildingAddress}>{building.address}</p>
         </div>
         <dl className={styles.buildingStats}>
           <AreaStat label="Commercial" area={building.totalSf} />

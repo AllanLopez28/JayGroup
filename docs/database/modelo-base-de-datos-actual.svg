@@ -1,0 +1,1373 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2940" height="2386" viewBox="0 0 2940 2386" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="2940" height="2386" fill="#f8fafc"/>
+<text x="60" y="58" font-size="34" font-weight="700" fill="#0f172a">The Jay Group — Modelo de base de datos (Supabase Postgres, esquema "app")</text>
+<text x="60" y="92" font-size="17" fill="#475569">43 tablas · RLS activado sin políticas · ids uuid + ref legible (app.ref_seq) · dinero en centavos · las flechas van de la clave foránea (FK) a la tabla referenciada</text>
+<g font-size="15" fill="#334155"><rect x="2320" y="30" width="560" height="78" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="2338" y="58" font-weight="700" fill="#b45309">PK</text><text x="2368" y="58">clave primaria</text><text x="2498" y="58" font-weight="700" fill="#2563eb">FK</text><text x="2528" y="58">clave foránea</text><text x="2658" y="58" font-weight="700" fill="#64748b">U</text><text x="2678" y="58">único</text><text x="2750" y="58" font-weight="700" fill="#64748b">*</text><text x="2764" y="58">obligatorio</text><line x1="2338" y1="86" x2="2390" y2="86" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/><text x="2400" y="91">relación (FK → tabla)</text><line x1="2580" y1="86" x2="2632" y2="86" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr)"/><text x="2642" y="91">FK diferible (units ↔ leases)</text></g>
+<rect x="40" y="150" width="340" height="1566" rx="16" fill="#7c3aed" fill-opacity="0.06" stroke="#7c3aed" stroke-opacity="0.35"/>
+<text x="60" y="182" font-size="19" font-weight="700" fill="#7c3aed">Staff y comunicación</text>
+<rect x="460" y="150" width="340" height="1418" rx="16" fill="#2563eb" fill-opacity="0.06" stroke="#2563eb" stroke-opacity="0.35"/>
+<text x="480" y="182" font-size="19" font-weight="700" fill="#2563eb">Propiedades y personas</text>
+<rect x="880" y="150" width="340" height="1027" rx="16" fill="#0891b2" fill-opacity="0.06" stroke="#0891b2" stroke-opacity="0.35"/>
+<text x="900" y="182" font-size="19" font-weight="700" fill="#0891b2">Renta y documentos</text>
+<rect x="1300" y="150" width="340" height="2132" rx="16" fill="#059669" fill-opacity="0.06" stroke="#059669" stroke-opacity="0.35"/>
+<text x="1320" y="182" font-size="19" font-weight="700" fill="#059669">Renovaciones</text>
+<rect x="1720" y="150" width="340" height="1851" rx="16" fill="#d97706" fill-opacity="0.06" stroke="#d97706" stroke-opacity="0.35"/>
+<text x="1740" y="182" font-size="19" font-weight="700" fill="#d97706">Espacios y reservas</text>
+<rect x="2140" y="150" width="340" height="1794" rx="16" fill="#dc2626" fill-opacity="0.06" stroke="#dc2626" stroke-opacity="0.35"/>
+<text x="2160" y="182" font-size="19" font-weight="700" fill="#dc2626">Llaves y pagos</text>
+<rect x="2560" y="150" width="340" height="818" rx="16" fill="#475569" fill-opacity="0.06" stroke="#475569" stroke-opacity="0.35"/>
+<text x="2580" y="182" font-size="19" font-weight="700" fill="#475569">Sistema</text>
+<path d="M360,1084.5 C436,1084.5 436,644 362,644" fill="none" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="1084.5" r="3.2" fill="#7c3aed"/>
+<path d="M360,1103.5 C419,1103.5 419,215 478,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="1103.5" r="3.2" fill="#2563eb"/>
+<path d="M360,1194.5 C464,1194.5 464,644 362,644" fill="none" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="1194.5" r="3.2" fill="#7c3aed"/>
+<path d="M360,1213.5 C419,1213.5 419,1206 478,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="1213.5" r="3.2" fill="#2563eb"/>
+<path d="M2580,393.5 C1681,393.5 1681,215 782,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2580" cy="393.5" r="3.2" fill="#2563eb"/>
+<path d="M2040,1760.5 C2116,1760.5 2116,1187 2042,1187" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2040" cy="1760.5" r="3.2" fill="#d97706"/>
+<path d="M2040,1908.5 C2144,1908.5 2144,1187 2042,1187" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2040" cy="1908.5" r="3.2" fill="#d97706"/>
+<path d="M1740,1251.5 C1261,1251.5 1261,1206 782,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1740" cy="1251.5" r="3.2" fill="#2563eb"/>
+<path d="M1740,1270.5 C1261,1270.5 1261,215 782,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1740" cy="1270.5" r="3.2" fill="#2563eb"/>
+<path d="M2040,1289.5 C2172,1289.5 2172,215 2042,215" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2040" cy="1289.5" r="3.2" fill="#d97706"/>
+<path d="M2040,1403.5 C2200,1403.5 2200,515 2042,515" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2040" cy="1403.5" r="3.2" fill="#d97706"/>
+<path d="M2040,1574.5 C2088,1574.5 2088,815 2042,815" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2040" cy="1574.5" r="3.2" fill="#d97706"/>
+<path d="M1200,1122.5 C1276,1122.5 1276,644 1202,644" fill="none" stroke="#0891b2" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1200" cy="1122.5" r="3.2" fill="#0891b2"/>
+<path d="M900,1141.5 C841,1141.5 841,215 782,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="900" cy="1141.5" r="3.2" fill="#2563eb"/>
+<path d="M900,746.5 C841,746.5 841,739 782,739" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="900" cy="746.5" r="3.2" fill="#2563eb"/>
+<path d="M360,1361.5 C419,1361.5 419,215 478,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="1361.5" r="3.2" fill="#2563eb"/>
+<path d="M360,1380.5 C419,1380.5 419,1206 478,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="1380.5" r="3.2" fill="#2563eb"/>
+<path d="M360,1604.5 C492,1604.5 492,1297 362,1297" fill="none" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="1604.5" r="3.2" fill="#7c3aed"/>
+<path d="M2460,579.5 C2536,579.5 2536,215 2462,215" fill="none" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2460" cy="579.5" r="3.2" fill="#dc2626"/>
+<path d="M2160,279.5 C1471,279.5 1471,1206 782,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2160" cy="279.5" r="3.2" fill="#2563eb"/>
+<path d="M2160,298.5 C1471,298.5 1471,215 782,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2160" cy="298.5" r="3.2" fill="#2563eb"/>
+<path d="M780,1084.5 C856,1084.5 856,739 782,739" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="780" cy="1084.5" r="3.2" fill="#2563eb"/>
+<path d="M780,1103.5 C884,1103.5 884,1206 782,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="780" cy="1103.5" r="3.2" fill="#2563eb"/>
+<path d="M780,803.5 C912,803.5 912,215 782,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="780" cy="803.5" r="3.2" fill="#2563eb"/>
+<path d="M780,822.5 C940,822.5 940,534 782,534" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="780" cy="822.5" r="3.2" fill="#2563eb"/>
+<path d="M2460,1312.5 C2564,1312.5 2564,701 2462,701" fill="none" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2460" cy="1312.5" r="3.2" fill="#dc2626"/>
+<path d="M2460,1555.5 C2592,1555.5 2592,701 2462,701" fill="none" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2460" cy="1555.5" r="3.2" fill="#dc2626"/>
+<path d="M2460,784.5 C2620,784.5 2620,215 2462,215" fill="none" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2460" cy="784.5" r="3.2" fill="#dc2626"/>
+<path d="M2160,803.5 C2101,803.5 2101,1187 2042,1187" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2160" cy="803.5" r="3.2" fill="#d97706"/>
+<path d="M2160,822.5 C1471,822.5 1471,1206 782,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2160" cy="822.5" r="3.2" fill="#2563eb"/>
+<path d="M2160,841.5 C1471,841.5 1471,215 782,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2160" cy="841.5" r="3.2" fill="#2563eb"/>
+<path d="M780,1437.5 C828,1437.5 828,1206 782,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="780" cy="1437.5" r="3.2" fill="#2563eb"/>
+<path d="M1620,826.5 C1696,826.5 1696,215 1622,215" fill="none" stroke="#059669" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1620" cy="826.5" r="3.2" fill="#059669"/>
+<path d="M1320,298.5 C1051,298.5 1051,739 782,739" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1320" cy="298.5" r="3.2" fill="#2563eb"/>
+<path d="M1320,317.5 C1051,317.5 1051,1206 782,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1320" cy="317.5" r="3.2" fill="#2563eb"/>
+<path d="M1620,1088.5 C1724,1088.5 1724,215 1622,215" fill="none" stroke="#059669" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1620" cy="1088.5" r="3.2" fill="#059669"/>
+<path d="M1620,1517.5 C1752,1517.5 1752,1267 1622,1267" fill="none" stroke="#059669" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1620" cy="1517.5" r="3.2" fill="#059669"/>
+<path d="M1320,1536.5 C1051,1536.5 1051,1206 782,1206" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1320" cy="1536.5" r="3.2" fill="#2563eb"/>
+<path d="M1620,1312.5 C1780,1312.5 1780,215 1622,215" fill="none" stroke="#059669" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1620" cy="1312.5" r="3.2" fill="#059669"/>
+<path d="M1620,2151.5 C1668,2151.5 1668,1958 1622,1958" fill="none" stroke="#059669" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1620" cy="2151.5" r="3.2" fill="#059669"/>
+<path d="M1620,2003.5 C1696,2003.5 1696,1267 1622,1267" fill="none" stroke="#059669" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1620" cy="2003.5" r="3.2" fill="#059669"/>
+<path d="M1620,1760.5 C1724,1760.5 1724,1267 1622,1267" fill="none" stroke="#059669" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1620" cy="1760.5" r="3.2" fill="#059669"/>
+<path d="M900,279.5 C841,279.5 841,739 782,739" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="900" cy="279.5" r="3.2" fill="#2563eb"/>
+<path d="M1200,503.5 C1304,503.5 1304,215 1202,215" fill="none" stroke="#0891b2" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1200" cy="503.5" r="3.2" fill="#0891b2"/>
+<path d="M2040,860.5 C2116,860.5 2116,215 2042,215" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2040" cy="860.5" r="3.2" fill="#d97706"/>
+<path d="M2040,1084.5 C2144,1084.5 2144,215 2042,215" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2040" cy="1084.5" r="3.2" fill="#d97706"/>
+<path d="M2040,560.5 C2172,560.5 2172,215 2042,215" fill="none" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="2040" cy="560.5" r="3.2" fill="#d97706"/>
+<path d="M1740,279.5 C1261,279.5 1261,215 782,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="1740" cy="279.5" r="3.2" fill="#2563eb"/>
+<path d="M360,560.5 C520,560.5 520,215 362,215" fill="none" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="560.5" r="3.2" fill="#7c3aed"/>
+<path d="M360,579.5 C419,579.5 419,215 478,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="360" cy="579.5" r="3.2" fill="#2563eb"/>
+<path d="M780,598.5 C856,598.5 856,215 782,215" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arr)"/>
+<circle cx="780" cy="598.5" r="3.2" fill="#2563eb"/>
+<path d="M780,674.5 C884,674.5 884,739 782,739" fill="none" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<circle cx="780" cy="674.5" r="3.2" fill="#2563eb"/>
+<g><rect x="63" y="1047" width="300" height="76" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="60" y="1043" width="300" height="76" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<path d="M60,1073 V1051 Q60,1043 68,1043 H352 Q360,1043 360,1051 V1073 Z" fill="#7c3aed"/>
+<text x="72" y="1064" font-size="15" font-weight="700" fill="#fff">announcement_audiences</text>
+<text x="68" y="1088" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="1088" font-size="12.5" fill="#0f172a">announcement_id</text>
+<text x="350" y="1088" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="61" y="1093" width="298" height="19" fill="#f1f5f9"/>
+<text x="68" y="1107" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="1107" font-size="12.5" fill="#0f172a">building_id</text>
+<text x="350" y="1107" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+</g>
+<g><rect x="63" y="1157" width="300" height="95" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="60" y="1153" width="300" height="95" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<path d="M60,1183 V1161 Q60,1153 68,1153 H352 Q360,1153 360,1161 V1183 Z" fill="#7c3aed"/>
+<text x="72" y="1174" font-size="15" font-weight="700" fill="#fff">announcement_reads</text>
+<text x="68" y="1198" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="1198" font-size="12.5" fill="#0f172a">announcement_id</text>
+<text x="350" y="1198" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="61" y="1203" width="298" height="19" fill="#f1f5f9"/>
+<text x="68" y="1217" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="1217" font-size="12.5" fill="#0f172a">resident_id</text>
+<text x="350" y="1217" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="110" y="1236" font-size="12.5" fill="#0f172a">read_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1236" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="63" y="633" width="300" height="380" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="60" y="629" width="300" height="380" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<path d="M60,659 V637 Q60,629 68,629 H352 Q360,629 360,637 V659 Z" fill="#7c3aed"/>
+<text x="72" y="650" font-size="15" font-weight="700" fill="#fff">announcements</text>
+<text x="68" y="674" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="110" y="674" font-size="12.5" fill="#0f172a">id</text>
+<text x="350" y="674" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="61" y="679" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="693" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="350" y="693" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="110" y="712" font-size="12.5" fill="#0f172a">category<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="712" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="717" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="731" font-size="12.5" fill="#0f172a">icon<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="731" font-size="11.5" fill="#64748b" text-anchor="end">announcement_icon</text>
+<text x="110" y="750" font-size="12.5" fill="#0f172a">title<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="750" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="755" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="769" font-size="12.5" fill="#0f172a">description<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="769" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="110" y="788" font-size="12.5" fill="#0f172a">date_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="788" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="793" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="807" font-size="12.5" fill="#0f172a">featured<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="807" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="110" y="826" font-size="12.5" fill="#0f172a">featured_amount<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="826" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="831" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="845" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="845" font-size="11.5" fill="#64748b" text-anchor="end">announcement_status</text>
+<text x="110" y="864" font-size="12.5" fill="#0f172a">publish_on<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="864" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<rect x="61" y="869" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="883" font-size="12.5" fill="#0f172a">expire_on</text>
+<text x="350" y="883" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="110" y="902" font-size="12.5" fill="#0f172a">send_email<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="902" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="61" y="907" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="921" font-size="12.5" fill="#0f172a">read_pct<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="921" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="110" y="940" font-size="12.5" fill="#0f172a">all_buildings<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="940" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="61" y="945" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="959" font-size="12.5" fill="#0f172a">floor_min</text>
+<text x="350" y="959" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="110" y="978" font-size="12.5" fill="#0f172a">floor_max</text>
+<text x="350" y="978" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="61" y="983" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="997" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="997" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2583" y="204" width="300" height="209" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2580" y="200" width="300" height="209" rx="8" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+<path d="M2580,230 V208 Q2580,200 2588,200 H2872 Q2880,200 2880,208 V230 Z" fill="#475569"/>
+<text x="2592" y="221" font-size="15" font-weight="700" fill="#fff">audit_log</text>
+<text x="2588" y="245" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2630" y="245" font-size="12.5" fill="#0f172a">id</text>
+<text x="2870" y="245" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2581" y="250" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="264" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="2870" y="264" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2630" y="283" font-size="12.5" fill="#0f172a">at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="283" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="2581" y="288" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="302" font-size="12.5" fill="#0f172a">actor<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="302" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2630" y="321" font-size="12.5" fill="#0f172a">entity<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="321" font-size="11.5" fill="#64748b" text-anchor="end">audit_entity</text>
+<rect x="2581" y="326" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="340" font-size="12.5" fill="#0f172a">target_ref<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="340" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2630" y="359" font-size="12.5" fill="#0f172a">action<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="359" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2581" y="364" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="378" font-size="12.5" fill="#0f172a">change</text>
+<text x="2870" y="378" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2588" y="397" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2630" y="397" font-size="12.5" fill="#0f172a">building_id</text>
+<text x="2870" y="397" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+</g>
+<g><rect x="1743" y="1723" width="300" height="95" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1740" y="1719" width="300" height="95" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+<path d="M1740,1749 V1727 Q1740,1719 1748,1719 H2032 Q2040,1719 2040,1727 V1749 Z" fill="#d97706"/>
+<text x="1752" y="1740" font-size="15" font-weight="700" fill="#fff">booking_checklist_items</text>
+<text x="1748" y="1764" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="1764" font-size="12.5" fill="#0f172a">booking_id</text>
+<text x="2030" y="1764" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="1769" width="298" height="19" fill="#f1f5f9"/>
+<text x="1748" y="1783" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1790" y="1783" font-size="12.5" fill="#0f172a">item</text>
+<text x="2030" y="1783" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1790" y="1802" font-size="12.5" fill="#0f172a">done<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1802" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+</g>
+<g><rect x="1743" y="1852" width="300" height="133" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1740" y="1848" width="300" height="133" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+<path d="M1740,1878 V1856 Q1740,1848 1748,1848 H2032 Q2040,1848 2040,1856 V1878 Z" fill="#d97706"/>
+<text x="1752" y="1869" font-size="15" font-weight="700" fill="#fff">booking_notes</text>
+<text x="1748" y="1893" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1790" y="1893" font-size="12.5" fill="#0f172a">id</text>
+<text x="2030" y="1893" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="1898" width="298" height="19" fill="#f1f5f9"/>
+<text x="1748" y="1912" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="1912" font-size="12.5" fill="#0f172a">booking_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1912" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1790" y="1931" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1931" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1741" y="1936" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1950" font-size="12.5" fill="#0f172a">body<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1950" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1790" y="1969" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1969" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="1743" y="1176" width="300" height="513" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1740" y="1172" width="300" height="513" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+<path d="M1740,1202 V1180 Q1740,1172 1748,1172 H2032 Q2040,1172 2040,1180 V1202 Z" fill="#d97706"/>
+<text x="1752" y="1193" font-size="15" font-weight="700" fill="#fff">bookings</text>
+<text x="1748" y="1217" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1790" y="1217" font-size="12.5" fill="#0f172a">id</text>
+<text x="2030" y="1217" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="1222" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1236" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="2030" y="1236" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1748" y="1255" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="1255" font-size="12.5" fill="#0f172a">resident_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1255" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="1260" width="298" height="19" fill="#f1f5f9"/>
+<text x="1748" y="1274" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="1274" font-size="12.5" fill="#0f172a">building_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1274" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1748" y="1293" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="1293" font-size="12.5" fill="#0f172a">space_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1293" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="1298" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1312" font-size="12.5" fill="#0f172a">event_date<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1312" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="1790" y="1331" font-size="12.5" fill="#0f172a">start_hour<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1331" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1741" y="1336" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1350" font-size="12.5" fill="#0f172a">duration_hours<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1350" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="1790" y="1369" font-size="12.5" fill="#0f172a">guests<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1369" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1741" y="1374" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1388" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1388" font-size="11.5" fill="#64748b" text-anchor="end">booking_status</text>
+<text x="1748" y="1407" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="1407" font-size="12.5" fill="#0f172a">price_version_id</text>
+<text x="2030" y="1407" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="1412" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1426" font-size="12.5" fill="#0f172a">pricing_version</text>
+<text x="2030" y="1426" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="1790" y="1445" font-size="12.5" fill="#0f172a">hourly_rate_cents</text>
+<text x="2030" y="1445" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="1741" y="1450" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1464" font-size="12.5" fill="#0f172a">quoted_hours</text>
+<text x="2030" y="1464" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="1790" y="1483" font-size="12.5" fill="#0f172a">rental_cents</text>
+<text x="2030" y="1483" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="1741" y="1488" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1502" font-size="12.5" fill="#0f172a">cleaning_cents</text>
+<text x="2030" y="1502" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="1790" y="1521" font-size="12.5" fill="#0f172a">total_cents</text>
+<text x="2030" y="1521" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="1741" y="1526" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1540" font-size="12.5" fill="#0f172a">late_cancellation_fee_cents</text>
+<text x="2030" y="1540" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="1790" y="1559" font-size="12.5" fill="#0f172a">free_cancellation_days</text>
+<text x="2030" y="1559" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1741" y="1564" width="298" height="19" fill="#f1f5f9"/>
+<text x="1748" y="1578" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="1578" font-size="12.5" fill="#0f172a">agreement_id</text>
+<text x="2030" y="1578" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1790" y="1597" font-size="12.5" fill="#0f172a">agreement_version</text>
+<text x="2030" y="1597" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1741" y="1602" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1616" font-size="12.5" fill="#0f172a">agreement_accepted_at</text>
+<text x="2030" y="1616" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<text x="1790" y="1635" font-size="12.5" fill="#0f172a">approval_deadline</text>
+<text x="2030" y="1635" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="1741" y="1640" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="1654" font-size="12.5" fill="#0f172a">decline_reason</text>
+<text x="2030" y="1654" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1790" y="1673" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1673" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="483" y="204" width="300" height="285" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="480" y="200" width="300" height="285" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<path d="M480,230 V208 Q480,200 488,200 H772 Q780,200 780,208 V230 Z" fill="#2563eb"/>
+<text x="492" y="221" font-size="15" font-weight="700" fill="#fff">buildings</text>
+<text x="488" y="245" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="530" y="245" font-size="12.5" fill="#0f172a">id</text>
+<text x="770" y="245" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="481" y="250" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="264" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="770" y="264" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="530" y="283" font-size="12.5" fill="#0f172a">name<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="283" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="481" y="288" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="302" font-size="12.5" fill="#0f172a">hood<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="302" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="530" y="321" font-size="12.5" fill="#0f172a">address<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="321" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="481" y="326" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="340" font-size="12.5" fill="#0f172a">photo</text>
+<text x="770" y="340" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="530" y="359" font-size="12.5" fill="#0f172a">in_development<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="359" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="481" y="364" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="378" font-size="12.5" fill="#0f172a">sample_units<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="378" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="530" y="397" font-size="12.5" fill="#0f172a">manager_name<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="397" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="481" y="402" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="416" font-size="12.5" fill="#0f172a">team_phone<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="416" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="530" y="435" font-size="12.5" fill="#0f172a">team_email<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="435" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="481" y="440" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="454" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="454" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="530" y="473" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="473" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="903" y="1085" width="300" height="76" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="900" y="1081" width="300" height="76" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.5"/>
+<path d="M900,1111 V1089 Q900,1081 908,1081 H1192 Q1200,1081 1200,1089 V1111 Z" fill="#0891b2"/>
+<text x="912" y="1102" font-size="15" font-weight="700" fill="#fff">document_buildings</text>
+<text x="908" y="1126" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="950" y="1126" font-size="12.5" fill="#0f172a">document_id</text>
+<text x="1190" y="1126" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="901" y="1131" width="298" height="19" fill="#f1f5f9"/>
+<text x="908" y="1145" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="950" y="1145" font-size="12.5" fill="#0f172a">building_id</text>
+<text x="1190" y="1145" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+</g>
+<g><rect x="903" y="633" width="300" height="418" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="900" y="629" width="300" height="418" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.5"/>
+<path d="M900,659 V637 Q900,629 908,629 H1192 Q1200,629 1200,637 V659 Z" fill="#0891b2"/>
+<text x="912" y="650" font-size="15" font-weight="700" fill="#fff">documents</text>
+<text x="908" y="674" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="950" y="674" font-size="12.5" fill="#0f172a">id</text>
+<text x="1190" y="674" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="901" y="679" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="693" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="1190" y="693" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="950" y="712" font-size="12.5" fill="#0f172a">scope<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="712" font-size="11.5" fill="#64748b" text-anchor="end">document_scope</text>
+<rect x="901" y="717" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="731" font-size="12.5" fill="#0f172a">all_buildings<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="731" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="908" y="750" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="950" y="750" font-size="12.5" fill="#0f172a">lease_id</text>
+<text x="1190" y="750" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="901" y="755" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="769" font-size="12.5" fill="#0f172a">title<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="769" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="950" y="788" font-size="12.5" fill="#0f172a">meta<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="788" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="901" y="793" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="807" font-size="12.5" fill="#0f172a">updated_on<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="807" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="950" y="826" font-size="12.5" fill="#0f172a">version<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="826" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="901" y="831" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="845" font-size="12.5" fill="#0f172a">flag<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="845" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="950" y="864" font-size="12.5" fill="#0f172a">visible<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="864" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="901" y="869" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="883" font-size="12.5" fill="#0f172a">downloads<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="883" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="950" y="902" font-size="12.5" fill="#0f172a">lead<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="902" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="901" y="907" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="921" font-size="12.5" fill="#0f172a">auto<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="921" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="950" y="940" font-size="12.5" fill="#0f172a">source<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="940" font-size="11.5" fill="#64748b" text-anchor="end">document_source</text>
+<rect x="901" y="945" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="959" font-size="12.5" fill="#0f172a">storage_key</text>
+<text x="1190" y="959" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="950" y="978" font-size="12.5" fill="#0f172a">file_name</text>
+<text x="1190" y="978" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="901" y="983" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="997" font-size="12.5" fill="#0f172a">mime</text>
+<text x="1190" y="997" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="950" y="1016" font-size="12.5" fill="#0f172a">bytes</text>
+<text x="1190" y="1016" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="901" y="1021" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="1035" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="1035" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2583" y="819" width="300" height="133" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2580" y="815" width="300" height="133" rx="8" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+<path d="M2580,845 V823 Q2580,815 2588,815 H2872 Q2880,815 2880,823 V845 Z" fill="#475569"/>
+<text x="2592" y="836" font-size="15" font-weight="700" fill="#fff">email_templates</text>
+<text x="2588" y="860" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2630" y="860" font-size="12.5" fill="#0f172a">id</text>
+<text x="2870" y="860" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2581" y="865" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="879" font-size="12.5" fill="#0f172a">name<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="879" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2630" y="898" font-size="12.5" fill="#0f172a">subject<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="898" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2581" y="903" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="917" font-size="12.5" fill="#0f172a">body<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="917" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2630" y="936" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="936" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+</g>
+<g><rect x="63" y="1286" width="300" height="228" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="60" y="1282" width="300" height="228" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<path d="M60,1312 V1290 Q60,1282 68,1282 H352 Q360,1282 360,1290 V1312 Z" fill="#7c3aed"/>
+<text x="72" y="1303" font-size="15" font-weight="700" fill="#fff">feedback</text>
+<text x="68" y="1327" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="110" y="1327" font-size="12.5" fill="#0f172a">id</text>
+<text x="350" y="1327" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="61" y="1332" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="1346" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="350" y="1346" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="68" y="1365" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="1365" font-size="12.5" fill="#0f172a">building_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1365" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="61" y="1370" width="298" height="19" fill="#f1f5f9"/>
+<text x="68" y="1384" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="1384" font-size="12.5" fill="#0f172a">resident_id</text>
+<text x="350" y="1384" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="110" y="1403" font-size="12.5" fill="#0f172a">anonymous<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1403" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="61" y="1408" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="1422" font-size="12.5" fill="#0f172a">rating<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1422" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="110" y="1441" font-size="12.5" fill="#0f172a">topic<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1441" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="1446" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="1460" font-size="12.5" fill="#0f172a">message<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1460" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="110" y="1479" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1479" font-size="11.5" fill="#64748b" text-anchor="end">feedback_status</text>
+<rect x="61" y="1484" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="1498" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1498" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="63" y="1548" width="300" height="152" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="60" y="1544" width="300" height="152" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<path d="M60,1574 V1552 Q60,1544 68,1544 H352 Q360,1544 360,1552 V1574 Z" fill="#7c3aed"/>
+<text x="72" y="1565" font-size="15" font-weight="700" fill="#fff">feedback_replies</text>
+<text x="68" y="1589" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="110" y="1589" font-size="12.5" fill="#0f172a">id</text>
+<text x="350" y="1589" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="61" y="1594" width="298" height="19" fill="#f1f5f9"/>
+<text x="68" y="1608" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="1608" font-size="12.5" fill="#0f172a">feedback_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1608" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="110" y="1627" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1627" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="61" y="1632" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="1646" font-size="12.5" fill="#0f172a">replied_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1646" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<text x="110" y="1665" font-size="12.5" fill="#0f172a">replied_by<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1665" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="1670" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="1684" font-size="12.5" fill="#0f172a">body<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="1684" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+</g>
+<g><rect x="2163" y="523" width="300" height="133" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2160" y="519" width="300" height="133" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M2160,549 V527 Q2160,519 2168,519 H2452 Q2460,519 2460,527 V549 Z" fill="#dc2626"/>
+<text x="2172" y="540" font-size="15" font-weight="700" fill="#fff">key_request_notes</text>
+<text x="2168" y="564" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2210" y="564" font-size="12.5" fill="#0f172a">id</text>
+<text x="2450" y="564" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2161" y="569" width="298" height="19" fill="#f1f5f9"/>
+<text x="2168" y="583" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="583" font-size="12.5" fill="#0f172a">key_request_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="583" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="2210" y="602" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="602" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="2161" y="607" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="621" font-size="12.5" fill="#0f172a">body<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="621" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="640" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="640" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2163" y="204" width="300" height="285" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2160" y="200" width="300" height="285" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M2160,230 V208 Q2160,200 2168,200 H2452 Q2460,200 2460,208 V230 Z" fill="#dc2626"/>
+<text x="2172" y="221" font-size="15" font-weight="700" fill="#fff">key_requests</text>
+<text x="2168" y="245" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2210" y="245" font-size="12.5" fill="#0f172a">id</text>
+<text x="2450" y="245" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2161" y="250" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="264" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="2450" y="264" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2168" y="283" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="283" font-size="12.5" fill="#0f172a">resident_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="283" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2161" y="288" width="298" height="19" fill="#f1f5f9"/>
+<text x="2168" y="302" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="302" font-size="12.5" fill="#0f172a">building_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="302" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="2210" y="321" font-size="12.5" fill="#0f172a">key_type<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="321" font-size="11.5" fill="#64748b" text-anchor="end">key_type</text>
+<rect x="2161" y="326" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="340" font-size="12.5" fill="#0f172a">quantity<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="340" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="2210" y="359" font-size="12.5" fill="#0f172a">unit_price_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="359" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="2161" y="364" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="378" font-size="12.5" fill="#0f172a">total_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="378" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="2210" y="397" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="397" font-size="11.5" fill="#64748b" text-anchor="end">key_request_status</text>
+<rect x="2161" y="402" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="416" font-size="12.5" fill="#0f172a">reason</text>
+<text x="2450" y="416" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="435" font-size="12.5" fill="#0f172a">paid_at</text>
+<text x="2450" y="435" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="2161" y="440" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="454" font-size="12.5" fill="#0f172a">picked_up_by</text>
+<text x="2450" y="454" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="473" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="473" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="483" y="1047" width="300" height="114" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="480" y="1043" width="300" height="114" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<path d="M480,1073 V1051 Q480,1043 488,1043 H772 Q780,1043 780,1051 V1073 Z" fill="#2563eb"/>
+<text x="492" y="1064" font-size="15" font-weight="700" fill="#fff">lease_residents</text>
+<text x="488" y="1088" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="530" y="1088" font-size="12.5" fill="#0f172a">lease_id</text>
+<text x="770" y="1088" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="481" y="1093" width="298" height="19" fill="#f1f5f9"/>
+<text x="488" y="1107" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="530" y="1107" font-size="12.5" fill="#0f172a">resident_id</text>
+<text x="770" y="1107" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="530" y="1126" font-size="12.5" fill="#0f172a">role<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="1126" font-size="11.5" fill="#64748b" text-anchor="end">lease_resident_role</text>
+<rect x="481" y="1131" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="1145" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="1145" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+</g>
+<g><rect x="483" y="728" width="300" height="285" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="480" y="724" width="300" height="285" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<path d="M480,754 V732 Q480,724 488,724 H772 Q780,724 780,732 V754 Z" fill="#2563eb"/>
+<text x="492" y="745" font-size="15" font-weight="700" fill="#fff">leases</text>
+<text x="488" y="769" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="530" y="769" font-size="12.5" fill="#0f172a">id</text>
+<text x="770" y="769" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="481" y="774" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="788" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="770" y="788" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="488" y="807" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="530" y="807" font-size="12.5" fill="#0f172a">building_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="807" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="481" y="812" width="298" height="19" fill="#f1f5f9"/>
+<text x="488" y="826" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="530" y="826" font-size="12.5" fill="#0f172a">unit_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="826" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="530" y="845" font-size="12.5" fill="#0f172a">account_number<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="770" y="845" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="481" y="850" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="864" font-size="12.5" fill="#0f172a">start_date<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="864" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="530" y="883" font-size="12.5" fill="#0f172a">end_date<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="883" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<rect x="481" y="888" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="902" font-size="12.5" fill="#0f172a">monthly_rent_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="902" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="530" y="921" font-size="12.5" fill="#0f172a">security_deposit_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="921" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="481" y="926" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="940" font-size="12.5" fill="#0f172a">autopay<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="940" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="530" y="959" font-size="12.5" fill="#0f172a">bank_label</text>
+<text x="770" y="959" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="481" y="964" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="978" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="978" font-size="11.5" fill="#64748b" text-anchor="end">lease_status</text>
+<text x="530" y="997" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="997" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2163" y="1814" width="300" height="114" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2160" y="1810" width="300" height="114" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M2160,1840 V1818 Q2160,1810 2168,1810 H2452 Q2460,1810 2460,1818 V1840 Z" fill="#dc2626"/>
+<text x="2172" y="1831" font-size="15" font-weight="700" fill="#fff">mock_checkout_sessions</text>
+<text x="2168" y="1855" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2210" y="1855" font-size="12.5" fill="#0f172a">session_id</text>
+<text x="2450" y="1855" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="1860" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1874" font-size="12.5" fill="#0f172a">payment_intent_id<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="2450" y="1874" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="1893" font-size="12.5" fill="#0f172a">state<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1893" font-size="11.5" fill="#64748b" text-anchor="end">jsonb</text>
+<rect x="2161" y="1898" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1912" font-size="12.5" fill="#0f172a">updated_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1912" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2583" y="447" width="300" height="209" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2580" y="443" width="300" height="209" rx="8" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+<path d="M2580,473 V451 Q2580,443 2588,443 H2872 Q2880,443 2880,451 V473 Z" fill="#475569"/>
+<text x="2592" y="464" font-size="15" font-weight="700" fill="#fff">outbox</text>
+<text x="2588" y="488" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2630" y="488" font-size="12.5" fill="#0f172a">id</text>
+<text x="2870" y="488" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2581" y="493" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="507" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="2870" y="507" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2630" y="526" font-size="12.5" fill="#0f172a">to_address<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="526" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2581" y="531" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="545" font-size="12.5" fill="#0f172a">subject<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="545" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2630" y="564" font-size="12.5" fill="#0f172a">body<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="564" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2581" y="569" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="583" font-size="12.5" fill="#0f172a">source<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="583" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2630" y="602" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="602" font-size="11.5" fill="#64748b" text-anchor="end">outbox_status</text>
+<rect x="2581" y="607" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="621" font-size="12.5" fill="#0f172a">attempts<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="621" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="2630" y="640" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="640" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2163" y="1256" width="300" height="209" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2160" y="1252" width="300" height="209" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M2160,1282 V1260 Q2160,1252 2168,1252 H2452 Q2460,1252 2460,1260 V1282 Z" fill="#dc2626"/>
+<text x="2172" y="1273" font-size="15" font-weight="700" fill="#fff">payment_events</text>
+<text x="2168" y="1297" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2210" y="1297" font-size="12.5" fill="#0f172a">id</text>
+<text x="2450" y="1297" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2161" y="1302" width="298" height="19" fill="#f1f5f9"/>
+<text x="2168" y="1316" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="1316" font-size="12.5" fill="#0f172a">payment_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1316" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="2210" y="1335" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1335" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="2161" y="1340" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1354" font-size="12.5" fill="#0f172a">occurred_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1354" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<text x="2210" y="1373" font-size="12.5" fill="#0f172a">type<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1373" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="1378" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1392" font-size="12.5" fill="#0f172a">label<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1392" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="1411" font-size="12.5" fill="#0f172a">ref</text>
+<text x="2450" y="1411" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="1416" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1430" font-size="12.5" fill="#0f172a">stripe_event_id</text>
+<text x="2450" y="1430" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="1449" font-size="12.5" fill="#0f172a">data</text>
+<text x="2450" y="1449" font-size="11.5" fill="#64748b" text-anchor="end">jsonb</text>
+</g>
+<g><rect x="2163" y="1499" width="300" height="152" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2160" y="1495" width="300" height="152" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M2160,1525 V1503 Q2160,1495 2168,1495 H2452 Q2460,1495 2460,1503 V1525 Z" fill="#dc2626"/>
+<text x="2172" y="1516" font-size="15" font-weight="700" fill="#fff">payment_refunds</text>
+<text x="2168" y="1540" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2210" y="1540" font-size="12.5" fill="#0f172a">id</text>
+<text x="2450" y="1540" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2161" y="1545" width="298" height="19" fill="#f1f5f9"/>
+<text x="2168" y="1559" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="1559" font-size="12.5" fill="#0f172a">payment_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1559" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="2210" y="1578" font-size="12.5" fill="#0f172a">amount_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1578" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="2161" y="1583" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1597" font-size="12.5" fill="#0f172a">reason<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1597" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="1616" font-size="12.5" fill="#0f172a">actor<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1616" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="1621" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1635" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1635" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2163" y="690" width="300" height="532" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2160" y="686" width="300" height="532" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M2160,716 V694 Q2160,686 2168,686 H2452 Q2460,686 2460,694 V716 Z" fill="#dc2626"/>
+<text x="2172" y="707" font-size="15" font-weight="700" fill="#fff">payments</text>
+<text x="2168" y="731" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2210" y="731" font-size="12.5" fill="#0f172a">id</text>
+<text x="2450" y="731" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2161" y="736" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="750" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="2450" y="750" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="769" font-size="12.5" fill="#0f172a">purpose<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="769" font-size="11.5" fill="#64748b" text-anchor="end">payment_purpose</text>
+<rect x="2161" y="774" width="298" height="19" fill="#f1f5f9"/>
+<text x="2168" y="788" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="788" font-size="12.5" fill="#0f172a">key_request_id</text>
+<text x="2450" y="788" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="2168" y="807" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="807" font-size="12.5" fill="#0f172a">booking_id</text>
+<text x="2450" y="807" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2161" y="812" width="298" height="19" fill="#f1f5f9"/>
+<text x="2168" y="826" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="826" font-size="12.5" fill="#0f172a">resident_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="826" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="2168" y="845" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="2210" y="845" font-size="12.5" fill="#0f172a">building_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="845" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="2161" y="850" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="864" font-size="12.5" fill="#0f172a">unit_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="864" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="883" font-size="12.5" fill="#0f172a">currency<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="883" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="888" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="902" font-size="12.5" fill="#0f172a">amount_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="902" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="2210" y="921" font-size="12.5" fill="#0f172a">refunded_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="921" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="2161" y="926" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="940" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="940" font-size="11.5" fill="#64748b" text-anchor="end">payment_status</text>
+<text x="2210" y="959" font-size="12.5" fill="#0f172a">line_items<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="959" font-size="11.5" fill="#64748b" text-anchor="end">jsonb</text>
+<rect x="2161" y="964" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="978" font-size="12.5" fill="#0f172a">checkout_session_id</text>
+<text x="2450" y="978" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="997" font-size="12.5" fill="#0f172a">checkout_url</text>
+<text x="2450" y="997" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="1002" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1016" font-size="12.5" fill="#0f172a">checkout_expires_at</text>
+<text x="2450" y="1016" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<text x="2210" y="1035" font-size="12.5" fill="#0f172a">payment_intent_id</text>
+<text x="2450" y="1035" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="1040" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1054" font-size="12.5" fill="#0f172a">capture_before</text>
+<text x="2450" y="1054" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<text x="2210" y="1073" font-size="12.5" fill="#0f172a">approval_deadline</text>
+<text x="2450" y="1073" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="2161" y="1078" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1092" font-size="12.5" fill="#0f172a">card_brand</text>
+<text x="2450" y="1092" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="1111" font-size="12.5" fill="#0f172a">card_last4</text>
+<text x="2450" y="1111" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="1116" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1130" font-size="12.5" fill="#0f172a">dispute_id</text>
+<text x="2450" y="1130" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="1149" font-size="12.5" fill="#0f172a">needs_review<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1149" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="2161" y="1154" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1168" font-size="12.5" fill="#0f172a">version<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1168" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="2210" y="1187" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1187" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="2161" y="1192" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1206" font-size="12.5" fill="#0f172a">updated_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1206" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="483" y="1381" width="300" height="171" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="480" y="1377" width="300" height="171" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<path d="M480,1407 V1385 Q480,1377 488,1377 H772 Q780,1377 780,1385 V1407 Z" fill="#2563eb"/>
+<text x="492" y="1398" font-size="15" font-weight="700" fill="#fff">portal_accounts</text>
+<text x="488" y="1422" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="530" y="1422" font-size="12.5" fill="#0f172a">id</text>
+<text x="770" y="1422" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="481" y="1427" width="298" height="19" fill="#f1f5f9"/>
+<text x="488" y="1441" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="530" y="1441" font-size="12.5" fill="#0f172a">resident_id<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="770" y="1441" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="530" y="1460" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="1460" font-size="11.5" fill="#64748b" text-anchor="end">portal_access</text>
+<rect x="481" y="1465" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="1479" font-size="12.5" fill="#0f172a">last_visit_on</text>
+<text x="770" y="1479" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="530" y="1498" font-size="12.5" fill="#0f172a">last_login_at</text>
+<text x="770" y="1498" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="481" y="1503" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="1517" font-size="12.5" fill="#0f172a">demo_login<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="1517" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="530" y="1536" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="1536" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="1323" y="770" width="300" height="209" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1320" y="766" width="300" height="209" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<path d="M1320,796 V774 Q1320,766 1328,766 H1612 Q1620,766 1620,774 V796 Z" fill="#059669"/>
+<text x="1332" y="787" font-size="15" font-weight="700" fill="#fff">renewal_offer_options</text>
+<text x="1328" y="811" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1370" y="811" font-size="12.5" fill="#0f172a">id</text>
+<text x="1610" y="811" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="816" width="298" height="19" fill="#f1f5f9"/>
+<text x="1328" y="830" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="830" font-size="12.5" fill="#0f172a">offer_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="830" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1370" y="849" font-size="12.5" fill="#0f172a">term_months<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="849" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1321" y="854" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="868" font-size="12.5" fill="#0f172a">monthly_rent_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="868" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="1370" y="887" font-size="12.5" fill="#0f172a">start_date<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="887" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<rect x="1321" y="892" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="906" font-size="12.5" fill="#0f172a">end_date<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="906" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="1370" y="925" font-size="12.5" fill="#0f172a">start_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="925" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="930" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="944" font-size="12.5" fill="#0f172a">end_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="944" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="963" font-size="12.5" fill="#0f172a">fixed_until_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="963" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+</g>
+<g><rect x="1323" y="204" width="300" height="532" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1320" y="200" width="300" height="532" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<path d="M1320,230 V208 Q1320,200 1328,200 H1612 Q1620,200 1620,208 V230 Z" fill="#059669"/>
+<text x="1332" y="221" font-size="15" font-weight="700" fill="#fff">renewal_offers</text>
+<text x="1328" y="245" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1370" y="245" font-size="12.5" fill="#0f172a">id</text>
+<text x="1610" y="245" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="250" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="264" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="1610" y="264" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="283" font-size="12.5" fill="#0f172a">offer_key<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="283" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="288" width="298" height="19" fill="#f1f5f9"/>
+<text x="1328" y="302" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="302" font-size="12.5" fill="#0f172a">lease_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="302" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1328" y="321" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="321" font-size="12.5" fill="#0f172a">resident_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="321" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="326" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="340" font-size="12.5" fill="#0f172a">has_offer<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="340" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="1370" y="359" font-size="12.5" fill="#0f172a">stage<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="359" font-size="11.5" fill="#64748b" text-anchor="end">renewal_stage</text>
+<rect x="1321" y="364" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="378" font-size="12.5" fill="#0f172a">current_rent_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="378" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="1370" y="397" font-size="12.5" fill="#0f172a">current_end_date<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="397" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<rect x="1321" y="402" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="416" font-size="12.5" fill="#0f172a">respond_by</text>
+<text x="1610" y="416" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="1370" y="435" font-size="12.5" fill="#0f172a">sign_by</text>
+<text x="1610" y="435" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<rect x="1321" y="440" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="454" font-size="12.5" fill="#0f172a">est_offer_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="454" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="473" font-size="12.5" fill="#0f172a">manager_name<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="473" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="478" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="492" font-size="12.5" fill="#0f172a">manager_initials<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="492" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="511" font-size="12.5" fill="#0f172a">manager_role<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="511" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="516" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="530" font-size="12.5" fill="#0f172a">manager_phone<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="530" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="549" font-size="12.5" fill="#0f172a">manager_email<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="549" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="554" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="568" font-size="12.5" fill="#0f172a">selected_term_months</text>
+<text x="1610" y="568" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="1370" y="587" font-size="12.5" fill="#0f172a">accepted_term_months</text>
+<text x="1610" y="587" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1321" y="592" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="606" font-size="12.5" fill="#0f172a">accepted_rent_cents</text>
+<text x="1610" y="606" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="1370" y="625" font-size="12.5" fill="#0f172a">method</text>
+<text x="1610" y="625" font-size="11.5" fill="#64748b" text-anchor="end">signing_method</text>
+<rect x="1321" y="630" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="644" font-size="12.5" fill="#0f172a">decline_reason</text>
+<text x="1610" y="644" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="663" font-size="12.5" fill="#0f172a">viewed_at</text>
+<text x="1610" y="663" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="1321" y="668" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="682" font-size="12.5" fill="#0f172a">created_at</text>
+<text x="1610" y="682" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<text x="1370" y="701" font-size="12.5" fill="#0f172a">created_by</text>
+<text x="1610" y="701" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="706" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="720" font-size="12.5" fill="#0f172a">updated_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="720" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="1323" y="1013" width="300" height="209" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1320" y="1009" width="300" height="209" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<path d="M1320,1039 V1017 Q1320,1009 1328,1009 H1612 Q1620,1009 1620,1017 V1039 Z" fill="#059669"/>
+<text x="1332" y="1030" font-size="15" font-weight="700" fill="#fff">renewal_questions</text>
+<text x="1328" y="1054" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1370" y="1054" font-size="12.5" fill="#0f172a">id</text>
+<text x="1610" y="1054" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="1059" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1073" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1073" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1328" y="1092" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="1092" font-size="12.5" fill="#0f172a">offer_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1092" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="1097" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1111" font-size="12.5" fill="#0f172a">from_name<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1111" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="1130" font-size="12.5" fill="#0f172a">asked_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1130" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="1321" y="1135" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1149" font-size="12.5" fill="#0f172a">body<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1149" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="1168" font-size="12.5" fill="#0f172a">reply_at</text>
+<text x="1610" y="1168" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+<rect x="1321" y="1173" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1187" font-size="12.5" fill="#0f172a">reply_by</text>
+<text x="1610" y="1187" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="1206" font-size="12.5" fill="#0f172a">reply_body</text>
+<text x="1610" y="1206" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+</g>
+<g><rect x="1323" y="1461" width="300" height="209" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1320" y="1457" width="300" height="209" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<path d="M1320,1487 V1465 Q1320,1457 1328,1457 H1612 Q1620,1457 1620,1465 V1487 Z" fill="#059669"/>
+<text x="1332" y="1478" font-size="15" font-weight="700" fill="#fff">renewal_signers</text>
+<text x="1328" y="1502" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1370" y="1502" font-size="12.5" fill="#0f172a">id</text>
+<text x="1610" y="1502" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="1507" width="298" height="19" fill="#f1f5f9"/>
+<text x="1328" y="1521" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="1521" font-size="12.5" fill="#0f172a">signing_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1521" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1328" y="1540" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="1540" font-size="12.5" fill="#0f172a">resident_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1540" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="1545" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1559" font-size="12.5" fill="#0f172a">name<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1559" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="1578" font-size="12.5" fill="#0f172a">initials<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1578" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="1583" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1597" font-size="12.5" fill="#0f172a">email<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1597" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="1616" font-size="12.5" fill="#0f172a">signed<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1616" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="1321" y="1621" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1635" font-size="12.5" fill="#0f172a">reminder_sent<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1635" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="1370" y="1654" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1654" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+</g>
+<g><rect x="1323" y="1256" width="300" height="171" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1320" y="1252" width="300" height="171" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<path d="M1320,1282 V1260 Q1320,1252 1328,1252 H1612 Q1620,1252 1620,1260 V1282 Z" fill="#059669"/>
+<text x="1332" y="1273" font-size="15" font-weight="700" fill="#fff">renewal_signings</text>
+<text x="1328" y="1297" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1370" y="1297" font-size="12.5" fill="#0f172a">id</text>
+<text x="1610" y="1297" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="1302" width="298" height="19" fill="#f1f5f9"/>
+<text x="1328" y="1316" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="1316" font-size="12.5" fill="#0f172a">offer_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1316" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1370" y="1335" font-size="12.5" fill="#0f172a">method</text>
+<text x="1610" y="1335" font-size="11.5" fill="#64748b" text-anchor="end">signing_method</text>
+<rect x="1321" y="1340" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1354" font-size="12.5" fill="#0f172a">is_current<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1354" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="1370" y="1373" font-size="12.5" fill="#0f172a">change_reasons<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1373" font-size="11.5" fill="#64748b" text-anchor="end">text[]</text>
+<rect x="1321" y="1378" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1392" font-size="12.5" fill="#0f172a">change_comment</text>
+<text x="1610" y="1392" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="1411" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1411" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="1323" y="2095" width="300" height="171" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1320" y="2091" width="300" height="171" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<path d="M1320,2121 V2099 Q1320,2091 1328,2091 H1612 Q1620,2091 1620,2099 V2121 Z" fill="#059669"/>
+<text x="1332" y="2112" font-size="15" font-weight="700" fill="#fff">renewal_upload_files</text>
+<text x="1328" y="2136" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1370" y="2136" font-size="12.5" fill="#0f172a">id</text>
+<text x="1610" y="2136" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="2141" width="298" height="19" fill="#f1f5f9"/>
+<text x="1328" y="2155" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="2155" font-size="12.5" fill="#0f172a">upload_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="2155" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1370" y="2174" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="2174" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1321" y="2179" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="2193" font-size="12.5" fill="#0f172a">name<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="2193" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="2212" font-size="12.5" fill="#0f172a">mime<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="2212" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="2217" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="2231" font-size="12.5" fill="#0f172a">bytes<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="2231" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="1370" y="2250" font-size="12.5" fill="#0f172a">storage_key</text>
+<text x="1610" y="2250" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+</g>
+<g><rect x="1323" y="1947" width="300" height="114" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1320" y="1943" width="300" height="114" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<path d="M1320,1973 V1951 Q1320,1943 1328,1943 H1612 Q1620,1943 1620,1951 V1973 Z" fill="#059669"/>
+<text x="1332" y="1964" font-size="15" font-weight="700" fill="#fff">renewal_uploads</text>
+<text x="1328" y="1988" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1370" y="1988" font-size="12.5" fill="#0f172a">id</text>
+<text x="1610" y="1988" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="1993" width="298" height="19" fill="#f1f5f9"/>
+<text x="1328" y="2007" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="2007" font-size="12.5" fill="#0f172a">signing_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="2007" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1370" y="2026" font-size="12.5" fill="#0f172a">version<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="2026" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1321" y="2031" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="2045" font-size="12.5" fill="#0f172a">submitted_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="2045" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="1323" y="1704" width="300" height="209" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1320" y="1700" width="300" height="209" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<path d="M1320,1730 V1708 Q1320,1700 1328,1700 H1612 Q1620,1700 1620,1708 V1730 Z" fill="#059669"/>
+<text x="1332" y="1721" font-size="15" font-weight="700" fill="#fff">renewal_visits</text>
+<text x="1328" y="1745" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1370" y="1745" font-size="12.5" fill="#0f172a">id</text>
+<text x="1610" y="1745" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1321" y="1750" width="298" height="19" fill="#f1f5f9"/>
+<text x="1328" y="1764" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1370" y="1764" font-size="12.5" fill="#0f172a">signing_id<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="1610" y="1764" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1370" y="1783" font-size="12.5" fill="#0f172a">visit_date<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1783" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<rect x="1321" y="1788" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1802" font-size="12.5" fill="#0f172a">window_start<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1802" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="1821" font-size="12.5" fill="#0f172a">window_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1821" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="1826" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1840" font-size="12.5" fill="#0f172a">phone<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1840" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1370" y="1859" font-size="12.5" fill="#0f172a">language<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1859" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1321" y="1864" width="298" height="19" fill="#f1f5f9"/>
+<text x="1370" y="1878" font-size="12.5" fill="#0f172a">attendee_refs<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1878" font-size="11.5" fill="#64748b" text-anchor="end">text[]</text>
+<text x="1370" y="1897" font-size="12.5" fill="#0f172a">notes<tspan fill="#94a3b8">*</tspan></text>
+<text x="1610" y="1897" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+</g>
+<g><rect x="903" y="204" width="300" height="190" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="900" y="200" width="300" height="190" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.5"/>
+<path d="M900,230 V208 Q900,200 908,200 H1192 Q1200,200 1200,208 V230 Z" fill="#0891b2"/>
+<text x="912" y="221" font-size="15" font-weight="700" fill="#fff">rent_charges</text>
+<text x="908" y="245" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="950" y="245" font-size="12.5" fill="#0f172a">id</text>
+<text x="1190" y="245" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="901" y="250" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="264" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="1190" y="264" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="908" y="283" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="950" y="283" font-size="12.5" fill="#0f172a">lease_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="283" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="901" y="288" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="302" font-size="12.5" fill="#0f172a">period<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="302" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="950" y="321" font-size="12.5" fill="#0f172a">rent_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="321" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="901" y="326" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="340" font-size="12.5" fill="#0f172a">late_fee_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="340" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="950" y="359" font-size="12.5" fill="#0f172a">late_fee_waived<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="359" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="901" y="364" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="378" font-size="12.5" fill="#0f172a">waived_reason</text>
+<text x="1190" y="378" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+</g>
+<g><rect x="903" y="428" width="300" height="171" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="900" y="424" width="300" height="171" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.5"/>
+<path d="M900,454 V432 Q900,424 908,424 H1192 Q1200,424 1200,432 V454 Z" fill="#0891b2"/>
+<text x="912" y="445" font-size="15" font-weight="700" fill="#fff">rent_payments</text>
+<text x="908" y="469" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="950" y="469" font-size="12.5" fill="#0f172a">id</text>
+<text x="1190" y="469" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="901" y="474" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="488" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="1190" y="488" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="908" y="507" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="950" y="507" font-size="12.5" fill="#0f172a">charge_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="507" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="901" y="512" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="526" font-size="12.5" fill="#0f172a">amount_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="526" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="950" y="545" font-size="12.5" fill="#0f172a">paid_on<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="545" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<rect x="901" y="550" width="298" height="19" fill="#f1f5f9"/>
+<text x="950" y="564" font-size="12.5" fill="#0f172a">method<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="564" font-size="11.5" fill="#64748b" text-anchor="end">rent_method</text>
+<text x="950" y="583" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="1190" y="583" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+</g>
+<g><rect x="483" y="1195" width="300" height="152" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="480" y="1191" width="300" height="152" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<path d="M480,1221 V1199 Q480,1191 488,1191 H772 Q780,1191 780,1199 V1221 Z" fill="#2563eb"/>
+<text x="492" y="1212" font-size="15" font-weight="700" fill="#fff">residents</text>
+<text x="488" y="1236" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="530" y="1236" font-size="12.5" fill="#0f172a">id</text>
+<text x="770" y="1236" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="481" y="1241" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="1255" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="770" y="1255" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="530" y="1274" font-size="12.5" fill="#0f172a">full_name<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="1274" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="481" y="1279" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="1293" font-size="12.5" fill="#0f172a">email</text>
+<text x="770" y="1293" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="530" y="1312" font-size="12.5" fill="#0f172a">phone</text>
+<text x="770" y="1312" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="481" y="1317" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="1331" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="1331" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2583" y="690" width="300" height="95" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2580" y="686" width="300" height="95" rx="8" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+<path d="M2580,716 V694 Q2580,686 2588,686 H2872 Q2880,686 2880,694 V716 Z" fill="#475569"/>
+<text x="2592" y="707" font-size="15" font-weight="700" fill="#fff">settings</text>
+<text x="2588" y="731" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2630" y="731" font-size="12.5" fill="#0f172a">key</text>
+<text x="2870" y="731" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2581" y="736" width="298" height="19" fill="#f1f5f9"/>
+<text x="2630" y="750" font-size="12.5" fill="#0f172a">value<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="750" font-size="11.5" fill="#64748b" text-anchor="end">jsonb</text>
+<text x="2630" y="769" font-size="12.5" fill="#0f172a">updated_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2870" y="769" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="1743" y="804" width="300" height="209" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1740" y="800" width="300" height="209" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+<path d="M1740,830 V808 Q1740,800 1748,800 H2032 Q2040,800 2040,808 V830 Z" fill="#d97706"/>
+<text x="1752" y="821" font-size="15" font-weight="700" fill="#fff">space_agreements</text>
+<text x="1748" y="845" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1790" y="845" font-size="12.5" fill="#0f172a">id</text>
+<text x="2030" y="845" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="850" width="298" height="19" fill="#f1f5f9"/>
+<text x="1748" y="864" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="864" font-size="12.5" fill="#0f172a">space_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="864" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1790" y="883" font-size="12.5" fill="#0f172a">version<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="883" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1741" y="888" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="902" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="902" font-size="11.5" fill="#64748b" text-anchor="end">agreement_status</text>
+<text x="1790" y="921" font-size="12.5" fill="#0f172a">created_on<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="921" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<rect x="1741" y="926" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="940" font-size="12.5" fill="#0f172a">file_name</text>
+<text x="2030" y="940" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1790" y="959" font-size="12.5" fill="#0f172a">storage_key</text>
+<text x="2030" y="959" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1741" y="964" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="978" font-size="12.5" fill="#0f172a">mime</text>
+<text x="2030" y="978" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1790" y="997" font-size="12.5" fill="#0f172a">bytes</text>
+<text x="2030" y="997" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+</g>
+<g><rect x="1743" y="1047" width="300" height="95" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1740" y="1043" width="300" height="95" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+<path d="M1740,1073 V1051 Q1740,1043 1748,1043 H2032 Q2040,1043 2040,1051 V1073 Z" fill="#d97706"/>
+<text x="1752" y="1064" font-size="15" font-weight="700" fill="#fff">space_blocked_dates</text>
+<text x="1748" y="1088" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="1088" font-size="12.5" fill="#0f172a">space_id</text>
+<text x="2030" y="1088" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="1093" width="298" height="19" fill="#f1f5f9"/>
+<text x="1748" y="1107" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1790" y="1107" font-size="12.5" fill="#0f172a">blocked_on</text>
+<text x="2030" y="1107" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="1790" y="1126" font-size="12.5" fill="#0f172a">reason<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="1126" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+</g>
+<g><rect x="1743" y="504" width="300" height="266" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1740" y="500" width="300" height="266" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+<path d="M1740,530 V508 Q1740,500 1748,500 H2032 Q2040,500 2040,508 V530 Z" fill="#d97706"/>
+<text x="1752" y="521" font-size="15" font-weight="700" fill="#fff">space_price_versions</text>
+<text x="1748" y="545" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1790" y="545" font-size="12.5" fill="#0f172a">id</text>
+<text x="2030" y="545" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="550" width="298" height="19" fill="#f1f5f9"/>
+<text x="1748" y="564" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="564" font-size="12.5" fill="#0f172a">space_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="564" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<text x="1790" y="583" font-size="12.5" fill="#0f172a">version<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="583" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1741" y="588" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="602" font-size="12.5" fill="#0f172a">effective_on<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="602" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="1790" y="621" font-size="12.5" fill="#0f172a">hourly_rate_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="621" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="1741" y="626" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="640" font-size="12.5" fill="#0f172a">min_hours<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="640" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="1790" y="659" font-size="12.5" fill="#0f172a">cleaning_fee_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="659" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="1741" y="664" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="678" font-size="12.5" fill="#0f172a">max_guests<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="678" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="1790" y="697" font-size="12.5" fill="#0f172a">overtime_minutes<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="697" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1741" y="702" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="716" font-size="12.5" fill="#0f172a">overtime_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="716" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<text x="1790" y="735" font-size="12.5" fill="#0f172a">late_cancellation_fee_cents<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="735" font-size="11.5" fill="#64748b" text-anchor="end">bigint</text>
+<rect x="1741" y="740" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="754" font-size="12.5" fill="#0f172a">free_cancellation_days<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="754" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+</g>
+<g><rect x="1743" y="204" width="300" height="266" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="1740" y="200" width="300" height="266" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+<path d="M1740,230 V208 Q1740,200 1748,200 H2032 Q2040,200 2040,208 V230 Z" fill="#d97706"/>
+<text x="1752" y="221" font-size="15" font-weight="700" fill="#fff">spaces</text>
+<text x="1748" y="245" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="1790" y="245" font-size="12.5" fill="#0f172a">id</text>
+<text x="2030" y="245" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="250" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="264" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="2030" y="264" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1748" y="283" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="1790" y="283" font-size="12.5" fill="#0f172a">building_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="283" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="1741" y="288" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="302" font-size="12.5" fill="#0f172a">category<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="302" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1790" y="321" font-size="12.5" fill="#0f172a">name<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="321" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1741" y="326" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="340" font-size="12.5" fill="#0f172a">icon<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="340" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="1790" y="359" font-size="12.5" fill="#0f172a">hours_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="359" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="1741" y="364" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="378" font-size="12.5" fill="#0f172a">open_hour<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="378" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<text x="1790" y="397" font-size="12.5" fill="#0f172a">close_hour<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="397" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1741" y="402" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="416" font-size="12.5" fill="#0f172a">active<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="416" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="1790" y="435" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="435" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="1741" y="440" width="298" height="19" fill="#f1f5f9"/>
+<text x="1790" y="454" font-size="12.5" fill="#0f172a">rules<tspan fill="#94a3b8">*</tspan></text>
+<text x="2030" y="454" font-size="11.5" fill="#64748b" text-anchor="end">jsonb</text>
+</g>
+<g><rect x="63" y="523" width="300" height="76" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="60" y="519" width="300" height="76" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<path d="M60,549 V527 Q60,519 68,519 H352 Q360,519 360,527 V549 Z" fill="#7c3aed"/>
+<text x="72" y="540" font-size="15" font-weight="700" fill="#fff">staff_building_access</text>
+<text x="68" y="564" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="564" font-size="12.5" fill="#0f172a">staff_id</text>
+<text x="350" y="564" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="61" y="569" width="298" height="19" fill="#f1f5f9"/>
+<text x="68" y="583" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan> <tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="110" y="583" font-size="12.5" fill="#0f172a">building_id</text>
+<text x="350" y="583" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+</g>
+<g><rect x="63" y="204" width="300" height="285" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="60" y="200" width="300" height="285" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<path d="M60,230 V208 Q60,200 68,200 H352 Q360,200 360,208 V230 Z" fill="#7c3aed"/>
+<text x="72" y="221" font-size="15" font-weight="700" fill="#fff">staff_users</text>
+<text x="68" y="245" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="110" y="245" font-size="12.5" fill="#0f172a">id</text>
+<text x="350" y="245" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="61" y="250" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="264" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="350" y="264" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="110" y="283" font-size="12.5" fill="#0f172a">name<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="283" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="288" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="302" font-size="12.5" fill="#0f172a">email<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="302" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="110" y="321" font-size="12.5" fill="#0f172a">initials<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="321" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="326" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="340" font-size="12.5" fill="#0f172a">role<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="340" font-size="11.5" fill="#64748b" text-anchor="end">staff_role</text>
+<text x="110" y="359" font-size="12.5" fill="#0f172a">role_label<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="359" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="61" y="364" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="378" font-size="12.5" fill="#0f172a">all_buildings<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="378" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="110" y="397" font-size="12.5" fill="#0f172a">active<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="397" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<rect x="61" y="402" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="416" font-size="12.5" fill="#0f172a">demo_profile<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="416" font-size="11.5" fill="#64748b" text-anchor="end">boolean</text>
+<text x="110" y="435" font-size="12.5" fill="#0f172a">position<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="435" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="61" y="440" width="298" height="19" fill="#f1f5f9"/>
+<text x="110" y="454" font-size="12.5" fill="#0f172a">invited_on</text>
+<text x="350" y="454" font-size="11.5" fill="#64748b" text-anchor="end">date</text>
+<text x="110" y="473" font-size="12.5" fill="#0f172a">created_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="350" y="473" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="2163" y="1685" width="300" height="95" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="2160" y="1681" width="300" height="95" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M2160,1711 V1689 Q2160,1681 2168,1681 H2452 Q2460,1681 2460,1689 V1711 Z" fill="#dc2626"/>
+<text x="2172" y="1702" font-size="15" font-weight="700" fill="#fff">stripe_events</text>
+<text x="2168" y="1726" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="2210" y="1726" font-size="12.5" fill="#0f172a">id</text>
+<text x="2450" y="1726" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<rect x="2161" y="1731" width="298" height="19" fill="#f1f5f9"/>
+<text x="2210" y="1745" font-size="12.5" fill="#0f172a">type<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1745" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="2210" y="1764" font-size="12.5" fill="#0f172a">received_at<tspan fill="#94a3b8">*</tspan></text>
+<text x="2450" y="1764" font-size="11.5" fill="#64748b" text-anchor="end">timestamptz</text>
+</g>
+<g><rect x="483" y="523" width="300" height="171" rx="8" fill="#0f172a" fill-opacity="0.08"/>
+<rect x="480" y="519" width="300" height="171" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<path d="M480,549 V527 Q480,519 488,519 H772 Q780,519 780,527 V549 Z" fill="#2563eb"/>
+<text x="492" y="540" font-size="15" font-weight="700" fill="#fff">units</text>
+<text x="488" y="564" font-size="11"><tspan fill="#b45309" font-weight="700">PK</tspan></text>
+<text x="530" y="564" font-size="12.5" fill="#0f172a">id</text>
+<text x="770" y="564" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="481" y="569" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="583" font-size="12.5" fill="#0f172a">ref<tspan fill="#94a3b8">*</tspan> <tspan fill="#64748b" font-size="10.5">U</tspan></text>
+<text x="770" y="583" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="488" y="602" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="530" y="602" font-size="12.5" fill="#0f172a">building_id<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="602" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+<rect x="481" y="607" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="621" font-size="12.5" fill="#0f172a">label<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="621" font-size="11.5" fill="#64748b" text-anchor="end">text</text>
+<text x="530" y="640" font-size="12.5" fill="#0f172a">floor<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="640" font-size="11.5" fill="#64748b" text-anchor="end">integer</text>
+<rect x="481" y="645" width="298" height="19" fill="#f1f5f9"/>
+<text x="530" y="659" font-size="12.5" fill="#0f172a">status<tspan fill="#94a3b8">*</tspan></text>
+<text x="770" y="659" font-size="11.5" fill="#64748b" text-anchor="end">unit_status</text>
+<text x="488" y="678" font-size="11"><tspan fill="#2563eb" font-weight="700">FK</tspan></text>
+<text x="530" y="678" font-size="12.5" fill="#0f172a">current_lease_id</text>
+<text x="770" y="678" font-size="11.5" fill="#64748b" text-anchor="end">uuid</text>
+</g>
+<text x="60" y="2356" font-size="14" fill="#64748b">Generado desde src/lib/db/schema/* (Drizzle) · migraciones en drizzle/ · triggers: audit_log solo inserción, sin respuestas a feedback anónimo · índices únicos parciales: un solo anuncio destacado publicado, un titular por contrato, una firma vigente por oferta</text>
+</svg>
