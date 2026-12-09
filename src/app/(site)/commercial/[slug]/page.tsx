@@ -1,30 +1,11 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { CommercialDetail } from "@/components/sections/retail/CommercialDetail";
-import { getCommercialBuilding, retail } from "@/lib/data/retail";
+import { permanentRedirect } from "next/navigation";
+import { commercialHref, retail } from "@/lib/data/retail";
 
-type CommercialPageProps = { params: Promise<{ slug: string }> };
-
+// Building pages became blocks on /commercial; old links land on the matching block.
 export function generateStaticParams() {
   return retail.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: CommercialPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const building = getCommercialBuilding(slug);
-  if (!building) notFound();
-
-  const { name, description, heroImage } = building;
-  return {
-    metadataBase: process.env.APP_URL ? new URL(process.env.APP_URL) : undefined,
-    title: name,
-    description,
-    openGraph: { title: name, description, images: [{ url: heroImage.src, alt: heroImage.alt }] },
-  };
-}
-
-export default async function CommercialPage({ params }: CommercialPageProps) {
-  const building = getCommercialBuilding((await params).slug);
-  if (!building) notFound();
-  return <CommercialDetail building={building} />;
+export default async function CommercialBuildingRedirect({ params }: { params: Promise<{ slug: string }> }) {
+  permanentRedirect(commercialHref((await params).slug));
 }

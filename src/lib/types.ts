@@ -71,7 +71,19 @@ export type SpaceStatus = "available" | "leased" | "inquire" | "development";
 export type CommercialPhoto = { src: string; caption: string; alt: string };
 
 export type CommercialSpace = {
+  /** Unique within its building, e.g. "cold-stone-creamery", "space-a". */
+  slug: string;
   name: string;
+  /** Detail title, first line ("Cold Stone"). */
+  titleLead: string;
+  /** Detail title, second line in serif italic ("Creamery"). */
+  titleAccent: string;
+  /** Approved copy. When missing, `describeSpace` builds one from the fields below. */
+  description?: string;
+  /** Card photo. Falls back to the first space photo, then the building photo. */
+  cardPhoto?: CommercialPhoto;
+  /** Optional object-position for the card photo, e.g. "50% 85%". */
+  cardPhotoPosition?: string;
   status: SpaceStatus;
   use: string;
   sf: number | null;

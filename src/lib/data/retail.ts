@@ -1,6 +1,7 @@
 // Commercial inventory provided by The Jay Group (Dec 2026). Lease rents intentionally not published.
 import { getBuildingById } from "@/lib/data/buildings";
-import type { CommercialBuilding, CommercialPhoto, SpaceStatus } from "@/lib/types";
+import { formatSf } from "@/components/sections/retail/formatSf";
+import type { CommercialBuilding, CommercialPhoto, CommercialSpace, SpaceStatus } from "@/lib/types";
 import coldStoneStorefront from "../../../public/images/commercial/cold-stone-storefront.jpg";
 import coldStoneInterior from "../../../public/images/commercial/cold-stone-interior.jpg";
 
@@ -63,9 +64,9 @@ export const retail: CommercialBuilding[] = [
     description: "Ground-floor retail beneath 70 homes at McGuinness Boulevard and Greenpoint Avenue. Two spaces are ready now and can be combined into 4,250 SF.",
     transit: "Two blocks from the G train.",
     spaces: [
-      { name: "Ground Floor · Space A", status: "available", use: "Retail", sf: 1450, where: "Ground floor", terms: "Immediate delivery" },
-      { name: "Ground Floor · Space B", status: "available", use: "Retail", sf: 2800, where: "Ground floor, corner of McGuinness Blvd", terms: "Immediate delivery · combines with Space A for 4,250 SF" },
-      { name: "Cold Stone Creamery", status: "leased", use: "Ice cream shop", sf: 1850, where: "Ground floor", terms: "10-year lease", photos: coldStone },
+      { slug: "space-a", titleLead: "Space A", titleAccent: "Ground floor", cardPhotoPosition: "50% 85%", name: "Ground Floor · Space A", status: "available", use: "Retail", sf: 1450, where: "Ground floor", terms: "Immediate delivery" },
+      { slug: "space-b", titleLead: "Space B", titleAccent: "Ground floor", cardPhotoPosition: "70% 85%", name: "Ground Floor · Space B", status: "available", use: "Retail", sf: 2800, where: "Ground floor, corner of McGuinness Blvd", terms: "Immediate delivery · combines with Space A for 4,250 SF" },
+      { slug: "cold-stone-creamery", titleLead: "Cold Stone", titleAccent: "Creamery", name: "Cold Stone Creamery", status: "leased", use: "Ice cream shop", sf: 1850, where: "Ground floor", terms: "10-year lease", photos: coldStone },
     ],
   },
   {
@@ -78,7 +79,7 @@ export const retail: CommercialBuilding[] = [
     description: "A 4,829 SF ground-floor space beneath 80 homes on Atlantic Avenue. No tenant is reported; ask our team about availability.",
     transit: "Three-minute walk to the A and C trains at Ralph Avenue.",
     spaces: [
-      { name: "Ground-floor retail", status: "inquire", use: "Retail", sf: 4829, where: "Ground floor", terms: "No tenant reported · contact The Jay Group directly" },
+      { slug: "ground-floor-retail", titleLead: "Ground-floor", titleAccent: "Retail", cardPhotoPosition: "50% 90%", name: "Ground-floor retail", status: "inquire", use: "Retail", sf: 4829, where: "Ground floor", terms: "No tenant reported · contact The Jay Group directly" },
     ],
   },
   {
@@ -91,8 +92,8 @@ export const retail: CommercialBuilding[] = [
     description: "Ground-floor retail at the base of a 30-story tower with 495 homes, a block from LIU and Trader Joe's.",
     transit: "Less than 500 feet from the DeKalb Avenue subway station.",
     spaces: [
-      { name: "Arwa Coffee", status: "leased", use: "Café", sf: 1600, where: "Ground floor, 275 Flatbush Ave Ext" },
-      { name: "Remaining ground-floor retail", status: "available", use: "Retail", sf: 2100, sfApprox: true, where: "102–104 Fleet Pl / 287 Flatbush Ave Ext", terms: "In lease-up" },
+      { slug: "arwa-coffee", titleLead: "Arwa", titleAccent: "Coffee", cardPhotoPosition: "50% 90%", name: "Arwa Coffee", status: "leased", use: "Café", sf: 1600, where: "Ground floor, 275 Flatbush Ave Ext" },
+      { slug: "remaining-ground-floor-retail", titleLead: "Ground-floor", titleAccent: "Retail", cardPhotoPosition: "50% 90%", name: "Remaining ground-floor retail", status: "available", use: "Retail", sf: 2100, sfApprox: true, where: "102–104 Fleet Pl / 287 Flatbush Ave Ext", terms: "In lease-up" },
     ],
   },
   {
@@ -104,8 +105,8 @@ export const retail: CommercialBuilding[] = [
     summary: "Leased to The Brooklyn Montessori School", summaryNote: "About 600 SF remnant, not listed",
     description: "Ground-floor space beneath a 21-story tower with 294 homes, home to The Brooklyn Montessori School.",
     spaces: [
-      { name: "The Brooklyn Montessori School", status: "leased", use: "School", sf: 4000, where: "Ground floor" },
-      { name: "Ground-floor remnant", status: "inquire", use: "Retail", sf: 600, sfApprox: true, where: "Ground floor", terms: "No active listing" },
+      { slug: "the-brooklyn-montessori-school", titleLead: "Brooklyn", titleAccent: "Montessori School", cardPhotoPosition: "50% 90%", name: "The Brooklyn Montessori School", status: "leased", use: "School", sf: 4000, where: "Ground floor" },
+      { slug: "ground-floor-remnant", titleLead: "Ground-floor", titleAccent: "Remnant", cardPhotoPosition: "50% 90%", name: "Ground-floor remnant", status: "inquire", use: "Retail", sf: 600, sfApprox: true, where: "Ground floor", terms: "No active listing" },
     ],
   },
   {
@@ -124,11 +125,11 @@ export const retail: CommercialBuilding[] = [
     description: "A commercial podium beneath 270 homes, facing the University Heights Bridge. Crunch Fitness, Dyckman Beer Company, Ponce Bank and Golden Era Adult Daycare are open here, and a corner storefront is ready now.",
     transit: "Close to the A and 1 trains.",
     spaces: [
-      { name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch },
-      { name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
-      { name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
-      { name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor" },
-      { name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium" },
+      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch },
+      { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
+      { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
+      { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "30% 85%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor" },
+      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", cardPhotoPosition: "70% 85%", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium" },
     ],
   },
   {
@@ -141,7 +142,7 @@ export const retail: CommercialBuilding[] = [
     description: "Community facility space on the ground floor and lower level of a 28-story tower with 238 homes, fully leased to Round The Clock Nursery.",
     transit: "Close to the 1, A, B, C and D trains.",
     spaces: [
-      { name: "Round The Clock Nursery", status: "leased", use: "Early childhood center", sf: 15512, where: "Ground floor and lower level", terms: "15-year lease" },
+      { slug: "round-the-clock-nursery", titleLead: "Round The Clock", titleAccent: "Nursery", cardPhotoPosition: "50% 90%", name: "Round The Clock Nursery", status: "leased", use: "Early childhood center", sf: 15512, where: "Ground floor and lower level", terms: "15-year lease" },
     ],
   },
   {
@@ -154,29 +155,144 @@ export const retail: CommercialBuilding[] = [
     description: "A retail podium on the East River waterfront, at the base of our next development in Greenpoint. Plans are in progress.",
     heroImage: westCover, gallery: [westCover],
     spaces: [
-      { name: "Riverfront retail podium", status: "development", use: "Retail", sf: null, sfNote: "Size being defined", where: "Base of the development, facing the East River", terms: "Target 2028" },
+      { slug: "riverfront-retail-podium", titleLead: "Riverfront", titleAccent: "Retail podium", name: "Riverfront retail podium", status: "development", use: "Retail", sf: null, sfNote: "Size being defined", where: "Base of the development, facing the East River", terms: "Target 2028" },
     ],
   },
 ];
+
 
 export const spaceStatusLabel: Record<SpaceStatus, string> = {
   available: "Available", leased: "Leased", inquire: "Inquire", development: "In development",
 };
 
+/* ---------- Banner (home, #retail) ---------- */
+
+export const retailBanner = {
+  // TODO(client): confirmar que la foto es Inwood Living (3880 Ninth Ave).
+  image: {
+    src: "/images/commercial/banner.jpeg",
+    alt: "Inwood Living, a mixed-use tower with ground-floor commercial space, in Inwood, Manhattan",
+    position: "55% 72%",
+  },
+  caption: "Inwood Living",
+  // TODO(client): confirmar título y texto del banner. Solo nombra inquilinos que ya están en `retail`.
+  title: "Commercial space in Brooklyn and Manhattan",
+  body: [
+    "Ground-floor storefronts and commercial space in buildings we develop, lease and manage ourselves, home to neighborhood names like Cold Stone Creamery, Crunch Fitness and Ponce Bank.",
+  ],
+  ctaLabel: "View commercial spaces",
+};
+
+/** Banner figures, always computed from the inventory. */
+export function getRetailTotals() {
+  const spaces = retail.flatMap((building) => building.spaces);
+  return {
+    homes: retail.reduce((total, building) => total + (building.homes ?? 0), 0),
+    spaces: spaces.length,
+    buildings: retail.length,
+    available: spaces.filter(({ status }) => status === "available").length,
+  };
+}
+
+/* ---------- Lookups and links ---------- */
+
 export function getCommercialBuilding(slug: string) {
   return retail.find((building) => building.slug === slug);
 }
 
-export function commercialHref(slug: string) {
-  return `/commercial/${slug}`;
+export function getCommercialSpace(buildingSlug: string, spaceSlug: string) {
+  const building = getCommercialBuilding(buildingSlug);
+  const space = building?.spaces.find((item) => item.slug === spaceSlug);
+  return building && space ? { building, space } : undefined;
 }
 
-export function getCommercialNavigation(slug: string) {
-  const index = retail.findIndex((building) => building.slug === slug);
+/** Link to a building block on the list page. */
+export function commercialHref(slug: string) {
+  return `/commercial#${slug}`;
+}
+
+export function commercialSpaceHref(building: CommercialBuilding, space: CommercialSpace) {
+  return `/commercial/${building.slug}/${space.slug}`;
+}
+
+/** Previous / next walk every space in `retail` order, wrapping around. Position is within the building. */
+export function getCommercialNavigation(building: CommercialBuilding, space: CommercialSpace) {
+  const all = retail.flatMap((item) => item.spaces.map((entry) => commercialSpaceHref(item, entry)));
+  const index = all.indexOf(commercialSpaceHref(building, space));
   return {
-    position: index + 1,
-    total: retail.length,
-    previous: commercialHref(retail[(index + retail.length - 1) % retail.length].slug),
-    next: commercialHref(retail[(index + 1) % retail.length].slug),
+    position: building.spaces.indexOf(space) + 1,
+    total: building.spaces.length,
+    previous: all[(index + all.length - 1) % all.length],
+    next: all[(index + 1) % all.length],
   };
+}
+
+/* ---------- Photos ---------- */
+
+/** The building photo with a caption (gallery cover when it is the hero). */
+export function buildingPhoto(building: CommercialBuilding): CommercialPhoto {
+  return building.gallery.find(({ src }) => src === building.heroImage.src) ?? { ...building.heroImage, caption: "Exterior" };
+}
+
+export function spaceCardPhoto(building: CommercialBuilding, space: CommercialSpace): CommercialPhoto {
+  return space.cardPhoto ?? space.photos?.[0] ?? buildingPhoto(building);
+}
+
+export function spaceMosaicPhotos(building: CommercialBuilding, space: CommercialSpace): CommercialPhoto[] {
+  // TODO(client): photo for spaces without their own pictures (the building photo stands in).
+  return space.photos?.length ? space.photos.slice(0, 3) : [buildingPhoto(building)];
+}
+
+/* ---------- Copy and figures, derived from the fields above ---------- */
+
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+const upperFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "on the ground floor of The Dome Greenpoint, corner of McGuinness Blvd" */
+function placeIn(space: CommercialSpace, building: CommercialBuilding) {
+  const [main, ...rest] = space.where.split(", ");
+  const detail = rest.length ? `, ${rest.join(", ")}` : "";
+  if (/^\d/.test(space.where)) return `at ${building.name} (${space.where})`;
+  if (/^(ground|lower|upper|second|first)\b/i.test(main)) return `on the ${lowerFirst(main)} of ${building.name}${detail}`;
+  if (/\bof\b/.test(main)) return `at ${building.name}, ${lowerFirst(space.where)}`;
+  return `in the ${lowerFirst(main)} of ${building.name}${detail}`;
+}
+
+/** "Immediate delivery · combines with Space A" → "Immediate delivery; combines with Space A." */
+function termsSentence(terms?: string) {
+  return terms ? ` ${upperFirst(terms.split(" · ").join("; "))}.` : "";
+}
+
+/** Approved description, or a factual one built only from existing fields. Missing fields are left out. */
+export function describeSpace(space: CommercialSpace, building: CommercialBuilding) {
+  if (space.description) return space.description;
+  const area = space.sf === null ? null : `${space.sfApprox ? "about " : ""}${formatSf({ value: space.sf })} SF`;
+  const place = placeIn(space, building);
+  const lease = space.terms?.match(/^(\d+)-year lease$/i);
+
+  if (space.status === "leased") {
+    const occupies = area ? `occupies ${area} ${place}` : `operates ${place}`;
+    return `${space.name} ${occupies}${lease ? `, under a ${lease[1]}-year lease.` : `.${termsSentence(space.terms)}`}`;
+  }
+
+  const what = `${lowerFirst(space.use)} space ${place}`;
+  const lead = area ? `${upperFirst(area)} of ${what}.` : `${upperFirst(what)}.`;
+  const note = space.sf === null && space.sfNote ? ` ${upperFirst(space.sfNote)}.` : "";
+  return `${lead}${note}${termsSentence(space.terms)}`;
+}
+
+export type SpaceFact = { label: string; value: string; unit?: string };
+
+/** Size, then lease / terms / floor, then use. */
+export function spaceFacts(space: CommercialSpace): SpaceFact[] {
+  const size: SpaceFact = space.sf === null
+    ? { label: "Size", value: space.sfNote ?? "Not disclosed" }
+    : { label: "Size", value: formatSf({ value: space.sf, approx: space.sfApprox }), unit: "SF" };
+  const lease = space.terms?.match(/(\d+)-year lease/i);
+  const second: SpaceFact = lease
+    ? { label: "Lease", value: `${lease[1]} years` }
+    : space.terms
+      ? { label: "Terms", value: space.terms }
+      : { label: /floor|level/i.test(space.where) ? "Floor" : "Location", value: space.where };
+  return [size, second, { label: "Use", value: space.use }];
 }
