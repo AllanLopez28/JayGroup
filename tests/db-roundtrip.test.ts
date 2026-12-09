@@ -51,12 +51,13 @@ test("command diffs persist and read back identically", async () => {
     );
     const ctx = { profile: DEMO_PROFILES[0], now: new Date("2026-12-04T15:30:00Z") };
     const steps: ((s: AdminState) => { ok: boolean; state?: AdminState; error?: string })[] = [
-      (s) => cmd.approveBooking(s, ctx, "BK-2038"),
-      (s) => cmd.refundPayment(s, ctx, "PAY-7795", 2500, "Duplicate key"),
+      (s) => cmd.generateDemoRequests(s, ctx),
+      (s) => cmd.approveBooking(s, ctx, s.bookings.find((b) => b.status === "pending_approval")!.id),
+      (s) => cmd.refundPayment(s, ctx, s.payments.find((p) => p.purpose === "extra_key" && p.status === "paid")!.id, 2500, "Duplicate key"),
       (s) => cmd.uploadDocument(s, ctx, { group: "bld", title: "Test notice", meta: "PDF", buildings: ["the-fleet"], leaseId: null, fileName: "notice.pdf", sizeBytes: 2048 }),
       (s) => cmd.removeDocument(s, ctx, s.documents.find((d) => d.title === "Test notice")!.id),
       (s) => cmd.replyFeedback(s, ctx, s.feedback.find((f) => f.sender.kind === "resident")!.id, "Thanks, we are on it."),
-      (s) => cmd.addBookingNote(s, ctx, "BK-2041", "Called resident"),
+      (s) => cmd.addBookingNote(s, ctx, s.bookings[0].id, "Called resident"),
       (s) => cmd.waiveLateFee(s, ctx, s.rent.find((c) => c.lateFeeCents > 0 && !c.waivedReason && c.payments.reduce((n, p) => n + p.amountCents, 0) < c.rentCents + c.lateFeeCents)!.id, "Bank delay"),
       (s) => cmd.setDemoDate(s, ctx, "2027-01-03"),
     ];

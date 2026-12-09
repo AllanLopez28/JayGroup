@@ -160,6 +160,13 @@ export function ExtraKeyForm({
 
   const activeKeyType =
     keyTypes.find((k) => k.id === selectedType) ?? keyTypes[0];
+  const readyKeys = requests.filter(
+    (r) => r.lifecycleStatus === "ready_for_pickup"
+  );
+  const readyKeysTotalQty = readyKeys.reduce(
+    (sum, item) => sum + (item.quantity ?? 1),
+    0
+  );
 
   return (
     <div>
@@ -173,6 +180,23 @@ export function ExtraKeyForm({
           </p>
         </div>
       </div>
+
+      {readyKeys.length > 0 && (
+        <Alert
+          kind="ok"
+          title={
+            readyKeysTotalQty > 1
+              ? "Your keys are ready for pickup"
+              : "Your key is ready for pickup"
+          }
+        >
+          <p style={{ margin: "4px 0 0" }}>
+            {readyKeys.map((k) => k.title).join(", ")} — ready at the front
+            desk / management office. Stop by to pick{" "}
+            {readyKeysTotalQty > 1 ? "them" : "it"} up and bring a photo ID.
+          </p>
+        </Alert>
+      )}
 
       {checkoutBanner?.kind === "paid" && (
         <Alert kind="ok" title={checkoutBanner.title}>

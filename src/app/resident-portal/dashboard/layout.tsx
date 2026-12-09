@@ -51,6 +51,9 @@ export default async function ResidentDashboardLayout({
   ]);
 
   const notificationItems = notifications(offer, requests, data.announcements.items);
+  const readyKeysCount = requests.filter(
+    (req) => req.kind === "key" && req.lifecycleStatus === "ready_for_pickup"
+  ).length;
 
   return (
     <>
@@ -66,6 +69,7 @@ export default async function ResidentDashboardLayout({
         }}
         navItems={PORTAL_NAV_ITEMS}
         renewalNeedsAttention={requiresAction(offer)}
+        readyKeysCount={readyKeysCount}
         renewalStage={offer.stage}
         demoPanelEnabled={demoPanelEnabled}
         demoPayments={demoPayments}

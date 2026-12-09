@@ -12,12 +12,14 @@ function pillToneFor(
 ): "ok" | "pend" | "err" | "muted" {
   switch (item.lifecycleStatus) {
     case "paid_pending_pickup":
+    case "ready_for_pickup":
     case "approved":
       return "ok";
     case "declined":
     case "payment_not_completed":
       return "err";
     case "cancelled":
+    case "picked_up":
     case "refunded":
       return "muted";
     default:
@@ -51,20 +53,29 @@ export function RequestList({ requests, kind }: RequestListProps) {
 
   return (
     <ul className="rp-reqs">
-      {list.map((item) => (
-        <li key={item.id}>
-          <span>
-            <b>{item.title}</b>
-            <small>{item.meta}</small>
-          </span>
-          <div className="rp-req-right">
-            <StatusPill tone={pillToneFor(item)}>{item.status}</StatusPill>
-            {needsPaymentAction(item) && (
-              <PayNowButton requestId={item.id} label="Pay now" />
-            )}
-          </div>
-        </li>
-      ))}
+      {list.map((item) => {
+        const isReadyKey =
+          item.kind === "key" && item.lifecycleStatus === "ready_for_pickup";
+        return (
+          <li key={item.id} className={isReadyKey ? "is-ready" : undefined}>
+            <span>
+              <b>{item.title}</b>
+              <small>{item.meta}</small>
+              {isReadyKey && (
+                <small className="rp-req-pickup">
+                  Ready at the front desk — bring a photo ID.
+                </small>
+              )}
+            </span>
+            <div className="rp-req-right">
+              <StatusPill tone={pillToneFor(item)}>{item.status}</StatusPill>
+              {needsPaymentAction(item) && (
+                <PayNowButton requestId={item.id} label="Pay now" />
+              )}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -15,6 +15,22 @@ export function notifications(
   announcements: readonly { id: string; title: string; description: string; unread?: boolean }[] = []
 ): PortalNotificationItem[] {
   const out: PortalNotificationItem[] = [];
+
+  // Prioritize keys ready for pickup at the top of the notification bell.
+  const readyKeys = requests.filter(
+    (req) => req.kind === "key" && req.lifecycleStatus === "ready_for_pickup"
+  );
+  for (const req of readyKeys) {
+    const plural = (req.quantity ?? 1) > 1;
+    out.push({
+      id: `key-ready-${req.id}`,
+      title: `${plural ? "Your keys are ready for pickup" : "Your key is ready for pickup"} · ${req.title}`,
+      description:
+        "Stop by the front desk to pick it up. Please bring a photo ID.",
+      href: "/resident-portal/dashboard/extra-key",
+    });
+  }
+
   const renewal = renewalStatusSummary(offer);
 
   if (renewal.needsAttention) {
@@ -27,10 +43,16 @@ export function notifications(
   }
 
   for (const a of announcements.filter((x) => x.unread).slice(0, 3)) {
-    out.push({ id: `announcement-${a.id}`, title: a.title, description: a.description, href: "/resident-portal/dashboard" });
+    out.push({
+      id: `announcement-${a.id}`,
+      title: a.title,
+      description: a.description,
+      href: "/resident-portal/dashboard",
+    });
   }
 
-  for (const req of requests.slice(0, 3)) {
+  const readyIds = new Set(readyKeys.map((k) => k.id));
+  for (const req of requests.filter((r) => !readyIds.has(r.id)).slice(0, 3)) {
     out.push({
       id: req.id,
       title: `${req.status}: ${req.title}`,

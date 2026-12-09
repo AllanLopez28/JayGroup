@@ -24,6 +24,7 @@ export interface PortalShellProps {
   };
   navItems: readonly PortalNavEntry[];
   renewalNeedsAttention: boolean;
+  readyKeysCount?: number;
   renewalStage: RenewalStage;
   demoPanelEnabled: boolean;
   demoPayments?: readonly PaymentRecord[];
@@ -45,6 +46,7 @@ export function PortalShell({
   logo,
   navItems,
   renewalNeedsAttention,
+  readyKeysCount = 0,
   renewalStage,
   demoPanelEnabled,
   demoPayments = [],
@@ -206,8 +208,10 @@ export function PortalShell({
               <ul className="rp-nav">
                 {navItems.map((item) => {
                   const isActive = item.href === pathname;
-                  const showBadge =
+                  const showRenewalBadge =
                     item.id === "renewal" && renewalNeedsAttention;
+                  const showKeyReadyBadge =
+                    item.id === "keys" && readyKeysCount > 0;
                   return (
                     <li key={item.id}>
                       <Link
@@ -217,9 +221,15 @@ export function PortalShell({
                       >
                         <PortalIcon name={item.icon} size={17} />
                         <span>{item.label}</span>
-                        {showBadge && (
+                        {showRenewalBadge && (
                           <span className="rp-nav-badge">
                             <span className="sr-only">needs attention </span>1
+                          </span>
+                        )}
+                        {showKeyReadyBadge && (
+                          <span className="rp-nav-badge">
+                            <span className="sr-only">ready for pickup </span>
+                            {readyKeysCount}
                           </span>
                         )}
                       </Link>

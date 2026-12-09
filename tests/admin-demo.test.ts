@@ -23,6 +23,8 @@ import { checkPdf, csvCell, samplePdf, validateImport } from "@/lib/admin/files"
 import * as sel from "@/lib/admin/selectors";
 import type { AdminState, CommandContext, DemoProfile } from "@/lib/admin/types";
 import { createAdminSeed } from "@/lib/data/admin-demo";
+import { notifications } from "@/lib/portal/notifications";
+import type { PortalRequestRecord } from "@/lib/portal/repository";
 
 const profile = (role: DemoProfile["role"]) => DEMO_PROFILES.find((p) => p.role === role)!;
 const ctx = (role: DemoProfile["role"]): CommandContext => ({ profile: profile(role), now: new Date(2026, 11, 4, 9, 0) });
@@ -31,10 +33,38 @@ const ok = <T,>(r: { ok: true; state: AdminState; value?: T } | { ok: false; err
   return r;
 };
 
+const seedWithDemoRequests = (): AdminState =>
+  ok(generateDemoRequests(createAdminSeed(), ctx("admin"))).state;
+
 describe("seed and command whitelist", () => {
-  it("the seed has buildings, residents and leases", () => {
+  it("the seed has buildings, residents and leases, and starts with no preloaded keys or bookings", () => {
     const seed = createAdminSeed();
     assert.ok(seed.buildings.length > 0 && seed.residents.length > 0 && seed.leases.length > 0);
+    assert.equal(seed.bookings.length, 0);
+    assert.equal(seed.keys.length, 0);
+    assert.equal(seed.payments.length, 0);
+  });
+
+  it("prioritizes ready-for-pickup key notifications at the top of the resident bell", () => {
+    const seed = createAdminSeed();
+    const offer = seed.renewals[0].offer;
+    const reqs: PortalRequestRecord[] = [
+      {
+        id: "KR-10001",
+        kind: "key",
+        title: "1 × Apartment key",
+        meta: "Paid by card · $25.00 · pick up at the front desk",
+        status: "Ready for pickup",
+        lifecycleStatus: "ready_for_pickup",
+        quantity: 1,
+        createdAtIso: "2026-12-04T12:00:00Z",
+      },
+    ];
+    const items = notifications(offer, reqs);
+    assert.equal(items[0].id, "key-ready-KR-10001");
+    assert.match(items[0].title, /ready for pickup/i);
+    assert.equal(items[0].href, "/resident-portal/dashboard/extra-key");
+    assert.equal(items.filter((i) => i.id.includes("KR-10001")).length, 1);
   });
 
   it("anonymous feedback fixtures carry no sender identity", () => {
@@ -64,7 +94,7 @@ describe("demo identities (not real authorization)", () => {
   });
 
   it("read-only profile cannot mutate anything", () => {
-    const seed = createAdminSeed();
+    const seed = seedWithDemoRequests();
     const b = seed.bookings.find((x) => x.status === "pending_approval")!;
     const r = approveBooking(seed, ctx("readonly"), b.id);
     assert.equal(r.ok, false);
@@ -89,7 +119,7 @@ describe("demo identities (not real authorization)", () => {
 
 describe("commands", () => {
   it("are pure: the input state is never mutated", () => {
-    const seed = createAdminSeed();
+    const seed = seedWithDemoRequests();
     const before = JSON.stringify(seed);
     const b = seed.bookings.find((x) => x.status === "pending_approval")!;
     approveBooking(seed, ctx("admin"), b.id);
@@ -97,26 +127,27 @@ describe("commands", () => {
   });
 
   it("approving writes an audit entry and an Outbox message", () => {
-    const seed = createAdminSeed();
+    const seed = seedWithDemoRequests();
     const b = seed.bookings.find((x) => x.status === "pending_approval" && !sel.bookingConflicts(seed, x).length && !sel.blockedFor(seed, x));
-    if (!b) return;
-    const r = approveBooking(seed, ctx("admin"), b.id);
-    if (!r.ok) return; // e.g. expired hold in fixtures
+    assert.ok(b);
+    const r = ok(approveBooking(seed, ctx("admin"), b.id));
     assert.ok(r.state.audit.length > seed.audit.length);
     assert.ok(r.state.outbox.length >= seed.outbox.length);
   });
 
   it("cannot approve a booking that overlaps an approved one", () => {
-    const seed = createAdminSeed();
-    const approved = seed.bookings.find((x) => x.status === "approved" && x.dateIso >= seed.todayIso)!;
+    const seeded = seedWithDemoRequests();
+    const pending = seeded.bookings.find((x) => x.status === "pending_approval")!;
+    const state = ok(approveBooking(seeded, ctx("admin"), pending.id)).state;
+    const approved = state.bookings.find((x) => x.id === pending.id)!;
     const clash = { ...structuredClone(approved), id: "BK-TEST-CLASH", status: "pending_approval" as const };
-    seed.bookings.push(clash);
-    assert.ok(sel.bookingConflicts(seed, clash).length > 0);
-    assert.equal(approveBooking(seed, ctx("admin"), clash.id).ok, false);
+    state.bookings.push(clash);
+    assert.ok(sel.bookingConflicts(state, clash).length > 0);
+    assert.equal(approveBooking(state, ctx("admin"), clash.id).ok, false);
   });
 
   it("refunds cannot exceed the refundable amount", () => {
-    const seed = createAdminSeed();
+    const seed = seedWithDemoRequests();
     const p = seed.payments.find((x) => sel.refundable(x) > 0)!;
     assert.equal(refundPayment(seed, ctx("admin"), p.id, sel.refundable(p) + 1, "too much").ok, false);
     const r = ok(refundPayment(seed, ctx("admin"), p.id, sel.refundable(p), "full"));
@@ -132,10 +163,11 @@ describe("commands", () => {
   });
 
   it("cancelling twice fails the second time", () => {
-    const seed = createAdminSeed();
-    const b = seed.bookings.find((x) => x.status === "approved")!;
-    const r = ok(cancelBooking(seed, ctx("admin"), b.id, "test"));
-    assert.equal(cancelBooking(r.state, ctx("admin"), b.id, "again").ok, false);
+    const seeded = seedWithDemoRequests();
+    const pending = seeded.bookings.find((x) => x.status === "pending_approval")!;
+    const approvedState = ok(approveBooking(seeded, ctx("admin"), pending.id)).state;
+    const r = ok(cancelBooking(approvedState, ctx("admin"), pending.id, "test"));
+    assert.equal(cancelBooking(r.state, ctx("admin"), pending.id, "again").ok, false);
   });
 
   it("replying to anonymous feedback is refused", () => {

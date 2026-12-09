@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AnnouncementsCard } from "@/components/portal/AnnouncementsCard";
 import { RequestList } from "@/components/portal/RequestList";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
-import { Card, LinkButton } from "@/components/portal/ui";
+import { Alert, Card, LinkButton } from "@/components/portal/ui";
 import { formatDateNY, formatMoneyCents } from "@/lib/clock";
 import { requirePortalPage } from "@/lib/portal/data";
 import { getPortalRepository } from "@/lib/portal/repository";
@@ -40,6 +40,13 @@ export default async function ResidentDashboardOverviewPage() {
   const keyFeeFormatted = formatMoneyCents(
     data.keys.feePerKeyCents,
     true
+  );
+  const readyKeys = requests.filter(
+    (req) => req.kind === "key" && req.lifecycleStatus === "ready_for_pickup"
+  );
+  const readyKeysTotalQty = readyKeys.reduce(
+    (sum, item) => sum + (item.quantity ?? 1),
+    0
   );
 
   return (
@@ -91,8 +98,9 @@ export default async function ResidentDashboardOverviewPage() {
               <PortalIcon name="key" size={22} />
               <b>Request a key</b>
               <span>
-                {keyFeeFormatted} per key ·{" "}
-                {data.keys.pickupWindowLabel}
+                {readyKeys.length > 0
+                  ? "Ready for pickup at the front desk"
+                  : `${keyFeeFormatted} per key · ${data.keys.pickupWindowLabel}`}
               </span>
             </Link>
 
@@ -107,6 +115,31 @@ export default async function ResidentDashboardOverviewPage() {
           </div>
         </div>
       </section>
+
+      {readyKeys.length > 0 && (
+        <div style={{ marginTop: 20 }}>
+          <Alert
+            kind="ok"
+            title={
+              readyKeysTotalQty > 1
+                ? "Your keys are ready for pickup"
+                : "Your key is ready for pickup"
+            }
+          >
+            <p style={{ margin: "4px 0 0" }}>
+              {readyKeys.map((k) => k.title).join(", ")} — ready at the front
+              desk. Stop by during office hours and bring a photo ID.{" "}
+              <Link
+                href="/resident-portal/dashboard/extra-key"
+                className="rp-link"
+                style={{ fontSize: "inherit", minHeight: 0, padding: 0 }}
+              >
+                View key request
+              </Link>
+            </p>
+          </Alert>
+        </div>
+      )}
 
       <div className="rp-g2" style={{ marginTop: 20 }}>
         <Card

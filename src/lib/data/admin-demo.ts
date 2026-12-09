@@ -319,16 +319,7 @@ interface BookingSeed {
   created: string;
 }
 
-const BOOKINGS: BookingSeed[] = [
-  { id: "BK-2041", res: "mk", space: "resident-lounge", date: "2026-12-12", start: 18, dur: 3, guests: "21–30 guests", status: "pending_approval", deadline: "2026-12-06T08:00", agree: "2026-12-01", pay: "PAY-7781", created: "2026-12-01T08:00" },
-  { id: "BK-2040", res: "dr", space: "rooftop-terrace", date: "2026-12-07", start: 16, dur: 2, guests: "1–10 guests", status: "requested", created: "2026-12-03T19:10" },
-  { id: "BK-2038", res: "jt", space: "resident-lounge", date: "2026-12-19", start: 19, dur: 4, guests: "11–20 guests", status: "pending_approval", deadline: "2026-12-09T08:41", agree: "2026-12-04", pay: "PAY-7790", created: "2026-12-04T08:41" },
-  { id: "BK-2036", res: "sp", space: "game-room", date: "2026-12-05", start: 13, dur: 2, guests: "1–10 guests", status: "approved", created: "2026-12-01T12:30" },
-  { id: "BK-2033", res: "sp", space: "resident-lounge", date: "2026-12-10", start: 18, dur: 3, guests: "11–20 guests", status: "approved", agree: "2026-11-24", pay: "PAY-7702", created: "2026-11-24T17:05" },
-  { id: "BK-2030", res: "mk", space: "rooftop-terrace", date: "2026-12-08", start: 11, dur: 2, guests: "1–10 guests", status: "requested", created: "2026-12-02T09:45" },
-  { id: "BK-2029", res: "jt", space: "resident-lounge", date: "2026-12-11", start: 20, dur: 3, guests: "21–30 guests", status: "declined", reason: "Overlaps with a building event", agree: "2026-11-20", pay: "PAY-7650", created: "2026-11-20T10:00" },
-  { id: "BK-2026", res: "dr", space: "fitness-center", date: "2026-12-09", start: 9, dur: 1, guests: "Just me", status: "cancelled", created: "2026-11-30T07:00" },
-];
+const BOOKINGS: BookingSeed[] = [];
 
 function seedBookings(): AdminBooking[] {
   return BOOKINGS.map((b) => {
@@ -366,14 +357,7 @@ interface KeySeed {
   by?: string;
 }
 
-const KEYS: KeySeed[] = [
-  { id: "KR-311", res: "dr", type: "Apartment key", qty: 2, status: "paid_pending_pickup", date: "2026-12-02", pay: "PAY-7795" },
-  { id: "KR-310", res: "sp", type: "Building fob", qty: 1, status: "paid_pending_pickup", date: "2026-12-03", pay: "PAY-7799" },
-  { id: "KR-309", res: "lw", type: "Mailbox key", qty: 1, status: "ready_for_pickup", date: "2026-11-30", pay: "PAY-7760" },
-  { id: "KR-306", res: "ah", type: "Apartment key", qty: 1, status: "picked_up", date: "2026-11-24", pay: "PAY-7711", by: "Priya Hughes" },
-  { id: "KR-305", res: "tm", type: "Building fob", qty: 2, status: "pending_payment", date: "2026-12-04", pay: "PAY-7803" },
-  { id: "KR-301", res: "ec", type: "Mailbox key", qty: 1, status: "refunded", date: "2026-11-15", pay: "PAY-7620" },
-];
+const KEYS: KeySeed[] = [];
 
 function seedKeys(buildingOf: (res: string) => string): AdminKeyRequest[] {
   return KEYS.map((k) => ({
@@ -407,18 +391,7 @@ interface PaymentSeed {
   review?: boolean;
 }
 
-const PAYMENTS: PaymentSeed[] = [
-  { id: "PAY-7803", res: "tm", purpose: "extra_key", req: "KR-305", amount: 50, refunded: 0, status: "pending_payment", card: null, date: "2026-12-04" },
-  { id: "PAY-7799", res: "sp", purpose: "extra_key", req: "KR-310", amount: 25, refunded: 0, status: "paid", card: "Visa •••• 1881", date: "2026-12-03" },
-  { id: "PAY-7795", res: "dr", purpose: "extra_key", req: "KR-311", amount: 50, refunded: 0, status: "paid", card: "Visa •••• 4417", date: "2026-12-02" },
-  { id: "PAY-7790", res: "jt", purpose: "space_booking", req: "BK-2038", amount: 1150, refunded: 0, status: "authorized", card: "Amex •••• 3005", date: "2026-12-04", deadline: "2026-12-09T08:41" },
-  { id: "PAY-7781", res: "mk", purpose: "space_booking", req: "BK-2041", amount: 900, refunded: 0, status: "authorized", card: "Mastercard •••• 2210", date: "2026-12-01", deadline: "2026-12-06T08:00" },
-  { id: "PAY-7760", res: "lw", purpose: "extra_key", req: "KR-309", amount: 25, refunded: 0, status: "paid", card: "Visa •••• 9032", date: "2026-11-30" },
-  { id: "PAY-7711", res: "ah", purpose: "extra_key", req: "KR-306", amount: 25, refunded: 0, status: "paid", card: "Visa •••• 5520", date: "2026-11-24" },
-  { id: "PAY-7702", res: "sp", purpose: "space_booking", req: "BK-2033", amount: 900, refunded: 0, status: "captured", card: "Visa •••• 7741", date: "2026-11-24", review: true },
-  { id: "PAY-7650", res: "jt", purpose: "space_booking", req: "BK-2029", amount: 900, refunded: 0, status: "released", card: "Amex •••• 3005", date: "2026-11-20" },
-  { id: "PAY-7620", res: "ec", purpose: "extra_key", req: "KR-301", amount: 25, refunded: 25, status: "refunded", card: "Mastercard •••• 6618", date: "2026-11-15" },
-];
+const PAYMENTS: PaymentSeed[] = [];
 
 const EVENT_STEPS: Partial<Record<PaymentStatus, string[]>> = {
   pending_payment: ["Checkout created (simulated)"],
@@ -574,7 +547,6 @@ function seedDocuments(): AdminDocument[] {
     { ...base, id: "D-4", group: "bld", title: "Emergency procedures", meta: "Fire safety and building contacts", buildings: "all", leaseId: null, updatedIso: "2025-11-02", downloads: 61, flag: "Keep handy" },
     { ...base, id: "D-5", group: "bld", title: "The Fleet Resident Lounge Agreement", meta: "Private events · v1 (draft for review)", buildings: ["the-fleet"], leaseId: null, updatedIso: "2026-11-27", downloads: 18, source: "public", publicHref: LOUNGE_AGREEMENT_PDF, fileName: "the-fleet-resident-lounge-agreement.pdf" },
     { ...base, id: "D-6", group: "lease", title: "Lease agreement", meta: "Unit 14C · signed Sep 1, 2025", buildings: null, leaseId: "lease-14c", updatedIso: "2025-09-01", downloads: 4 },
-    { ...base, id: "D-7", group: "lease", title: "Receipt · Extra key KR-311", meta: "$50.00 · Visa •••• 4417", buildings: null, leaseId: "lease-14c", updatedIso: "2026-12-02", downloads: 1, auto: true },
     { ...base, id: "D-8", group: "lease", title: "Renewed lease (signed)", meta: "Unit 5C · 12 months from Jan 1, 2027", buildings: null, leaseId: "lease-bo", updatedIso: "2026-11-28", downloads: 2 },
     { ...base, id: "D-9", group: "lease", title: "Lease agreement", meta: "Unit 9A · signed Mar 1, 2025", buildings: null, leaseId: "lease-mk", updatedIso: "2025-03-01", downloads: 1 },
   ];
@@ -609,11 +581,8 @@ function seedOutbox(): AdminMessage[] {
   const m = (id: string, to: string, subject: string, source: string, createdIso: string, status: AdminMessage["status"], body: string): AdminMessage => ({ id, to, subject, body, source, createdIso, status, attempts: status === "failed" ? 1 : status === "not_sent" ? 1 : 0 });
   return [
     m("OB-7", "maya.klein@example.com", "Rent reminder: November rent is past due", "Rent", "2026-12-06T09:00", "not_sent", "Hi Maya,\n\nOur records show November rent is still open. Please reach out to the building team if you have questions.\n\n— The Fleet Brooklyn team"),
-    m("OB-6", "jordan.taylor@example.com", "Card hold placed for Resident lounge · Dec 19", "Booking", "2026-12-04T08:41", "not_sent", "Your card has a hold of $1,150.00. You are only charged if staff approve the booking."),
     m("OB-5", "All residents · The Fleet Brooklyn floors 10–16", "Water shut-off · Tue, Dec 9", "Announcement", "2026-12-03T09:00", "not_sent", "Floors 10–16 for a scheduled riser repair. Please store water ahead of time."),
-    m("OB-4", "daniel.reyes@example.com", "Your extra key payment was received", "Key", "2026-12-02T10:14", "not_sent", "We received $50.00 for 2 × apartment key. We'll let you know when they are ready for pickup."),
     m("OB-3", "liam.walsh@example.com", "We received your signed renewal", "Renewal", "2026-12-02T15:20", "not_sent", "Thanks, Liam. Our leasing team will review your upload and get back to you."),
-    m("OB-2", "maya.klein@example.com", "Card hold placed for Resident lounge · Dec 12", "Booking", "2026-12-01T18:02", "not_sent", "Your card has a hold of $900.00. You are only charged if staff approve the booking."),
     m("OB-1", "chris.kim@example.com", "Activate your resident portal account", "Invite", "2026-11-30T11:00", "failed", "Welcome to the resident portal. Use this link to activate your account (demo link)."),
   ];
 }
@@ -621,16 +590,10 @@ function seedOutbox(): AdminMessage[] {
 function seedAudit(): AdminAuditEntry[] {
   const a = (id: string, atIso: string, actor: string, entity: AdminAuditEntry["entity"], action: string, refId: string, buildingId: string, change: string | null = null): AdminAuditEntry => ({ id, atIso, actor, entity, action, refId, buildingId, change });
   return [
-    a("AU-12", "2026-12-04T08:41", "resident:jt", "request", "Requested Resident lounge · Dec 19 (hold $1,150)", "BK-2038", "the-fleet"),
-    a("AU-11", "2026-12-04T08:41", "stripe:webhook (simulated)", "payment", "payment_intent.amount_capturable_updated", "PAY-7790", "the-fleet", "pending_payment → authorized"),
-    a("AU-10", "2026-12-04T07:55", "resident:tm", "request", "Started extra key checkout (2 × fob)", "KR-305", "sunrose"),
     a("AU-09", "2026-12-03T18:12", "resident:dr", "renewal", "Viewed renewal offer", "JG-REN-1042", "the-fleet"),
-    a("AU-08", "2026-12-03T16:30", "resident:sp", "request", "Paid for 1 × building fob", "KR-310", "the-fleet", "pending_payment → paid_pending_pickup"),
     a("AU-07", "2026-12-03T09:00", "staff:mimi", "announcement", "Published “Water shut-off · Tue, Dec 9”", "AN-15", "the-fleet", "draft → published"),
     a("AU-06", "2026-12-02T15:20", "resident:lw", "renewal", "Uploaded signed lease", "JG-REN-1035", "99-fleet", "upload → upload_review"),
-    a("AU-05", "2026-12-02T10:14", "resident:dr", "request", "Paid for 2 × apartment key", "KR-311", "the-fleet", "pending_payment → paid_pending_pickup"),
     a("AU-04", "2026-12-01T00:00", "system", "rent", "December rent charged to 13 leases", "2026-12", "all"),
-    a("AU-03", "2026-11-30T14:05", "staff:frontdesk", "request", "Marked keys ready for pickup", "KR-309", "99-fleet", "paid_pending_pickup → ready_for_pickup"),
     a("AU-02", "2026-11-30T10:00", "staff:mimi", "renewal", "Offer created", "JG-REN-1042", "the-fleet", "not_due → offer"),
     a("AU-01", "2026-11-10T10:00", "staff:mimi", "renewal", "Offer created", "JG-REN-1039", "the-fleet", "not_due → offer"),
   ];

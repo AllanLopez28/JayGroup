@@ -5474,6 +5474,17 @@
   font-size: 13px;
 }
 
+.rp-reqs li.is-ready {
+  border-color: #b7d7c4;
+  background: #f4faf6;
+}
+
+.rp-reqs small.rp-req-pickup {
+  color: var(--color-success);
+  font-weight: 600;
+  margin-top: 3px;
+}
+
 .rp-status {
   font-size: 13px;
   font-weight: 700;
