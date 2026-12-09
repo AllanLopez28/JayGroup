@@ -4,10 +4,11 @@ import type {
   PaymentRecord,
   StripeEventLike,
 } from "@/lib/payments/types";
+import { getMockSessionStore } from "@/lib/payments/mock-store";
 
 export interface CreateCheckoutInput {
   payment: PaymentRecord;
-  customerEmail: string;
+  customerEmail?: string;
   manualCapture: boolean;
   successPath: string;
   cancelPath: string;
@@ -58,39 +59,27 @@ export interface MockCheckoutSessionState {
   expiresAt: string;
 }
 
-interface GlobalMockGatewayStore {
-  sessions: Map<string, MockCheckoutSessionState>;
-  intentToSession: Map<string, string>;
+function store() {
+  return getMockSessionStore();
 }
 
-const globalForMockGateway = globalThis as unknown as {
-  __jayGroupMockGatewayStore?: GlobalMockGatewayStore;
-};
-
-function getMockStore(): GlobalMockGatewayStore {
-  if (!globalForMockGateway.__jayGroupMockGatewayStore) {
-    globalForMockGateway.__jayGroupMockGatewayStore = {
-      sessions: new Map(),
-      intentToSession: new Map(),
-    };
-  }
-  return globalForMockGateway.__jayGroupMockGatewayStore;
-}
-
-export function getMockCheckoutSession(
+export async function getMockCheckoutSession(
   sessionId: string
-): MockCheckoutSessionState | null {
-  return getMockStore().sessions.get(sessionId) ?? null;
+): Promise<MockCheckoutSessionState | null> {
+  return store().get(sessionId);
 }
 
-export function completeMockCheckoutSession(
+export async function completeMockCheckoutSession(
   sessionId: string,
-  outcome: "pay" | "decline" | "cancel"
-): { redirectPath: string; state: MockCheckoutSessionState } {
-  const store = getMockStore();
-  const state = store.sessions.get(sessionId);
+  outcome: "pay" | "decline" | "cancel",
+  now: Date = new Date()
+): Promise<{ redirectPath: string; state: MockCheckoutSessionState }> {
+  const state = await store().get(sessionId);
   if (!state) {
-    throw new Error(`Mock checkout session not found: ${sessionId}`);
+    throw new Error("Mock checkout session not found.");
+  }
+  if (state.sessionStatus !== "open") {
+    throw new Error("This mock checkout session is already closed.");
   }
 
   if (outcome === "pay") {
@@ -101,13 +90,12 @@ export function completeMockCheckoutSession(
       state.paymentStatus = "unpaid";
       state.paymentIntentStatus = "requires_capture";
       // Standard card authorization hold lasts 7 days.
-      state.captureBefore = new Date(
-        Date.now() + 7 * 24 * 60 * 60 * 1000
-      ).toISOString();
+      state.captureBefore = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
     } else {
       state.paymentStatus = "paid";
       state.paymentIntentStatus = "succeeded";
     }
+    await store().save(state);
     return {
       redirectPath: `${state.successPath}?checkout=success&session_id=${encodeURIComponent(sessionId)}`,
       state,
@@ -116,6 +104,7 @@ export function completeMockCheckoutSession(
 
   if (outcome === "decline") {
     state.paymentIntentStatus = "requires_payment_method";
+    await store().save(state);
     return {
       redirectPath: `${state.cancelPath}?checkout=cancelled&payment=${encodeURIComponent(state.paymentId)}&declined=1`,
       state,
@@ -128,17 +117,19 @@ export function completeMockCheckoutSession(
   };
 }
 
-export function resetMockGatewayStore(): void {
-  const store = getMockStore();
-  store.sessions.clear();
-  store.intentToSession.clear();
+export async function resetMockGatewayStore(): Promise<void> {
+  await store().clear();
+}
+
+/** Seeded demo payments have no simulated session: gateway calls on them just succeed. */
+async function intentState(paymentIntentId: string): Promise<MockCheckoutSessionState | null> {
+  return store().getByIntent(paymentIntentId);
 }
 
 export class MockGateway implements PaymentGateway {
   async createCheckout(
     input: CreateCheckoutInput
   ): Promise<CreateCheckoutResult> {
-    const store = getMockStore();
     const sessionId = `cs_mock_${randomUUID().replace(/-/g, "")}`;
     const paymentIntentId = `pi_mock_${randomUUID().replace(/-/g, "")}`;
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
@@ -161,8 +152,7 @@ export class MockGateway implements PaymentGateway {
       expiresAt,
     };
 
-    store.sessions.set(sessionId, state);
-    store.intentToSession.set(paymentIntentId, sessionId);
+    await store().save(state);
 
     return {
       url: `/resident-portal/dashboard/checkout/mock?session=${encodeURIComponent(sessionId)}`,
@@ -172,9 +162,9 @@ export class MockGateway implements PaymentGateway {
   }
 
   async retrieveCheckout(sessionId: string): Promise<CheckoutSnapshot> {
-    const state = getMockStore().sessions.get(sessionId);
+    const state = await store().get(sessionId);
     if (!state) {
-      throw new Error(`Mock checkout session not found: ${sessionId}`);
+      throw new Error("Mock checkout session not found.");
     }
 
     if (
@@ -182,6 +172,7 @@ export class MockGateway implements PaymentGateway {
       new Date(state.expiresAt).getTime() <= Date.now()
     ) {
       state.sessionStatus = "expired";
+      await store().save(state);
     }
 
     return {
@@ -200,48 +191,41 @@ export class MockGateway implements PaymentGateway {
   }
 
   async capture(paymentIntentId: string): Promise<void> {
-    const store = getMockStore();
-    const sessionId = store.intentToSession.get(paymentIntentId);
-    const state = sessionId ? store.sessions.get(sessionId) : undefined;
-    if (!state) {
-      throw new Error(`Mock PaymentIntent not found: ${paymentIntentId}`);
-    }
+    const state = await intentState(paymentIntentId);
+    if (!state) return;
     if (state.paymentIntentStatus !== "requires_capture") {
-      throw new Error(
-        `Mock PaymentIntent ${paymentIntentId} cannot be captured in status ${state.paymentIntentStatus}.`
-      );
+      throw new Error("This card hold cannot be captured.");
     }
     state.paymentIntentStatus = "succeeded";
     state.paymentStatus = "paid";
+    await store().save(state);
   }
 
   async cancelAuthorization(paymentIntentId: string): Promise<void> {
-    const store = getMockStore();
-    const sessionId = store.intentToSession.get(paymentIntentId);
-    const state = sessionId ? store.sessions.get(sessionId) : undefined;
-    if (!state) {
-      throw new Error(`Mock PaymentIntent not found: ${paymentIntentId}`);
-    }
+    const state = await intentState(paymentIntentId);
+    if (!state) return;
     state.paymentIntentStatus = "canceled";
+    await store().save(state);
   }
 
   async refund(paymentIntentId: string, amountCents: number): Promise<void> {
-    const store = getMockStore();
-    const sessionId = store.intentToSession.get(paymentIntentId);
-    const state = sessionId ? store.sessions.get(sessionId) : undefined;
-    if (!state) {
-      throw new Error(`Mock PaymentIntent not found: ${paymentIntentId}`);
+    if (amountCents <= 0) {
+      throw new Error("Invalid mock refund amount.");
     }
-    if (amountCents <= 0 || state.amountRefundedCents + amountCents > state.amountCents) {
+    const state = await intentState(paymentIntentId);
+    if (!state) return;
+    if (state.amountRefundedCents + amountCents > state.amountCents) {
       throw new Error("Invalid mock refund amount.");
     }
     state.amountRefundedCents += amountCents;
+    await store().save(state);
   }
 
   async expireCheckout(sessionId: string): Promise<void> {
-    const state = getMockStore().sessions.get(sessionId);
+    const state = await store().get(sessionId);
     if (state && state.sessionStatus === "open") {
       state.sessionStatus = "expired";
+      await store().save(state);
     }
   }
 

@@ -1,23 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth/session";
+import { getWritableSession } from "@/lib/auth/session";
+import { logError } from "@/lib/log";
 import { formatMoneyCents } from "@/lib/clock";
-import { portalDemoData } from "@/lib/data/portal-demo";
-import { RENEWAL_DEMO_CONSTANTS } from "@/lib/data/renewals-demo";
+import { addDays } from "@/lib/admin/time";
+import { getNow, getToday } from "@/lib/demo-clock";
+import { getDataMode } from "@/lib/env";
+import { finalizeUpload, grantUpload } from "@/lib/storage/uploads";
 import {
-  getFileStorage,
   getNotificationService,
   getRenewalRepository,
 } from "@/lib/renewals";
 import {
-  ALLOWED_UPLOAD_MIME_TYPES,
   MAX_UPLOAD_FILES,
-  MAX_UPLOAD_FILE_BYTES,
   availableVisitDates,
   availableVisitSlots,
   getActiveOption,
-  validateFileMagicBytes,
 } from "@/lib/renewals/rules";
 import {
   acceptOfferTransition,
@@ -43,20 +42,26 @@ export interface RenewalActionResult {
   redirectStep?: string | null;
 }
 
-const LEASE_ID = portalDemoData.leaseId;
+/** Message safe to show (session expired, read-only staff preview). */
+class ResidentActionError extends Error {}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function requireResidentOffer(): Promise<{
   actor: string;
   offer: RenewalOffer;
 }> {
-  const session = await getSession();
-  if (!session) {
-    throw new Error("UNAUTHORIZED");
+  const res = await getWritableSession();
+  if (!res.ok) {
+    throw new ResidentActionError(res.error);
   }
   const repo = getRenewalRepository();
-  const offer = await repo.getOffer(LEASE_ID);
-  return { actor: `resident:${session.email}`, offer };
+  // The lease always comes from the signed session, never from the client.
+  const offer = await repo.getOffer(res.session.leaseId);
+  if (offer.stage === "not_due" && !offer.options.length) {
+    throw new ResidentActionError("There is no renewal offer for your lease yet.");
+  }
+  return { actor: `resident:${res.session.residentId}`, offer };
 }
 
 function revalidatePortalRenewal() {
@@ -106,7 +111,8 @@ export async function acceptOffer(
       },
     };
   } catch (err) {
-    console.error("[renewals:acceptOffer]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:acceptOffer", err);
     return {
       ok: false,
       error: "We couldn't accept this offer right now. Please try again.",
@@ -146,7 +152,8 @@ export async function chooseSigningMethod(
     }
     return { ok: true, redirectStep: null };
   } catch (err) {
-    console.error("[renewals:chooseSigningMethod]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:chooseSigningMethod", err);
     return {
       ok: false,
       error: "We couldn't update your signing method. Please try again.",
@@ -175,7 +182,8 @@ export async function changeSigningMethod(): Promise<RenewalActionResult> {
       },
     };
   } catch (err) {
-    console.error("[renewals:changeSigningMethod]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:changeSigningMethod", err);
     return {
       ok: false,
       error: "We couldn't change your signing method right now.",
@@ -199,7 +207,7 @@ export async function requestVisit(
       .filter((id) => offer.residents.some((r) => r.id === id));
 
     const validDates = availableVisitDates(
-      RENEWAL_DEMO_CONSTANTS.defaultVisitDateStartIso,
+      addDays(await getToday(), 1),
       offer.signByIso
     );
     if (!validDates.some((d) => d.iso === dateIso)) {
@@ -259,7 +267,8 @@ export async function requestVisit(
       },
     };
   } catch (err) {
-    console.error("[renewals:requestVisit]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:requestVisit", err);
     return {
       ok: false,
       error: "We couldn't schedule your visit right now. Please try again.",
@@ -288,7 +297,8 @@ export async function cancelVisit(): Promise<RenewalActionResult> {
       },
     };
   } catch (err) {
-    console.error("[renewals:cancelVisit]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:cancelVisit", err);
     return {
       ok: false,
       error: "We couldn't cancel your visit right now.",
@@ -296,63 +306,76 @@ export async function cancelVisit(): Promise<RenewalActionResult> {
   }
 }
 
-export async function uploadSignedLease(
-  formData: FormData
-): Promise<RenewalActionResult> {
+export interface RenewalUploadRequest {
+  mime: string;
+  size: number;
+}
+
+export type RenewalUploadGrants =
+  | { ok: true; grants: { key: string; token: string; bucket: string; ticket: string }[] }
+  | { ok: false; error: string };
+
+/** Step 1: one signed upload per file. The browser sends the bytes straight to the private bucket. */
+export async function requestRenewalUploads(files: RenewalUploadRequest[]): Promise<RenewalUploadGrants> {
+  try {
+    const { actor } = await requireResidentOffer();
+    if (!Array.isArray(files) || files.length === 0) return { ok: false, error: "Add your signed pages first." };
+    if (files.length > MAX_UPLOAD_FILES) return { ok: false, error: `You can add up to ${MAX_UPLOAD_FILES} files.` };
+    const grants = [];
+    for (const file of files) {
+      const grant = await grantUpload("renewals", String(file?.mime ?? ""), Number(file?.size), actor);
+      if ("error" in grant) return { ok: false, error: grant.error };
+      grants.push(grant);
+    }
+    return { ok: true, grants };
+  } catch (err) {
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:requestUploads", err);
+    return { ok: false, error: "We couldn't start the upload right now. Please try again." };
+  }
+}
+
+export interface SignedLeaseSubmission {
+  confirmAll: boolean;
+  files: { ticket: string; name: string }[];
+}
+
+function cleanFileName(name: unknown): string {
+  const text = typeof name === "string" ? name : "";
+  // Display metadata only; the storage key never uses it.
+  return text.replace(/[\x00-\x1f\x7f]/g, "").trim().slice(0, 120) || "signed-lease";
+}
+
+/** Step 2: verifies each uploaded object (size, signature) and records the upload. */
+export async function uploadSignedLease(input: SignedLeaseSubmission): Promise<RenewalActionResult> {
   try {
     const { actor, offer } = await requireResidentOffer();
-    const confirmed = formData.get("confirmAll") === "on";
-    if (!confirmed) {
+    if (input?.confirmAll !== true) {
       return { ok: false, error: "Please confirm every resident signed." };
     }
-
-    const entries = formData
-      .getAll("files")
-      .filter((entry): entry is File => entry instanceof File && entry.size > 0);
-
-    if (entries.length === 0) {
+    const files = Array.isArray(input.files) ? input.files : [];
+    if (files.length === 0) {
       return { ok: false, error: "Add your signed pages first." };
     }
-
-    if (entries.length > MAX_UPLOAD_FILES) {
+    if (files.length > MAX_UPLOAD_FILES) {
       return { ok: false, error: `You can add up to ${MAX_UPLOAD_FILES} files.` };
     }
 
-    const storage = getFileStorage();
     const uploadedMeta: UploadedFileMeta[] = [];
-
-    for (const file of entries) {
-      if (!ALLOWED_UPLOAD_MIME_TYPES.has(file.type)) {
-        return { ok: false, error: `${file.name}: use PDF, JPG or PNG.` };
-      }
-      if (file.size > MAX_UPLOAD_FILE_BYTES) {
-        return {
-          ok: false,
-          error: `${file.name} is over 10 MB. Try compressing it.`,
-        };
-      }
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      if (!validateFileMagicBytes(bytes, file.type)) {
-        return {
-          ok: false,
-          error: `${file.name}: file format could not be verified. Use a valid PDF, JPG or PNG.`,
-        };
-      }
-      const fileId = crypto.randomUUID();
-      await storage.put(fileId, file.name, file.type, bytes);
+    for (const file of files) {
+      const done = await finalizeUpload(file?.ticket, actor, "renewals");
+      const name = cleanFileName(file?.name);
+      if ("error" in done) return { ok: false, error: `${name}: ${done.error}` };
       uploadedMeta.push({
-        id: fileId,
-        name: file.name,
-        mimeType: file.type,
-        sizeBytes: file.size,
+        id: crypto.randomUUID(),
+        name,
+        mimeType: done.mime,
+        sizeBytes: done.bytes,
+        storageKey: done.key,
       });
     }
 
-    const { offer: next, audit } = uploadLeaseTransition(
-      offer,
-      uploadedMeta,
-      actor
-    );
+    const { offer: next, audit } = uploadLeaseTransition(offer, uploadedMeta, actor);
     await getRenewalRepository().saveOfferWithAudit(next, audit);
     await getNotificationService().send(
       next.manager.email,
@@ -371,7 +394,8 @@ export async function uploadSignedLease(
       },
     };
   } catch (err) {
-    console.error("[renewals:uploadSignedLease]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:uploadSignedLease", err);
     return {
       ok: false,
       error: "We couldn't upload your files right now. Please try again.",
@@ -392,7 +416,8 @@ export async function reportEmailNotReceived(): Promise<RenewalActionResult> {
       toast: "Thanks. Our team will check and resend your signing email.",
     };
   } catch (err) {
-    console.error("[renewals:reportEmailNotReceived]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:reportEmailNotReceived", err);
     return { ok: false, error: "We couldn't send your request right now." };
   }
 }
@@ -419,7 +444,8 @@ export async function requestEmailCorrection(
       toast: "Thanks. Our team will update the recipient and resend.",
     };
   } catch (err) {
-    console.error("[renewals:requestEmailCorrection]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:requestEmailCorrection", err);
     return { ok: false, error: "We couldn't send your update right now." };
   }
 }
@@ -451,7 +477,8 @@ export async function requestSignerReminder(
       toast: `Reminder requested for ${signer.name}. We'll resend it from Dropbox Sign.`,
     };
   } catch (err) {
-    console.error("[renewals:requestSignerReminder]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:requestSignerReminder", err);
     return { ok: false, error: "We couldn't send the reminder right now." };
   }
 }
@@ -472,9 +499,15 @@ export async function askManager(
         error: "Keep your message under 1000 characters.",
       };
     }
+    const cleanTopic = String(topic ?? "").trim().slice(0, 60) || "Other";
+    if (getDataMode() === "db") {
+      const session = (await getWritableSession()) as { ok: true; session: { fullName: string; leaseId: string } };
+      const { addRenewalQuestion } = await import("@/lib/renewals/db");
+      await addRenewalQuestion(session.session.leaseId, session.session.fullName, `[${cleanTopic}] ${trimmed}`, await getNow());
+    }
     await getNotificationService().send(
       offer.manager.email,
-      `Renewal question (${topic}) · ${offer.ref}`,
+      `Renewal question (${cleanTopic}) · ${offer.ref}`,
       trimmed
     );
     return {
@@ -482,7 +515,8 @@ export async function askManager(
       toast: `Message sent to ${offer.manager.name}. Expect a reply within 1 business day.`,
     };
   } catch (err) {
-    console.error("[renewals:askManager]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:askManager", err);
     return { ok: false, error: "We couldn't send your message right now." };
   }
 }
@@ -507,7 +541,8 @@ export async function declineRenewal(
     revalidatePortalRenewal();
     return { ok: true, redirectStep: null };
   } catch (err) {
-    console.error("[renewals:declineRenewal]", err);
+    if (err instanceof ResidentActionError) return { ok: false, error: err.message };
+    logError("renewals:declineRenewal", err);
     return {
       ok: false,
       error: "We couldn't record your response right now. Please try again.",

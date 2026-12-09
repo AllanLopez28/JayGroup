@@ -11,7 +11,8 @@ export interface PortalNotificationItem {
 
 export function notifications(
   offer: RenewalOffer,
-  requests: readonly PortalRequestRecord[]
+  requests: readonly PortalRequestRecord[],
+  announcements: readonly { id: string; title: string; description: string; unread?: boolean }[] = []
 ): PortalNotificationItem[] {
   const out: PortalNotificationItem[] = [];
   const renewal = renewalStatusSummary(offer);
@@ -23,6 +24,10 @@ export function notifications(
       description: renewal.description,
       href: "/resident-portal/dashboard/renewal",
     });
+  }
+
+  for (const a of announcements.filter((x) => x.unread).slice(0, 3)) {
+    out.push({ id: `announcement-${a.id}`, title: a.title, description: a.description, href: "/resident-portal/dashboard" });
   }
 
   for (const req of requests.slice(0, 3)) {

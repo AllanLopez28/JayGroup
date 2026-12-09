@@ -16,10 +16,9 @@ import {
   saveAnnouncement,
   setDemoDate,
   simulateAcceptOffer,
-  uploadDocument,
 } from "@/lib/admin/commands";
 import { DEMO_PROFILES, can, resolveProfile } from "@/lib/admin/demo-profiles";
-import { IDENTITY_KEY, LocalAdminRepository, MemoryAdminRepository, STATE_KEY, isValidSnapshot } from "@/lib/admin/demo-repository";
+import { COMMANDS, isCommandName, validArgs } from "@/lib/admin/server/registry";
 import { checkPdf, csvCell, samplePdf, validateImport } from "@/lib/admin/files";
 import * as sel from "@/lib/admin/selectors";
 import type { AdminState, CommandContext, DemoProfile } from "@/lib/admin/types";
@@ -32,19 +31,10 @@ const ok = <T,>(r: { ok: true; state: AdminState; value?: T } | { ok: false; err
   return r;
 };
 
-function fakeStorage(initial: Record<string, string> = {}) {
-  const m = new Map(Object.entries(initial));
-  return {
-    getItem: (k: string) => m.get(k) ?? null,
-    setItem: (k: string, v: string) => void m.set(k, v),
-    removeItem: (k: string) => void m.delete(k),
-    map: m,
-  };
-}
-
-describe("seed and persistence", () => {
-  it("the seed is a valid snapshot", () => {
-    assert.equal(isValidSnapshot(createAdminSeed()), true);
+describe("seed and command whitelist", () => {
+  it("the seed has buildings, residents and leases", () => {
+    const seed = createAdminSeed();
+    assert.ok(seed.buildings.length > 0 && seed.residents.length > 0 && seed.leases.length > 0);
   });
 
   it("anonymous feedback fixtures carry no sender identity", () => {
@@ -54,28 +44,16 @@ describe("seed and persistence", () => {
     for (const f of anon) assert.deepEqual(Object.keys(f.sender), ["kind"]);
   });
 
-  it("recovers the seed from corrupt JSON or an old version", () => {
-    const corrupt = new LocalAdminRepository(fakeStorage({ [STATE_KEY]: "{not json" }));
-    assert.equal(corrupt.load().recovered, true);
-    const old = new MemoryAdminRepository();
-    old.setRaw(JSON.stringify({ ...createAdminSeed(), version: -1 }));
-    const r = old.load();
-    assert.equal(r.recovered, true);
-    assert.equal(isValidSnapshot(r.state), true);
-  });
-
-  it("stores JSON only (no passwords, no file bytes) and reset clears it", () => {
-    const st = fakeStorage();
-    const repo = new LocalAdminRepository(st);
-    const res = ok(uploadDocument(createAdminSeed(), ctx("admin"), { group: "bld", title: "House rules", meta: "", buildings: "all", leaseId: null, fileName: "rules.pdf", sizeBytes: 1234 }));
-    repo.save(res.state);
-    const raw = st.map.get(STATE_KEY)!;
-    assert.doesNotMatch(raw, /password/i);
-    assert.doesNotMatch(raw, /%PDF/);
-    assert.equal(repo.load().state.documents.some((d) => d.title === "House rules"), true);
-    repo.reset();
-    assert.equal(st.map.has(STATE_KEY), false);
-    assert.notEqual(IDENTITY_KEY, STATE_KEY);
+  it("only whitelisted commands run, with validated arguments", () => {
+    assert.equal(isCommandName("declineBooking"), true);
+    assert.equal(isCommandName("constructor"), false);
+    assert.equal(isCommandName("resetEverything"), false);
+    const spec = COMMANDS.declineBooking;
+    assert.equal(validArgs(spec, ["BK-1001", "Space unavailable"]), true);
+    assert.equal(validArgs(spec, ["BK-1001", "x".repeat(501)]), false, "reasons are capped at 500 characters");
+    assert.equal(validArgs(spec, ["BK-1001"]), false);
+    assert.equal(validArgs(spec, [{ id: "BK-1001" }, "ok"]), false);
+    assert.equal(validArgs(spec, "BK-1001"), false);
   });
 });
 

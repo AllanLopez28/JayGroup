@@ -1,6 +1,11 @@
+import { getDataMode } from "@/lib/env";
+import { dbPortalRepository } from "@/lib/portal/db-repository";
+
 export type KeyLifecycleStatus =
   | "pending_payment"
   | "paid_pending_pickup"
+  | "ready_for_pickup"
+  | "picked_up"
   | "payment_not_completed"
   | "refunded";
 
@@ -24,10 +29,25 @@ export interface RequestAuditEntry {
   note?: string;
 }
 
+/** Cancellation and price terms copied into a booking when it is requested. */
+export interface BookingQuoteCopy {
+  pricingVersion: number;
+  hourlyRateCents: number;
+  hours: number;
+  rentalCents: number;
+  cleaningCents: number;
+  totalCents: number;
+  lateCancellationFeeCents: number;
+  freeCancellationDays: number;
+}
+
 export interface PortalRequestRecord {
   id: string;
   kind: "key" | "booking";
   residentId?: string;
+  /** Building ref (required by the database repository). */
+  buildingId?: string;
+  quote?: BookingQuoteCopy;
   paymentId?: string;
   title: string;
   meta: string;
@@ -53,6 +73,8 @@ export interface PortalRequestRecord {
 export interface PortalFeedbackRecord {
   id: string;
   residentId?: string;
+  /** Building ref of the sender (kept for anonymous feedback too, never the person). */
+  buildingId?: string;
   rating: number;
   topic: string;
   message: string;
@@ -131,10 +153,7 @@ const mockPortalRepository: PortalRepository = {
   },
 };
 
+/** DATA_MODE=db → database (default); DATA_MODE=memory → in-process store (tests). */
 export function getPortalRepository(): PortalRepository {
-  const mode = process.env.RENEWALS_REPO ?? "mock";
-  if (mode === "mock") {
-    return mockPortalRepository;
-  }
-  throw new Error(`Unsupported portal repository adapter: ${mode}`);
+  return getDataMode() === "memory" ? mockPortalRepository : dbPortalRepository;
 }

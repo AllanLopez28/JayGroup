@@ -1,5 +1,8 @@
 "use client";
 
+import { ANNOUNCEMENT_BODY_MAX, ANNOUNCEMENT_TITLE_MAX, type AnnouncementInput } from "@/lib/admin/commands";
+import { checkPdf, fmtBytes } from "@/lib/admin/files";
+import { uploadStaffFile } from "@/components/admin/upload";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,22 +11,6 @@ import { useQuery } from "@/components/admin/hooks";
 import { Icon, type IconName } from "@/components/admin/icons";
 import { useOpenDocument } from "@/components/admin/shared";
 import { Alert, Card, Drawer, Empty, Field, PageHead, Pill, Seg, Stars, Tabs, Toggle, Tone, Who, capTitle } from "@/components/admin/ui";
-import {
-  ANNOUNCEMENT_BODY_MAX,
-  ANNOUNCEMENT_TITLE_MAX,
-  archiveAnnouncement,
-  publishAnnouncementNow,
-  removeDocument,
-  replaceDocument,
-  replyFeedback,
-  saveAnnouncement,
-  setDocumentFlag,
-  setFeedbackStatus,
-  toggleDocumentVisible,
-  uploadDocument,
-  type AnnouncementInput,
-} from "@/lib/admin/commands";
-import { checkPdf, fmtBytes, rememberUpload } from "@/lib/admin/files";
 import * as sel from "@/lib/admin/selectors";
 import { addDays, fmtDate, fmtShort, fmtStamp } from "@/lib/admin/time";
 import type { AdminAnnouncement, AdminDocument, AnnouncementIcon, FeedbackStatus } from "@/lib/admin/types";
@@ -36,7 +23,7 @@ function buildingsLabel(state: ReturnType<typeof useAdmin>["state"], d: AdminDoc
 }
 
 export function DocumentsView() {
-  const { state, scope, profile, can, act, ask } = useAdmin();
+  const { state, scope, profile, can, act, ask, toast } = useAdmin();
   const q = useQuery();
   const [uploading, setUploading] = useState(false);
   const openDoc = useOpenDocument();
@@ -52,17 +39,21 @@ export function DocumentsView() {
       ask({ title: "File not accepted", body: err, confirmLabel: "OK" });
       return;
     }
-    const res = act((s, c) => replaceDocument(s, c, d.id, file.name, file.size));
-    if (res.ok) rememberUpload(d.id, file);
+    const up = await uploadStaffFile("documents", file);
+    if ("error" in up) {
+      toast(up.error, "err");
+      return;
+    }
+    await act("replaceDocument", d.id, file.name, file.size, up.ticket);
   };
   const flag = async (d: AdminDocument) => {
     const v = await ask({ title: "Flag shown to residents", body: "Short label, e.g. “Keep handy” or “Updated”. Leave empty to remove.", input: { label: "Flag", initial: d.flag }, confirmLabel: "Save flag" });
-    if (v !== null) act((s, c) => setDocumentFlag(s, c, d.id, v));
+    if (v !== null) act("setDocumentFlag", d.id, v);
   };
 
   return (
     <>
-      <PageHead eyebrow="Communication" title="Documents" lead="Building documents for everyone, and private documents per unit. Receipts and renewed leases are added automatically. Uploads live only in this browser tab (lost on reload).">
+      <PageHead eyebrow="Communication" title="Documents" lead="Building documents for everyone, and private documents per unit. Receipts and renewed leases are added automatically. Files are stored privately and open through short-lived links.">
         <button className="abtn sm" type="button" disabled={!edit} title={capTitle("edit", edit)} onClick={() => setUploading(true)}><Icon name="up" />Upload PDF</button>
       </PageHead>
       <Tabs
@@ -96,7 +87,7 @@ export function DocumentsView() {
                     <td>{fmtDate(d.updatedIso)}</td>
                     {tab === "bld" ? <td>{d.flag ? <Tone tone="brass">{d.flag}</Tone> : "—"}</td> : null}
                     <td className="num">{d.downloads}</td>
-                    <td><Toggle on={d.visible} label="Visible to residents" disabled={!edit} title={capTitle("edit", edit)} onClick={() => act((s, c) => toggleDocumentVisible(s, c, d.id))} /></td>
+                    <td><Toggle on={d.visible} label="Visible to residents" disabled={!edit} title={capTitle("edit", edit)} onClick={() => act("toggleDocumentVisible", d.id)} /></td>
                     <td className="num">
                       <span className="row" style={{ gap: 6, justifyContent: "flex-end", flexWrap: "nowrap" }}>
                         {tab === "bld" ? <button className="rc" type="button" disabled={!edit} onClick={() => flag(d)}>Flag</button> : null}
@@ -104,7 +95,7 @@ export function DocumentsView() {
                           Replace
                           <input type="file" accept="application/pdf,.pdf" hidden disabled={!edit} onChange={(e) => { replace(d, e.target.files?.[0]); e.target.value = ""; }} />
                         </label>
-                        {d.source === "upload" && !d.auto ? <button className="rc no" type="button" disabled={!edit} onClick={async () => { if (await ask({ title: `Remove “${d.title}”?`, confirmLabel: "Remove", tone: "danger" })) act((s, c) => removeDocument(s, c, d.id)); }}>Remove</button> : null}
+                        {d.source === "upload" && !d.auto ? <button className="rc no" type="button" disabled={!edit} onClick={async () => { if (await ask({ title: `Remove “${d.title}”?`, confirmLabel: "Remove", tone: "danger" })) act("removeDocument", d.id); }}>Remove</button> : null}
                         <button className="rc" type="button" aria-label={`Download ${d.title}`} onClick={() => openDoc(d)}><Icon name="down" /></button>
                       </span>
                     </td>
@@ -128,6 +119,7 @@ function UploadDrawer({ onClose, defaultAll }: { onClose: () => void; defaultAll
   const leases = state.leases.filter((l) => l.status !== "former" && sel.inScope(scope, l.buildingId));
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [f, setF] = useState({ group: "bld" as "bld" | "lease", title: "", meta: "", all: defaultAll, buildings: [] as string[], leaseId: leases[0]?.id ?? "" });
   const pick = async (fl: File | undefined) => {
     setError("");
@@ -140,19 +132,24 @@ function UploadDrawer({ onClose, defaultAll }: { onClose: () => void; defaultAll
       if (!f.title) setF({ ...f, title: fl.name.replace(/\.pdf$/i, "") });
     }
   };
-  const save = () => {
+  const save = async () => {
     if (!file) {
       setError("Choose a PDF first.");
       return;
     }
-    const res = act((s, c) => uploadDocument(s, c, { group: f.group, title: f.title, meta: f.meta, buildings: f.group === "bld" ? (f.all ? "all" : f.buildings) : null, leaseId: f.group === "lease" ? f.leaseId : null, fileName: file.name, sizeBytes: file.size }));
-    if (res.ok && res.value) {
-      rememberUpload(res.value, file);
-      onClose();
+    setBusy(true);
+    const up = await uploadStaffFile("documents", file);
+    if ("error" in up) {
+      setBusy(false);
+      setError(up.error);
+      return;
     }
+    const res = await act("uploadDocument", { group: f.group, title: f.title, meta: f.meta, buildings: f.group === "bld" ? (f.all ? "all" : f.buildings) : null, leaseId: f.group === "lease" ? f.leaseId : null, fileName: file.name, sizeBytes: file.size }, up.ticket);
+    setBusy(false);
+    if (res.ok) onClose();
   };
   return (
-    <Drawer open onClose={onClose} eyebrow="Documents" title="Upload PDF" footer={<><button className="abtn ghost sm" type="button" onClick={onClose}>Cancel</button><button className="abtn sm" type="button" onClick={save}>Upload</button></>}>
+    <Drawer open onClose={onClose} eyebrow="Documents" title="Upload PDF" footer={<><button className="abtn ghost sm" type="button" onClick={onClose}>Cancel</button><button className="abtn sm" type="button" onClick={save} disabled={busy} aria-busy={busy}>{busy ? "Uploading…" : "Upload"}</button></>}>
       <div className="drop">
         <input type="file" accept="application/pdf,.pdf" aria-label="PDF file" onChange={(e) => pick(e.target.files?.[0])} />
         <p className="note" style={{ margin: "8px 0 0" }}>Checks: PDF type, ≤ 10 MB and the %PDF signature. This is a basic check, not a full validation or virus scan. The file stays in memory only.</p>
@@ -266,8 +263,8 @@ export function AnnouncementsView() {
                       <td className="num">
                         <span className="row" style={{ gap: 6, justifyContent: "flex-end", flexWrap: "nowrap" }}>
                           {st !== "archived" ? <Link className="rc" href={`/admin/announcements/new?id=${a.id}`} style={publish ? undefined : { pointerEvents: "none", opacity: 0.45 }}>Edit</Link> : null}
-                          {st === "draft" || st === "scheduled" ? <button className="rc ok" type="button" disabled={!publish} title={capTitle("publish", publish)} onClick={() => act((s, c) => publishAnnouncementNow(s, c, a.id))}>Publish now</button> : null}
-                          {st === "published" || st === "expired" ? <button className="rc" type="button" disabled={!publish} title={capTitle("publish", publish)} onClick={async () => { if (await ask({ title: `Archive “${a.title}”?`, body: "It disappears from the resident preview.", confirmLabel: "Archive" })) act((s, c) => archiveAnnouncement(s, c, a.id)); }}>Archive</button> : null}
+                          {st === "draft" || st === "scheduled" ? <button className="rc ok" type="button" disabled={!publish} title={capTitle("publish", publish)} onClick={() => act("publishAnnouncementNow", a.id)}>Publish now</button> : null}
+                          {st === "published" || st === "expired" ? <button className="rc" type="button" disabled={!publish} title={capTitle("publish", publish)} onClick={async () => { if (await ask({ title: `Archive “${a.title}”?`, body: "It disappears from the resident preview.", confirmLabel: "Archive" })) act("archiveAnnouncement", a.id); }}>Archive</button> : null}
                         </span>
                       </td>
                     </tr>
@@ -325,8 +322,8 @@ export function AnnouncementEditorView() {
     expireIso: f.expireIso || null,
     audience: { buildings: f.audience.buildings, floors: f.floorsOn ? [Number(f.floorFrom), Number(f.floorTo)] : null },
   });
-  const save = (mode: "draft" | "publish") => {
-    const res = act((s, c) => saveAnnouncement(s, c, input(), mode));
+  const save = async (mode: "draft" | "publish") => {
+    const res = await act("saveAnnouncement", input(), mode);
     if (res.ok) router.push("/admin/announcements");
   };
   const pub = state.announcements.filter((a) => sel.announcementStatus(state, a) === "published" && a.id !== f.id);
@@ -423,10 +420,10 @@ export function FeedbackView() {
   const mx = Math.max(1, ...Object.values(topics));
   const edit = can("edit");
   const openId = q.get("open");
-  const set = (id: string, st: FeedbackStatus) => act((s, c) => setFeedbackStatus(s, c, id, st));
+  const set = (id: string, st: FeedbackStatus) => act("setFeedbackStatus", id, st);
   const reply = async (id: string) => {
     const text = await ask({ title: "Reply to resident", body: "Added to the Outbox (simulated) and to this thread.", input: { label: "Reply", required: true, multiline: true }, confirmLabel: "Send reply" });
-    if (text) act((s, c) => replyFeedback(s, c, id, text));
+    if (text) act("replyFeedback", id, text);
   };
   return (
     <>

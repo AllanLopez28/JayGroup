@@ -72,6 +72,8 @@ export interface UploadedFileMeta {
   name: string;
   mimeType: string;
   sizeBytes: number;
+  /** Set by the server while saving a new upload; never read back into client props. */
+  storageKey?: string;
 }
 
 export interface UploadVersion {

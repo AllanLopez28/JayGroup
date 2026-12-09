@@ -1,11 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { adminStore, useAdminSnapshot, type AdminSnapshot } from "@/components/admin/store";
+import { useAdminData, type AdminSnapshot } from "@/components/admin/store";
 import { IconSprite } from "@/components/admin/icons";
 import { can } from "@/lib/admin/demo-profiles";
 import type { Scope } from "@/lib/admin/selectors";
-import type { AdminState, Capability, CommandContext, CommandResult, DemoProfile } from "@/lib/admin/types";
+import { runAdminCommand, type AdminActionResult } from "@/lib/admin/server/actions";
+import type { CommandArgs, CommandName } from "@/lib/admin/server/registry";
+import type { AdminState, Capability, DemoProfile } from "@/lib/admin/types";
 
 /* ---------------- dialog ---------------- */
 
@@ -123,26 +125,37 @@ export interface AdminApi {
   profile: DemoProfile;
   scope: Scope;
   can(cap: Capability): boolean;
-  /** Runs a command; toasts its message or error. Returns the result. */
-  act<T>(fn: (state: AdminState, ctx: CommandContext) => CommandResult<T>, opts?: { quiet?: boolean }): CommandResult<T>;
+  /** Runs a staff command on the server; toasts its message or error. */
+  act<K extends CommandName>(name: K, ...args: CommandArgs<K>): Promise<AdminActionResult>;
+  /** Same as act without the success toast. */
+  actQuiet<K extends CommandName>(name: K, ...args: CommandArgs<K>): Promise<AdminActionResult>;
   toast: UiApi["toast"];
   ask: UiApi["ask"];
 }
 
-/** Only valid under the panel layout, which guarantees a demo profile. */
+/** Only valid under the panel layout, which guarantees a signed-in staff member. */
 export function useAdmin(): AdminApi {
-  const snapshot = useAdminSnapshot();
+  const data = useAdminData();
   const ui = useUi();
-  const act = useCallback(
-    <T,>(fn: (state: AdminState, ctx: CommandContext) => CommandResult<T>, opts?: { quiet?: boolean }) => {
-      const res = adminStore.run(fn);
+  const exec = useCallback(
+    async (name: CommandName, args: unknown[], quiet: boolean): Promise<AdminActionResult> => {
+      let res: AdminActionResult;
+      try {
+        res = await runAdminCommand(name, args);
+      } catch {
+        res = { ok: false, error: "We couldn't reach the server. Check your connection and try again." };
+      }
       if (!res.ok) ui.toast(res.error, "err");
-      else if (!opts?.quiet) ui.toast(res.message);
+      else {
+        data?.setState(res.state);
+        if (!quiet && res.message) ui.toast(res.message);
+      }
       return res;
     },
-    [ui]
+    [ui, data]
   );
-  if (!snapshot || !snapshot.profile) throw new Error("useAdmin requires a signed-in demo profile");
+  if (!data) throw new Error("useAdmin requires the staff panel data provider");
+  const { snapshot } = data;
   const profile = snapshot.profile;
   return {
     snapshot,
@@ -150,7 +163,8 @@ export function useAdmin(): AdminApi {
     profile,
     scope: { profile, selected: snapshot.selected },
     can: (cap) => can(profile, cap),
-    act,
+    act: (name, ...args) => exec(name, args as unknown[], false),
+    actQuiet: (name, ...args) => exec(name, args as unknown[], true),
     toast: ui.toast,
     ask: ui.ask,
   };

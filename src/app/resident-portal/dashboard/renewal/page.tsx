@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { RenewalClient } from "@/components/portal/renewal/RenewalClient";
-import { todayIso } from "@/lib/clock";
-import { portalDemoData } from "@/lib/data/portal-demo";
-import { RENEWAL_DEMO_CONSTANTS } from "@/lib/data/renewals-demo";
+import { addDays } from "@/lib/admin/time";
+import { requirePortalPage } from "@/lib/portal/data";
 import { getRenewalRepository } from "@/lib/renewals";
 import { availableVisitDates } from "@/lib/renewals/rules";
 import { deriveView } from "@/lib/renewals/state";
@@ -16,14 +15,15 @@ export default async function ResidentDashboardRenewalPage({
 }: {
   searchParams: Promise<{ step?: string }>;
 }) {
+  const { data } = await requirePortalPage();
   const [{ step }, offer] = await Promise.all([
     searchParams,
-    getRenewalRepository().getOffer(portalDemoData.leaseId),
+    getRenewalRepository().getOffer(data.leaseId),
   ]);
 
   const initialView = deriveView(offer, step);
   const visitDates = availableVisitDates(
-    RENEWAL_DEMO_CONSTANTS.defaultVisitDateStartIso,
+    addDays(data.todayIso, 1),
     offer.signByIso
   );
 
@@ -31,7 +31,7 @@ export default async function ResidentDashboardRenewalPage({
     <RenewalClient
       offer={offer}
       initialView={initialView}
-      todayRenewalIso={todayIso("renewal")}
+      todayRenewalIso={data.todayIso}
       visitDates={visitDates}
     />
   );

@@ -4,7 +4,6 @@ import { useAdmin } from "@/components/admin/AdminProvider";
 import { BookingDrawer, KeyDrawer } from "@/components/admin/drawers";
 import { useQuery } from "@/components/admin/hooks";
 import { PageHead, Pill, Seg, Who, capTitle } from "@/components/admin/ui";
-import { approveBooking, declineBooking, releaseExpiredHolds } from "@/lib/admin/commands";
 import * as sel from "@/lib/admin/selectors";
 import { statusDef } from "@/lib/admin/status";
 import { addDays, fmtDate, fmtHour, fmtShort, nowLocal, weekday } from "@/lib/admin/time";
@@ -39,7 +38,7 @@ export function BookingsView() {
 
   const decline = async (id: string, paid: boolean) => {
     const reason = await ask({ title: paid ? "Decline & release hold" : "Decline request", input: { label: "Reason", required: true }, confirmLabel: "Decline", tone: "danger" });
-    if (reason) act((s, c) => declineBooking(s, c, id, reason));
+    if (reason) act("declineBooking", id, reason);
   };
 
   return (
@@ -59,7 +58,7 @@ export function BookingsView() {
         </select>
         <span className="muted" style={{ fontSize: 12.5 }}>{waiting} waiting for staff</span>
         {expired ? (
-          <button className="rc no" type="button" disabled={!approve} title={capTitle("approve", approve)} onClick={() => act((s, c) => releaseExpiredHolds(s, c))}>
+          <button className="rc no" type="button" disabled={!approve} title={capTitle("approve", approve)} onClick={() => act("releaseExpiredHolds")}>
             Release {expired} expired hold{expired === 1 ? "" : "s"}
           </button>
         ) : null}
@@ -132,7 +131,7 @@ export function BookingsView() {
                       <td className="num" onClick={(e) => e.stopPropagation()}>
                         {sel.bookingNeedsStaff(b) ? (
                           <span className="row" style={{ gap: 6, flexWrap: "nowrap", justifyContent: "flex-end" }}>
-                            <button className="rc ok" type="button" disabled={!approve} title={capTitle("approve", approve)} onClick={() => act((s, c) => approveBooking(s, c, b.id))}>{total ? "Approve & charge" : "Approve"}</button>
+                            <button className="rc ok" type="button" disabled={!approve} title={capTitle("approve", approve)} onClick={() => act("approveBooking", b.id)}>{total ? "Approve & charge" : "Approve"}</button>
                             <button className="rc no" type="button" disabled={!approve} title={capTitle("approve", approve)} onClick={() => decline(b.id, !!total)}>Decline</button>
                           </span>
                         ) : null}

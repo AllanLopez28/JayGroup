@@ -6,7 +6,7 @@ import { RequestList } from "@/components/portal/RequestList";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
 import { Card, LinkButton } from "@/components/portal/ui";
 import { formatDateNY, formatMoneyCents } from "@/lib/clock";
-import { portalDemoData } from "@/lib/data/portal-demo";
+import { requirePortalPage } from "@/lib/portal/data";
 import { getPortalRepository } from "@/lib/portal/repository";
 import { getRenewalRepository } from "@/lib/renewals";
 import { renewalStatusSummary } from "@/lib/renewals/rules";
@@ -16,23 +16,29 @@ export const metadata: Metadata = {
 };
 
 export default async function ResidentDashboardOverviewPage() {
+  const { session, data } = await requirePortalPage();
   const [offer, requests] = await Promise.all([
-    getRenewalRepository().getOffer(portalDemoData.leaseId),
-    getPortalRepository().listRequests(),
+    getRenewalRepository().getOffer(data.leaseId),
+    getPortalRepository().listRequests(undefined, session.residentId),
   ]);
+  const autopay = data.lease.autopayEnabled ? "Autopay on" : "Autopay off";
+  const spaceNames = data.spaces.items.map((s) => s.name.split(" ")[0].toLowerCase());
+  const spacesLine = spaceNames.length
+    ? spaceNames.map((n, i) => (i === 0 ? n.charAt(0).toUpperCase() + n.slice(1) : n)).join(", ")
+    : "No bookable spaces in your building";
 
   const renewal = renewalStatusSummary(offer);
-  const nextDueShort = formatDateNY(portalDemoData.lease.nextDueIso, {
+  const nextDueShort = formatDateNY(data.lease.nextDueIso, {
     month: "short",
     day: "numeric",
   });
-  const nextDueFull = formatDateNY(portalDemoData.lease.nextDueIso);
+  const nextDueFull = formatDateNY(data.lease.nextDueIso);
   const rentFormatted = formatMoneyCents(
-    portalDemoData.lease.monthlyRentCents,
+    data.lease.monthlyRentCents,
     true
   );
   const keyFeeFormatted = formatMoneyCents(
-    portalDemoData.keys.feePerKeyCents,
+    data.keys.feePerKeyCents,
     true
   );
 
@@ -40,8 +46,8 @@ export default async function ResidentDashboardOverviewPage() {
     <div>
       <section className="rp-hero" aria-labelledby="rp-overview-h1">
         <Image
-          src={portalDemoData.building.photoUrl}
-          alt={portalDemoData.building.photoAlt}
+          src={data.building.photoUrl}
+          alt={data.building.photoAlt}
           fill
           priority
           sizes="(max-width: 960px) 100vw, 1000px"
@@ -53,13 +59,13 @@ export default async function ResidentDashboardOverviewPage() {
           <h1 id="rp-overview-h1" tabIndex={-1} className="rp-hero-h1">
             Welcome <em>home,</em>
             <br />
-            {portalDemoData.primaryResident.firstName}.
+            {data.primaryResident.firstName}.
           </h1>
 
           <div className="rp-chips2">
-            <span>{portalDemoData.building.name}</span>
-            <span>{portalDemoData.building.unit}</span>
-            <span>Lease ends {portalDemoData.lease.currentEndLabel}</span>
+            <span>{data.building.name}</span>
+            <span>{data.building.unit}</span>
+            <span>Lease ends {data.lease.currentEndLabel}</span>
             <span className="is-gold">
               Next rent {rentFormatted} · {nextDueShort}
             </span>
@@ -69,7 +75,7 @@ export default async function ResidentDashboardOverviewPage() {
             <Link href="/resident-portal/dashboard/payments" className="rp-tile">
               <PortalIcon name="card" size={22} />
               <b>Payments</b>
-              <span>Autopay on · next charge {nextDueShort}</span>
+              <span>{autopay} · next charge {nextDueShort}</span>
             </Link>
 
             <Link href="/resident-portal/dashboard/renewal" className="rp-tile">
@@ -86,7 +92,7 @@ export default async function ResidentDashboardOverviewPage() {
               <b>Request a key</b>
               <span>
                 {keyFeeFormatted} per key ·{" "}
-                {portalDemoData.keys.pickupWindowLabel}
+                {data.keys.pickupWindowLabel}
               </span>
             </Link>
 
@@ -96,7 +102,7 @@ export default async function ResidentDashboardOverviewPage() {
             >
               <PortalIcon name="calendar" size={22} />
               <b>Book a space</b>
-              <span>Rooftop, lounge, game room, fitness</span>
+              <span>{spacesLine}</span>
             </Link>
           </div>
         </div>
@@ -129,11 +135,13 @@ export default async function ResidentDashboardOverviewPage() {
           </p>
           <span className="rp-big">{rentFormatted}</span>
           <p>
-            Due {nextDueFull}. Charged automatically from your{" "}
-            {portalDemoData.lease.bankLabel}.
+            Due {nextDueFull}.{" "}
+            {data.lease.autopayEnabled
+              ? `Charged automatically from your ${data.lease.bankLabel}.`
+              : "Pay through Manage Go."}
           </p>
           <div className="rp-row">
-            <span className="rp-dotok">Autopay on</span>
+            <span className="rp-dotok">{autopay}</span>
             <Link
               href="/resident-portal/dashboard/payments"
               className="rp-link"
@@ -145,8 +153,8 @@ export default async function ResidentDashboardOverviewPage() {
       </div>
 
       <AnnouncementsCard
-        featured={portalDemoData.announcements.featured}
-        items={portalDemoData.announcements.items}
+        featured={data.announcements.featured}
+        items={data.announcements.items}
       />
 
       <div style={{ marginTop: 20 }}>
@@ -165,19 +173,19 @@ export default async function ResidentDashboardOverviewPage() {
           </p>
           <div className="rp-support-contact">
             <a
-              href={portalDemoData.buildingTeam.phoneHref}
+              href={data.buildingTeam.phoneHref}
               className="rp-support-phone"
             >
-              {portalDemoData.buildingTeam.phone}
+              {data.buildingTeam.phone}
             </a>
             <span className="rp-support-dot" aria-hidden="true">
               ·
             </span>
             <a
-              href={portalDemoData.buildingTeam.emailHref}
+              href={data.buildingTeam.emailHref}
               className="rp-support-email"
             >
-              {portalDemoData.buildingTeam.email}
+              {data.buildingTeam.email}
             </a>
           </div>
         </div>

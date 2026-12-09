@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { useQuery } from "@/components/admin/hooks";
 import { Card, Drawer, Empty, Field, Kv, PageHead, SyncNote, capTitle } from "@/components/admin/ui";
-import { editBuilding } from "@/lib/admin/commands";
 import * as sel from "@/lib/admin/selectors";
 
 export function BuildingsView() {
@@ -90,8 +89,8 @@ function EditBuildingDrawer({ buildingId, open, onClose }: { buildingId: string;
   const { state, act } = useAdmin();
   const b = sel.building(state, buildingId)!;
   const [f, setF] = useState({ managerName: b.managerName, teamPhone: b.teamPhone, teamEmail: b.teamEmail });
-  const save = () => {
-    if (act((s, c) => editBuilding(s, c, buildingId, f)).ok) onClose();
+  const save = async () => {
+    if ((await act("editBuilding", buildingId, f)).ok) onClose();
   };
   return (
     <Drawer open={open} onClose={onClose} eyebrow="Building" title={`Edit ${b.name}`} footer={<><button className="abtn ghost sm" type="button" onClick={onClose}>Cancel</button><button className="abtn sm" type="button" onClick={save}>Save</button></>}>

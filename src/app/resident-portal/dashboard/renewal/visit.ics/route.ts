@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
-import { portalDemoData } from "@/lib/data/portal-demo";
 import { RENEWAL_DEMO_CONSTANTS } from "@/lib/data/renewals-demo";
 import { getRenewalRepository } from "@/lib/renewals";
 
@@ -10,7 +9,7 @@ export async function GET() {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  const offer = await getRenewalRepository().getOffer(portalDemoData.leaseId);
+  const offer = await getRenewalRepository().getOffer(session.leaseId);
   const visit = offer.signing.visit ?? {
     dateIso: "2027-05-12",
     windowStart: "14:00",

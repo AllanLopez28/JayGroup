@@ -13,7 +13,6 @@ import { getPortalRepository } from "@/lib/portal/repository";
 import type {
   PortalRepository,
   PortalRequestRecord,
-  RequestLifecycleStatus,
 } from "@/lib/portal/repository";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -59,33 +58,8 @@ export function formatKeyRequestMeta(
   return `Sent ${baseDateLabel} · ${amount} payment pending`;
 }
 
-export function bookingStatusLabel(
-  lifecycle: RequestLifecycleStatus,
-  totalCents?: number,
-  refundedCents?: number
-): string {
-  switch (lifecycle) {
-    case "pending_approval":
-      return "Card hold placed — awaiting approval";
-    case "approved":
-      return totalCents !== undefined
-        ? `Approved — charged ${formatMoneyCents(totalCents)}`
-        : "Approved";
-    case "declined":
-      return "Declined — hold released";
-    case "cancelled":
-      if (refundedCents && refundedCents > 0) {
-        return `Cancelled — refunded ${formatMoneyCents(refundedCents)}`;
-      }
-      return "Cancelled";
-    case "payment_not_completed":
-      return "Payment not completed";
-    case "pending_payment":
-      return "Payment pending";
-    default:
-      return "Requested";
-  }
-}
+export { bookingStatusLabel } from "@/lib/payments/status-labels";
+import { bookingStatusLabel } from "@/lib/payments/status-labels";
 
 export async function syncCheckout(
   sessionId: string,
@@ -107,7 +81,7 @@ export async function syncCheckout(
   } catch (err) {
     console.error("[payments] syncCheckout retrieve failed", {
       sessionId,
-      error: err instanceof Error ? err.message : "unknown",
+      error: err instanceof Error ? err.name : "unknown",
     });
     return null;
   }

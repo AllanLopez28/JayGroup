@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { Icon } from "@/components/admin/icons";
 import { Card, Empty, Kpi, PageHead, capTitle } from "@/components/admin/ui";
-import { approveBooking, markKeysReady } from "@/lib/admin/commands";
 import * as sel from "@/lib/admin/selectors";
 import { statusDef } from "@/lib/admin/status";
 import { fmtDate, fmtHour, fmtLongDay, fmtStamp } from "@/lib/admin/time";
@@ -71,7 +70,7 @@ export function OverviewView() {
                             className={`rc${t.action.kind === "approve-booking" ? " ok" : ""}`}
                             disabled={!allowed}
                             title={capTitle(t.action.cap, allowed)}
-                            onClick={() => act((s, c) => (t.action!.kind === "approve-booking" ? approveBooking(s, c, t.action!.id) : markKeysReady(s, c, t.action!.id)))}
+                            onClick={() => (t.action!.kind === "approve-booking" ? act("approveBooking", t.action!.id) : act("markKeysReady", t.action!.id))}
                           >
                             {t.action.label}
                           </button>

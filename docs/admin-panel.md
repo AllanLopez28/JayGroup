@@ -1,35 +1,33 @@
-# Panel de staff (`/admin`): demo navegable
+# Panel de staff (`/admin`)
 
-> **Estado:** demostración interactiva con datos ficticios. **No** es un panel de producción.
-> Esto no incluye autenticación real, base de datos, correos, firma electrónica ni movimientos de dinero.
-> Este documento reemplaza la especificación anterior de vistas (que proponía un store compartido en el servidor).
+> **Estado:** demo con datos ficticios sobre la **misma base de datos** que el portal de residentes (ver `docs/database/demo-db.md`). Lo que el staff cambia aquí lo ve el residente en el portal, y al revés.
+> No hay correos reales (el Outbox queda en `not_sent`), ni firma electrónica real, ni dinero real (Stripe sandbox o gateway simulado).
 
 ---
 
 ## 1. Cómo entrar
 
-- **URL:** `/admin` (redirige a `/admin/login` si no hay identidad demo). En local: `http://localhost:3000/admin`.
-- No hay enlace "Admin" en el menú público, a propósito. Comparte la URL directamente.
-- Las páginas llevan `robots: noindex` y el título "Staff portal (demo)".
+- **URL:** `/admin`. Sin sesión de staff, `src/proxy.ts` redirige a `/admin/login?next=…` (el `next` se valida: solo rutas internas de `/admin`).
+- No hay enlace "Admin" en el menú público, a propósito. Las páginas llevan `robots: noindex`.
 
-### Identidades demo
+### Perfiles demo
 
-En la pantalla de login hay botones para cuatro perfiles fijos. También puedes escribir uno de sus correos; la contraseña se ignora.
+La pantalla de login muestra los perfiles demo guardados en la tabla `staff_users`. También se puede escribir el correo `@jaygroupny.com` de un usuario activo; la contraseña se ignora y nunca se guarda ni se registra.
 
-| Perfil | Correo | Edificios | Capacidades demo |
-|---|---|---|---|
-| Admin | `admin@jaygroupny.com` | Todos | money, edit, approve, refund, keys, renew, publish, system, demo |
-| Leasing manager | `mimi@jaygroupny.com` | The Fleet Brooklyn | money, edit, approve, refund, keys, renew, publish |
-| Front desk | `frontdesk.fleet@jaygroupny.com` | The Fleet Brooklyn | keys (no ve feedback anónimo) |
-| Read only | `viewer@jaygroupny.com` | Todos | money (solo lectura) |
+| Perfil | Edificios | Rol |
+|---|---|---|
+| Admin | Todos | `admin`: todo, incluido Demo tools y reset |
+| Leasing manager | The Fleet Brooklyn | `manager` |
+| Front desk | The Fleet Brooklyn | `staff` (llaves; no ve feedback anónimo) |
+| Read only | Todos | `readonly` |
 
-### ⚠️ Esto NO es seguridad
+### Sesión y autorización (en el servidor)
 
-- La contraseña **nunca** se valida, se envía ni se guarda: el campo se vacía al enviar.
-- Lo único que se guarda es el correo del perfil, en `localStorage` (si marcas "remember") o en `sessionStorage`, bajo la clave `jg-admin-demo:identity`.
-- Las restricciones por rol o edificio (botones deshabilitados, rutas bloqueadas por `CapabilityGate`, comandos que fallan por falta de capacidad o por estar fuera del edificio) **se ejecutan en el navegador y se pueden eludir** con las DevTools o editando el storage. **No son autorización real.**
-- No se usa ni se modifica la cookie `jg_session` del portal de residentes. Salir o cambiar de perfil solo borra la identidad demo del staff; la sesión del residente sigue abierta.
-- Tampoco hay RBAC, CRUD de permisos, invitaciones reales, proveedor de identidad ni middleware. La pestaña Settings → Staff users solo edita una lista demo.
+- Cookie `jg_staff_session` (httpOnly, `SameSite=Lax`, `Secure` en producción, `path=/admin`), firmada con HMAC (`SESSION_SECRET`). Solo lleva el id del staff y la expiración. Cada lectura vuelve a comprobar en la base de datos que el usuario existe y está activo.
+- Es independiente de `jg_session` (residentes).
+- **Login demo y Demo tools:** si `NODE_ENV=production` y `DEMO_MODE` no es `true`, no existen. El servidor los rechaza aunque alguien llame a la acción a mano.
+- Cada acción del staff pasa por `runAdminCommand` (sección 3), que comprueba rol (`can`) y edificios (`inScope`) en el servidor. Los botones deshabilitados en la interfaz son solo ayuda visual.
+- **"View as resident"** (admin y manager, edificio dentro del alcance): abre el portal real del residente en **solo lectura**, con una franja "Staff preview" y un botón para salir. Toda acción de escritura del portal se rechaza en el servidor durante la vista previa. Entrar y salir quedan en la auditoría.
 
 ---
 
@@ -39,10 +37,10 @@ Todas viven bajo `src/app/admin/`. El grupo `(panel)` comparte el shell (sidebar
 
 | Ruta | Vista | Qué se puede hacer |
 |---|---|---|
-| `/admin/login` | Login demo | Elegir perfil |
+| `/admin/login` | Login demo | Elegir perfil (solo con `DEMO_MODE`) |
 | `/admin` | Overview | KPIs, tareas, agenda de la semana, historial de renta, actividad reciente |
 | `/admin/residents` | Residentes | Filtros, exportar CSV, alta manual, importar CSV (con archivo de ejemplo) |
-| `/admin/residents/[residentId]` | Ficha del hogar | 7 pestañas, vista previa "como residente", editar, subir PDF privado, mensaje, acceso al portal, autopay, aviso de salida |
+| `/admin/residents/[residentId]` | Ficha del hogar | 7 pestañas, "View as resident" (portal real en solo lectura), editar, subir PDF privado, mensaje, acceso al portal, autopay, aviso de salida |
 | `/admin/buildings` | Edificios y unidades | Tarjetas, grilla de unidades (`?building=`), editar edificio |
 | `/admin/rent-ledger` | Libro de renta | Periodo, KPIs, registrar pago, recordatorio, condonar recargo, revisión de recargos, CSV |
 | `/admin/card-payments` | Pagos con tarjeta (ficticios) | Reembolso total o parcial, expirar checkout, marcar disputa revisada |
@@ -55,10 +53,10 @@ Todas viven bajo `src/app/admin/`. El grupo `(panel)` comparte el shell (sidebar
 | `/admin/documents` | Documentos | Pestañas de edificio o contrato, subir, reemplazar, visibilidad, etiqueta, descargar |
 | `/admin/feedback` | Feedback | Estados, responder (bloqueado si es anónimo), promedio y distribución por tema |
 | `/admin/spaces` | Espacios y precios | Activar o desactivar, versiones de precio, versiones de acuerdo (PDF), bloquear o desbloquear fechas |
-| `/admin/outbox` | Outbox | Ver cuerpo, reenviar fallidos (simulado) |
+| `/admin/outbox` | Outbox | Ver cuerpo; nada se envía (`not_sent`) |
 | `/admin/audit-log` | Auditoría | Filtro por entidad, paginación, CSV |
 | `/admin/settings` | Configuración | Staff (lista demo), políticas, pagos (modo simulado), plantillas de e-mail |
-| `/admin/demo-tools` | Herramientas demo | Reset, expirar holds, generar 5 solicitudes, simular disputa, reloj demo |
+| `/admin/demo-tools` | Herramientas demo | Reset (admin), expirar holds, generar 5 solicitudes, simular disputa, reloj demo. Solo con `DEMO_MODE` |
 
 El estado de la interfaz (filtros, pestañas, drawers `?open=<id>`) va en el query string, así que los enlaces se pueden compartir y el botón atrás funciona.
 
@@ -67,49 +65,62 @@ El estado de la interfaz (filtros, pestañas, drawers `?open=<id>`) va en el que
 ## 3. Arquitectura
 
 ```
-src/lib/admin/            Lógica pura (sin React y sin módulos server-only)
-  types.ts                Modelo normalizado (AdminState v1)
-  time.ts                 Reloj demo y formato (America/New_York, fechas "naive")
-  demo-profiles.ts        Perfiles y matriz de capacidades
-  selectors.ts            Lecturas derivadas (alcance, saldos, conflictos, KPIs…)
-  commands.ts             Mutaciones puras: (state, ctx, …) → CommandResult
-  demo-repository.ts      Persistencia versionada (localStorage o memoria)
-  files.ts                CSV, PDF de muestra, chequeo básico de PDF, registro de subidas en memoria
-  status.ts, adapters.ts  Etiquetas de estado y puente con tipos existentes
-src/lib/data/admin-demo.ts  Seed ficticio coherente
-src/components/admin/     Cliente: store, provider, shell, UI, drawers y vistas
-src/app/admin/            Rutas (layout Server Component + admin.css)
+src/lib/admin/              Lógica pura (sin React)
+  types.ts                  Modelo normalizado (AdminState)
+  time.ts                   Reloj demo y formato (America/New_York, fechas "naive")
+  demo-profiles.ts          Matriz de capacidades por rol
+  selectors.ts              Lecturas derivadas (alcance, saldos, conflictos, KPIs…)
+  commands.ts               Mutaciones puras: (state, ctx, …) → CommandResult
+  files.ts                  CSV y chequeo rápido de PDF en el navegador
+src/lib/admin/server/       Solo servidor ("server-only")
+  registry.ts               Lista blanca de comandos y validadores de argumentos
+  actions.ts                Server Actions: runAdminCommand, subidas, reset, view-as
+  scope.ts                  Recorta el estado a los edificios del perfil
+  load.ts                   Sesión de staff + estado para el layout
+src/components/admin/       Cliente: store (contexto), provider, shell, UI, drawers y vistas
+src/app/admin/              Rutas; (panel)/layout.tsx es un Server Component
+src/app/admin/files/        Descargas de staff (URL firmada de 60 s)
 ```
 
-- **Store:** un singleton de módulo que se lee con `useSyncExternalStore`. En SSR el snapshot es `null` y `AdminRoot` muestra un placeholder hasta montar, así no se lee `window` ni `localStorage` en el servidor y no hay hydration mismatch. Los cambios se sincronizan entre pestañas con el evento `storage`.
-- **Comandos:** cada uno trabaja sobre un `structuredClone`, valida, escribe una entrada de auditoría y, si corresponde, un mensaje en el Outbox, y devuelve `{ok, state, message}` o `{ok:false, error}`. Nunca mutan el estado de entrada.
-- **Reutilización del dominio:** las transiciones de renovación usan `src/lib/renewals/state.ts`, y el chequeo de PDF reutiliza `validateFileMagicBytes` y `MAX_UPLOAD_FILE_BYTES`.
-- **Aislamiento:** el layout raíz y el sitio público siguen igual. `/admin` no importa Server Actions, acciones ni gateways de `src/lib/payments/*`, Stripe ni `isDemoPanelEnabled()` (solo `import type` de `src/lib/payments/types.ts`, que no genera código). Por eso el simulador sigue siendo ficticio aunque el portal tenga `PAYMENTS_MODE=stripe`. No se tocaron `.env.local`, webhooks, cobros ni los relojes existentes.
-- **Estilos:** `src/app/admin/admin.css`, todo bajo `.adm`. Las clases del HTML de referencia que chocaban con `globals.css` se renombraron (`.btn`→`.abtn`, `.eyebrow`→`.aeyebrow`, `.who`→`.awho`, keyframes `adm-*`, íconos `adm-i-*`). No se copiaron reglas globales de `body`, `button`, `table` ni `h2`, ni fuentes o imágenes en base64: se usan las fuentes de `next/font` y `/brand/blanco-12.png`.
+### Flujo de una acción
+
+1. El layout `(panel)` (servidor) lee la sesión de staff, carga el estado desde la base de datos (`readWorld`) y lo recorta con `scopeStateFor`. El cliente recibe solo eso.
+2. La vista llama `act("approveBooking", "BK-1001")`. **El cliente solo envía el nombre del comando, ids, decisiones y texto libre** (motivos ≤ 500 caracteres, mensajes ≤ 1000). Nunca montos calculados ni estado.
+3. `runAdminCommand` (Server Action):
+   - exige sesión de staff;
+   - comprueba que el comando esté en la **lista blanca** y valida cada argumento (`registry.ts`); los comandos de demo exigen `DEMO_MODE`;
+   - bajo un *advisory lock*: lee el estado, ejecuta el comando puro con el perfil del servidor, aplica efectos del gateway (capturar, liberar, reembolsar o expirar en Stripe o en el simulado), guarda **solo el diff**, escribe la auditoría y, si corresponde, el Outbox;
+   - llama `revalidatePath` del panel y del portal;
+   - devuelve `{ok, message, state}` (estado ya recortado) o un error genérico.
+4. El cliente reemplaza su estado con el que devolvió el servidor y muestra el toast.
+
+- **Comandos:** cada uno trabaja sobre una copia, valida, y devuelve `{ok, state, message}` o `{ok:false, error}`. Nunca mutan la entrada.
+- **Errores:** la interfaz muestra mensajes genéricos; los logs del servidor no llevan secretos ni datos personales.
+- **Estilos:** `src/app/admin/admin.css`, todo bajo `.adm`.
 
 ---
 
-## 4. Persistencia y alcance
+## 4. Datos, archivos y alcance
 
-- **Clave:** `jg-admin-demo:state`, en JSON, con `version: 1`.
-- **Validación al cargar:** versión, fecha demo, contador, que cada colección tenga ids de texto, políticas, y que el feedback anónimo no tenga `residentId`. Si algo es incompatible o el JSON está corrupto, se carga el seed y se muestra un aviso de recuperación.
-- **No se guardan:** contraseñas ni bytes de archivos. Los PDF subidos quedan solo en memoria de la pestaña (al recargar queda la metadata, y al abrirlos se avisa que el archivo se perdió).
-- **Reset** (barra PREVIEW o Demo tools): vuelve al seed (datos, contadores, auditoría y Outbox) y borra las subidas en memoria. No toca nada del portal de residentes.
-- **Ningún toast dice que el portal real se actualizó.** Los textos dicen "simulated" o "demo". La vista "View as resident" es un ejemplo derivado de los mismos datos demo: no suplanta a nadie ni cambia `jg_session`.
+- **Persistencia:** Supabase Postgres compartido (`docs/database/demo-db.md`). No se usa `localStorage`; solo el edificio elegido en el selector se recuerda por pestaña (`sessionStorage`).
+- **Subir PDF** (documentos, versiones de acuerdo): el navegador hace un chequeo rápido, pide una subida firmada (`requestAdminUpload`), sube **directo al bucket privado** y luego el comando recibe un ticket. El servidor vuelve a leer el archivo, comprueba tamaño ≤ 10 MB y firma `%PDF`, y lo borra si no pasa. Al reemplazar o borrar, el archivo viejo se elimina después del commit.
+- **Abrir archivos:** `/admin/files/...` comprueba la sesión y el alcance, y redirige a una URL firmada de 60 s.
+- **Reset demo** (barra PREVIEW o Demo tools, solo admin y con `DEMO_MODE`): vuelve al seed **para todos** (panel y portal), incluido el reloj, la auditoría, el Outbox y los archivos subidos.
+- Las simulaciones de Demo tools quedan en la auditoría como `system`.
 
 ---
 
 ## 5. Escenarios cubiertos
 
 - **Reservas:** aprobar bloquea si hay solape con otra aprobada, fecha bloqueada, espacio inactivo, fecha pasada u hold vencido. Al cancelar se aplica la política guardada en la cotización (días de cancelación gratis o recargo). Expirar holds rechaza y libera.
-- **Llaves:** SLA en días hábiles. "Recogida" exige que la persona pertenezca al hogar. Reembolso simulado.
+- **Llaves:** SLA en días hábiles. "Recogida" exige que la persona pertenezca al hogar. Reembolso por el gateway (Stripe sandbox o simulado).
 - **Renta:** periodo de gracia, recargo después del día N, pago parcial o total, condonación con motivo. Al avanzar el reloj demo se generan cargos del nuevo mes, y los contratos con autopay quedan pagados el día 1.
-- **Pagos con tarjeta:** el reembolso no puede superar el saldo reembolsable. Hay disputas y checkouts expirados. Todo es ficticio (`cs_demo_…`, `pi_demo_…`) y la pestaña Settings → Payments muestra "simulated" sin leer claves.
+- **Pagos con tarjeta:** el reembolso no puede superar el saldo reembolsable y se ejecuta en el servidor contra el gateway (los pagos del seed, `cs_demo_…` y `pi_demo_…`, no existen en Stripe y solo cambian en la base de datos). Hay disputas y checkouts expirados. Settings → Payments no muestra claves.
 - **Renovaciones:** crear oferta (sugerencias de +3 % y +5 %), recordatorio, e-sign marcado como enviado o reenviado, firma registrada, visita (confirmar, proponer, completar), subida aprobada o con cambios, contrafirma (actualiza el fin de contrato y añade el documento firmado), y preguntas respondidas. La tarjeta "Simular al residente" permite aceptar, rechazar, elegir método o subir archivo.
-- **Documentos:** al subir se hace un **chequeo básico** (tipo, tamaño ≤ 10 MB, no vacío y firma `%PDF`). No es una validación completa ni un antivirus, y la interfaz no dice lo contrario. El contador de descargas solo sube desde la vista previa del residente.
+- **Documentos:** al subir se hace un **chequeo básico** (tipo, tamaño ≤ 10 MB, no vacío y firma `%PDF`). No es una validación completa ni un antivirus, y la interfaz no dice lo contrario. El contador de descargas sube cuando el residente descarga desde el portal (no durante "View as resident").
 - **Anuncios:** un solo destacado, título ≤ 80 y cuerpo ≤ 280 caracteres. Publicar para "todos los edificios" requiere un perfil con alcance total. Los anuncios programados se publican al avanzar el reloj.
 - **Feedback anónimo:** no guarda remitente en ningún lado (vista, drawer, auditoría ni Outbox). No se puede responder, y el perfil front desk ni siquiera lo ve.
-- **Outbox:** los mensajes quedan como "sent" (simulado) o "failed" si no hay destinatario válido. Reenviar los marca como enviados sin entregar nada.
+- **Outbox:** los mensajes quedan como `not_sent`. No se entrega nada.
 
 ---
 
@@ -148,23 +159,21 @@ src/app/admin/            Rutas (layout Server Component + admin.css)
 
 | Hoy (demo) | Mañana |
 |---|---|
-| `LocalAdminRepository` (localStorage) | Repositorio en el servidor con base de datos, aplicando la misma interfaz `AdminRepository` |
-| Comandos puros en el cliente | Server Actions o API con autorización por acción y edificio en el servidor (los comandos y validaciones se pueden portar) |
-| Perfiles demo y `CapabilityGate` | Proveedor de identidad (SSO), sesión de staff separada de `jg_session` y middleware |
-| Outbox simulado | Proveedor de e-mail con cola y reintentos |
-| Pagos ficticios | Lectura desde el repositorio de pagos real; reembolsos solo por el gateway en el servidor |
-| Subidas en memoria | Almacenamiento de objetos con escaneo antivirus y validación completa |
-| Seed `admin-demo.ts` | Importación de los datos reales de inquilinos |
+| Perfiles demo, contraseña ignorada | Proveedor de identidad (Microsoft 365 o Google) detrás de `AUTH_MODE` |
+| Outbox `not_sent` | Proveedor de e-mail con cola y reintentos |
+| Stripe sandbox o gateway simulado | Stripe en vivo (requiere `PAYMENTS_ALLOW_LIVE`, no habilitado) |
+| Chequeo de tamaño y firma de bytes | Escaneo antivirus y validación completa de PDF |
+| Seed ficticio | Importación de los datos reales de inquilinos |
 
 ---
 
 ## 10. Verificación
 
 ```bash
-npm test          # incluye tests/admin-demo.test.ts (node:test, sin dependencias nuevas)
+npm test
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-Las pruebas cubren: validez del seed, recuperación ante JSON corrupto o versión vieja, que no se guarden contraseñas ni bytes, perfiles de solo lectura y de un solo edificio, feedback anónimo, pureza de los comandos, conflictos de reservas, límites de reembolso, pago de renta, reloj solo hacia adelante, alcance de anuncios, flujo de renovación, neutralización de fórmulas en CSV y el chequeo básico de PDF.
+Las pruebas cubren: seed, lista blanca y validadores de comandos, perfiles de solo lectura y de un solo edificio, feedback anónimo, pureza de los comandos, conflictos de reservas, límites de reembolso, pago de renta, reloj solo hacia adelante, alcance de anuncios, flujo de renovación, CSV, chequeo de PDF y el guardado en Postgres (PGlite).

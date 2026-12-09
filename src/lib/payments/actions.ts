@@ -225,14 +225,15 @@ export async function cancelBookingByResident(
     );
     auditNote = "Card hold released";
   } else if (payment.status === "captured") {
-    if (!booking.spaceId || !booking.eventDateIso) {
-      throw new Error("Booking event date is missing for refund calculation.");
+    if (!booking.eventDateIso || !booking.quote) {
+      throw new Error("Booking terms are missing for refund calculation.");
     }
     const calc = refundForCancellation(
       {
-        spaceId: booking.spaceId,
         eventDateIso: booking.eventDateIso,
         totalCents: payment.amountCents,
+        freeCancellationDays: booking.quote.freeCancellationDays,
+        lateCancellationFeeCents: booking.quote.lateCancellationFeeCents,
       },
       nowDate
     );
@@ -479,7 +480,7 @@ export async function releaseExpiredAuthorizations(
     } catch (err) {
       console.error("[payments] failed to release expired hold", {
         paymentId: payment.id,
-        error: err instanceof Error ? err.message : "unknown",
+        error: err instanceof Error ? err.name : "unknown",
       });
     }
   }

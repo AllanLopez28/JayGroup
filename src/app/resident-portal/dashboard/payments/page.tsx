@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PayNowButton } from "@/components/portal/PayNowButton";
 import { Alert, Card, LinkButton, StatusPill } from "@/components/portal/ui";
 import { formatDateNY, formatMoneyCents } from "@/lib/clock";
-import { portalDemoData } from "@/lib/data/portal-demo";
+import { requirePortalPage } from "@/lib/portal/data";
 import { getPaymentRepository } from "@/lib/payments/repository";
 import { getPortalRepository } from "@/lib/portal/repository";
 
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ResidentDashboardPaymentsPage() {
-  const residentId = portalDemoData.primaryResident.id;
+  const { session, data } = await requirePortalPage();
+  const residentId = session.residentId;
   const [keyRequests, payments] = await Promise.all([
     getPortalRepository().listRequests("key", residentId),
     getPaymentRepository().listForResident(residentId),
@@ -50,14 +51,14 @@ export default async function ResidentDashboardPaymentsPage() {
   );
 
   const rentFormatted = formatMoneyCents(
-    portalDemoData.lease.monthlyRentCents,
+    data.lease.monthlyRentCents,
     true
   );
-  const nextDueMonthDay = formatDateNY(portalDemoData.lease.nextDueIso, {
+  const nextDueMonthDay = formatDateNY(data.lease.nextDueIso, {
     month: "short",
     day: "numeric",
   });
-  const nextDueYear = formatDateNY(portalDemoData.lease.nextDueIso, {
+  const nextDueYear = formatDateNY(data.lease.nextDueIso, {
     year: "numeric",
   });
 
@@ -65,7 +66,7 @@ export default async function ResidentDashboardPaymentsPage() {
     <div>
       <div className="rp-phead">
         <div>
-          <p className="rp-eyebrow">Account {portalDemoData.accountNumber}</p>
+          <p className="rp-eyebrow">Account {data.accountNumber}</p>
           <h1 tabIndex={-1}>Payments</h1>
         </div>
       </div>
@@ -75,7 +76,7 @@ export default async function ResidentDashboardPaymentsPage() {
           <p className="rp-lbl">Monthly rent</p>
           <span className="rp-big">{rentFormatted}</span>
           <span className="rp-muted">
-            {portalDemoData.building.unit} · {portalDemoData.building.name}
+            {data.building.unit} · {data.building.name}
           </span>
         </div>
 
@@ -182,7 +183,7 @@ export default async function ResidentDashboardPaymentsPage() {
         </p>
         <div className="rp-row">
           <LinkButton
-            href={portalDemoData.buildingTeam.manageGoUrl}
+            href={data.buildingTeam.manageGoUrl}
             external
             arrow
           >

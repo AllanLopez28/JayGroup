@@ -1,5 +1,7 @@
 "use client";
 
+import type { OfferInput } from "@/lib/admin/commands";
+import { openBlob } from "@/lib/admin/files";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,27 +10,6 @@ import { useQuery } from "@/components/admin/hooks";
 import { Icon } from "@/components/admin/icons";
 import { Alert, Card, Drawer, Empty, Field, Kv, PageHead, Pill, Seg, SyncNote, Timeline, Who, capTitle } from "@/components/admin/ui";
 import { methodLabel, renewalStepIndex } from "@/lib/admin/adapters";
-import {
-  approveUpload,
-  completeVisit,
-  confirmVisit,
-  countersign,
-  createRenewalOffer,
-  editRenewalOffer,
-  markEsignSent,
-  proposeVisitTime,
-  recordSignature,
-  replyRenewalQuestion,
-  requestChanges,
-  resendEnvelope,
-  sendRenewalReminder,
-  simulateAcceptOffer,
-  simulateChooseMethod,
-  simulateDeclineOffer,
-  simulateUpload,
-  type OfferInput,
-} from "@/lib/admin/commands";
-import { openBlob, samplePdf } from "@/lib/admin/files";
 import * as sel from "@/lib/admin/selectors";
 import { residentLabel } from "@/lib/admin/status";
 import { addDays, daysBetween, fmtDate, fmtShort, fmtStamp } from "@/lib/admin/time";
@@ -167,12 +148,12 @@ function OfferForm({ renewalId, onClose, edit }: { renewalId: string; onClose: (
     respondByIso: f.respondBy,
     signByIso: f.signBy,
   };
-  const save = () => {
+  const save = async () => {
     if (edit) {
-      if (act((s, c) => editRenewalOffer(s, c, renewalId, input)).ok) onClose();
+      if ((await act("editRenewalOffer", renewalId, input)).ok) onClose();
       return;
     }
-    const res = act((s, c) => createRenewalOffer(s, c, renewalId, input));
+    const res = await act("createRenewalOffer", renewalId, input);
     if (res.ok) {
       onClose();
       if (res.value) router.push(`/admin/renewals/${res.value}`);
@@ -226,20 +207,19 @@ export function RenewalDetailView({ renewalId }: { renewalId: string }) {
   const household = sel.household(state, l.id);
   const acc = o.options.find((x) => x.termMonths === o.acceptedTermMonths);
   const timeline = state.audit.filter((a) => a.refId === r.id);
-  const run = (fn: Parameters<typeof act>[0]) => act(fn);
 
   const changes = async () => {
     const reasons = await ask({ title: "Request changes", body: "Comma-separated reasons, e.g. Missing initials, Wrong date, Page missing.", input: { label: "Reasons", required: true, initial: "Missing initials" }, confirmLabel: "Continue", tone: "danger" });
     if (!reasons) return;
     const comment = await ask({ title: "Comment for the resident (optional)", input: { label: "Comment", multiline: true }, confirmLabel: "Request changes", tone: "danger" });
     if (comment === null) return;
-    run((s, c) => requestChanges(s, c, r.id, reasons.split(",").map((x) => x.trim()).filter(Boolean), comment));
+    act("requestChanges", r.id, reasons.split(",").map((x) => x.trim()).filter(Boolean), comment);
   };
   const propose = async () => {
     const date = await ask({ title: "Propose another visit time", input: { label: "Date (YYYY-MM-DD)", required: true, initial: addDays(state.todayIso, 3) }, confirmLabel: "Continue" });
     if (!date) return;
     const win = await ask({ title: "Time window", input: { label: "Window", required: true, initial: "10 AM – 12 PM" }, confirmLabel: "Propose time" });
-    if (win) run((s, c) => proposeVisitTime(s, c, r.id, { dateIso: date, windowStart: "10:00", windowLabel: win }));
+    if (win) act("proposeVisitTime", r.id, { dateIso: date, windowStart: "10:00", windowLabel: win });
   };
   const ics = () => {
     const v = o.signing.visit;
@@ -271,14 +251,14 @@ export function RenewalDetailView({ renewalId }: { renewalId: string }) {
         <>
           <Alert tone="info" title="Waiting for the resident">{o.stage === "offer" ? `Offer viewed ${o.viewedAtIso ? fmtShort(o.viewedAtIso) : "— not yet"}. They choose a term and accept in Lease renewal.` : `Accepted ${acc?.termMonths} months. They are choosing how to sign.`}</Alert>
           <div className="row">
-            <button className="abtn ghost sm" type="button" {...dis} onClick={() => run((s, c) => sendRenewalReminder(s, c, r.id))}>Send reminder</button>
+            <button className="abtn ghost sm" type="button" {...dis} onClick={() => act("sendRenewalReminder", r.id)}>Send reminder</button>
             {o.stage === "offer" ? <button className="abtn ghost sm" type="button" {...dis} onClick={() => setEditing(true)}>Edit offer</button> : null}
           </div>
         </>
       );
       break;
     case "esign_requested":
-      panel = <><Alert tone="warn" title="Resident chose e-sign">Prepare the envelope in the e-sign provider (not connected in this demo), then mark it sent.</Alert><div className="row"><button className="abtn" type="button" {...dis} onClick={() => run((s, c) => markEsignSent(s, c, r.id))}>Mark envelope sent (simulated)</button></div></>;
+      panel = <><Alert tone="warn" title="Resident chose e-sign">Prepare the envelope in the e-sign provider (not connected in this demo), then mark it sent.</Alert><div className="row"><button className="abtn" type="button" {...dis} onClick={() => act("markEsignSent", r.id)}>Mark envelope sent (simulated)</button></div></>;
       break;
     case "esign_sent":
       panel = (
@@ -286,8 +266,8 @@ export function RenewalDetailView({ renewalId }: { renewalId: string }) {
           <p className="lbl">Signatures</p>
           {signers}
           <div className="row">
-            <button className="abtn ghost sm" type="button" {...dis} onClick={() => run((s, c) => recordSignature(s, c, r.id))}>Record next signature · {o.signing.signers.find((s) => !s.signed)?.name}</button>
-            <button className="link" type="button" {...dis} onClick={() => run((s, c) => resendEnvelope(s, c, r.id))}>Resend envelope</button>
+            <button className="abtn ghost sm" type="button" {...dis} onClick={() => act("recordSignature", r.id)}>Record next signature · {o.signing.signers.find((s) => !s.signed)?.name}</button>
+            <button className="link" type="button" {...dis} onClick={() => act("resendEnvelope", r.id)}>Resend envelope</button>
           </div>
         </>
       );
@@ -301,12 +281,12 @@ export function RenewalDetailView({ renewalId }: { renewalId: string }) {
           <div className="row">
             {o.stage === "visit_requested" ? (
               <>
-                <button className="abtn" type="button" {...dis} onClick={() => run((s, c) => confirmVisit(s, c, r.id))}>Confirm visit</button>
+                <button className="abtn" type="button" {...dis} onClick={() => act("confirmVisit", r.id)}>Confirm visit</button>
                 <button className="abtn ghost" type="button" {...dis} onClick={propose}>Propose another time</button>
               </>
             ) : (
               <>
-                <button className="abtn" type="button" {...dis} onClick={() => run((s, c) => completeVisit(s, c, r.id))}>Mark signed at visit</button>
+                <button className="abtn" type="button" {...dis} onClick={() => act("completeVisit", r.id)}>Mark signed at visit</button>
                 <button className="abtn ghost" type="button" {...dis} onClick={propose}>Reschedule</button>
                 <button className="abtn ghost" type="button" onClick={ics}><Icon name="down" />.ics (demo)</button>
               </>
@@ -327,18 +307,18 @@ export function RenewalDetailView({ renewalId }: { renewalId: string }) {
           {o.signing.uploads.map((u) => u.files.map((file) => (
             <div key={file.id} className="row" style={{ justifyContent: "space-between", border: "1px solid var(--line)", borderRadius: 10, padding: "10px 12px" }}>
               <span><Icon name="doc" /> v{u.version} · {file.name} <small className="muted">· {fmtStamp(u.submittedAtIso.slice(0, 16))}</small></span>
-              <button className="rc" type="button" onClick={() => openBlob(samplePdf(`Signed renewal ${r.id}`, [file.name, "Sample stand-in: the resident's real file is not stored in this demo."]))}><Icon name="down" />Download</button>
+              <button className="rc" type="button" onClick={() => window.open(`/admin/files/renewal/${encodeURIComponent(r.id)}/${encodeURIComponent(file.id)}`, "_blank", "noopener")}><Icon name="down" />Download</button>
             </div>
           )))}
           <div className="row">
-            <button className="abtn" type="button" {...dis} onClick={() => run((s, c) => approveUpload(s, c, r.id))}>Approve upload</button>
+            <button className="abtn" type="button" {...dis} onClick={() => act("approveUpload", r.id)}>Approve upload</button>
             <button className="abtn danger" type="button" {...dis} onClick={changes}>Request changes</button>
           </div>
         </>
       );
       break;
     case "countersign":
-      panel = <><p className="lbl">All residents signed</p>{signers}<div className="row"><button className="abtn gold" type="button" {...dis} onClick={() => run((s, c) => countersign(s, c, r.id))}>Countersign as {b.managerName === "Unassigned" ? "leasing team" : b.managerName}</button></div></>;
+      panel = <><p className="lbl">All residents signed</p>{signers}<div className="row"><button className="abtn gold" type="button" {...dis} onClick={() => act("countersign", r.id)}>Countersign as {b.managerName === "Unassigned" ? "leasing team" : b.managerName}</button></div></>;
       break;
     case "completed":
       panel = <Alert tone="ok" title="Renewed">The signed lease is in the resident&apos;s Documents (demo). Lease ends {fmtDate(l.endIso)}.</Alert>;
@@ -401,7 +381,7 @@ export function RenewalDetailView({ renewalId }: { renewalId: string }) {
                 ) : (
                   <>
                     <Field label="Reply"><textarea value={reply} placeholder="Queued in the Outbox (simulated)" onChange={(e) => setReply(e.target.value)} /></Field>
-                    <div className="row end"><button className="abtn sm" type="button" {...dis} onClick={() => { if (act((s, c) => replyRenewalQuestion(s, c, r.id, qq.id, reply)).ok) setReply(""); }}>Send reply</button></div>
+                    <div className="row end"><button className="abtn sm" type="button" {...dis} onClick={async () => { if ((await act("replyRenewalQuestion", r.id, qq.id, reply)).ok) setReply(""); }}>Send reply</button></div>
                   </>
                 )}
               </div>
@@ -414,10 +394,10 @@ export function RenewalDetailView({ renewalId }: { renewalId: string }) {
           {renew && !["completed", "not_due", "declined", "countersign"].includes(o.stage) ? (
             <Card title="Simulate the resident (demo)" sub="Moves the flow as if the resident acted">
               <div className="row">
-                {o.stage === "offer" ? o.options.map((x) => <button key={x.termMonths} className="rc" type="button" onClick={() => run((s, c) => simulateAcceptOffer(s, c, r.id, x.termMonths))}>Accept {x.termMonths} mo</button>) : null}
-                {o.stage === "offer" ? <button className="rc no" type="button" onClick={async () => { const why = await ask({ title: "Simulate decline", input: { label: "Reason", initial: "Moving out of the city" }, confirmLabel: "Simulate" }); if (why !== null) run((s, c) => simulateDeclineOffer(s, c, r.id, why)); }}>Decline</button> : null}
-                {o.stage === "method" ? (["esign", "visit", "upload"] as const).map((m) => <button key={m} className="rc" type="button" onClick={() => run((s, c) => simulateChooseMethod(s, c, r.id, m))}>Choose {methodLabel(m)}</button>) : null}
-                {o.stage === "upload" || o.stage === "changes" ? <button className="rc" type="button" onClick={() => run((s, c) => simulateUpload(s, c, r.id))}>Upload signed lease</button> : null}
+                {o.stage === "offer" ? o.options.map((x) => <button key={x.termMonths} className="rc" type="button" onClick={() => act("simulateAcceptOffer", r.id, x.termMonths)}>Accept {x.termMonths} mo</button>) : null}
+                {o.stage === "offer" ? <button className="rc no" type="button" onClick={async () => { const why = await ask({ title: "Simulate decline", input: { label: "Reason", initial: "Moving out of the city" }, confirmLabel: "Simulate" }); if (why !== null) act("simulateDeclineOffer", r.id, why); }}>Decline</button> : null}
+                {o.stage === "method" ? (["esign", "visit", "upload"] as const).map((m) => <button key={m} className="rc" type="button" onClick={() => act("simulateChooseMethod", r.id, m)}>Choose {methodLabel(m)}</button>) : null}
+                {o.stage === "upload" || o.stage === "changes" ? <button className="rc" type="button" onClick={() => act("simulateUpload", r.id)}>Upload signed lease</button> : null}
                 {["esign_requested", "esign_sent", "visit_requested", "visit_scheduled", "upload_review"].includes(o.stage) ? <span className="muted" style={{ fontSize: 12.5 }}>Waiting on staff — use the actions on the left.</span> : null}
               </div>
             </Card>

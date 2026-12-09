@@ -12,21 +12,30 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --import ./scripts/register-ts-paths.mjs --test tests/payments.test.ts tests/admin-demo.test.ts"
+    "test": "node --import ./scripts/register-ts-paths.mjs --test tests/payments.test.ts tests/admin-demo.test.ts tests/db-roundtrip.test.ts tests/db-seed.test.ts tests/db-portal.test.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-ts-paths.mjs scripts/db.ts migrate",
+    "db:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-ts-paths.mjs scripts/db.ts seed",
+    "db:reset": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-ts-paths.mjs scripts/db.ts reset"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "drizzle-orm": "^0.45.4",
     "next": "16.2.9",
+    "postgres": "^3.4.7",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "^0.0.1",
     "stripe": "^23.2.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.15",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "concurrently": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",

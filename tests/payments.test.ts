@@ -30,10 +30,25 @@ import {
   getPaymentRepository,
 } from "@/lib/payments/repository";
 import { getPortalRepository } from "@/lib/portal/repository";
+import { createAdminSeed } from "@/lib/data/admin-demo";
+import { pricingCatalogFromState } from "@/lib/payments/pricing";
+
+// Prices come from the (seeded) database state, never from constants.
+const catalog = pricingCatalogFromState(createAdminSeed(), "the-fleet");
+const LOUNGE_TERMS = { freeCancellationDays: 10, lateCancellationFeeCents: 20000 };
+const LOUNGE_QUOTE = {
+  pricingVersion: 1,
+  hourlyRateCents: 25000,
+  hours: 3,
+  rentalCents: 75000,
+  cleaningCents: 15000,
+  totalCents: 90000,
+  ...LOUNGE_TERMS,
+};
 
 describe("payments pricing (pure functions)", () => {
-  it("prices extra keys from portalDemoData ($25/key, max 4)", () => {
-    const res = priceExtraKey("apartment", 3);
+  it("prices extra keys from the policies ($25/key, max 4)", () => {
+    const res = priceExtraKey("apartment", 3, catalog);
     assert.equal(res.unitAmountCents, 2500);
     assert.equal(res.totalCents, 7500);
     assert.equal(res.lineItems.length, 1);
@@ -42,14 +57,14 @@ describe("payments pricing (pure functions)", () => {
   });
 
   it("rejects invalid key types and out-of-range quantities", () => {
-    assert.throws(() => priceExtraKey("penthouse-master", 1));
-    assert.throws(() => priceExtraKey("fob", 0));
-    assert.throws(() => priceExtraKey("fob", 5));
-    assert.throws(() => priceExtraKey("fob", 1.5));
+    assert.throws(() => priceExtraKey("penthouse-master", 1, catalog));
+    assert.throws(() => priceExtraKey("fob", 0, catalog));
+    assert.throws(() => priceExtraKey("fob", 5, catalog));
+    assert.throws(() => priceExtraKey("fob", 1.5, catalog));
   });
 
   it("prices Resident Lounge bookings (hourly rental + cleaning fee)", () => {
-    const res = priceBooking("resident-lounge", 3, {
+    const res = priceBooking("resident-lounge", 3, catalog, {
       dateIso: "2026-12-10",
       startHour: 18,
     });
@@ -61,20 +76,20 @@ describe("payments pricing (pure functions)", () => {
     assert.equal(res.lineItems[1].label, "Cleaning fee");
     assert.equal(res.lineItems[1].unitAmountCents, 15000);
 
-    const fiveHours = priceBooking("resident-lounge", 5);
+    const fiveHours = priceBooking("resident-lounge", 5, catalog);
     assert.equal(fiveHours.totalCents, 140000);
   });
 
   it("rejects free spaces or durations below minimum", () => {
-    assert.throws(() => priceBooking("rooftop-terrace", 3));
-    assert.throws(() => priceBooking("resident-lounge", 2));
+    assert.throws(() => priceBooking("rooftop-terrace", 3, catalog));
+    assert.throws(() => priceBooking("resident-lounge", 2, catalog));
   });
 
   it("calculates cancellation refunds using space pricing rules (10 days / $200)", () => {
     const booking = {
-      spaceId: "resident-lounge",
       eventDateIso: "2026-12-20",
       totalCents: 90000,
+      ...LOUNGE_TERMS,
     };
 
     const twelveDaysBefore = refundForCancellation(booking, "2026-12-08");
@@ -101,7 +116,7 @@ describe("approval deadline & rate limit & optimistic concurrency", () => {
   beforeEach(async () => {
     await getPaymentRepository().reset();
     await getPortalRepository().reset();
-    resetMockGatewayStore();
+    await resetMockGatewayStore();
     resetCheckoutRateLimit();
   });
 
@@ -171,7 +186,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
   beforeEach(async () => {
     await getPaymentRepository().reset();
     await getPortalRepository().reset();
-    resetMockGatewayStore();
+    await resetMockGatewayStore();
     resetCheckoutRateLimit();
   });
 
@@ -226,7 +241,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       checkoutExpiresAt: created.expiresAt,
     }));
 
-    completeMockCheckoutSession(created.sessionId, "pay");
+    await completeMockCheckoutSession(created.sessionId, "pay");
 
     const first = await syncCheckout(created.sessionId, { gateway });
     assert.equal(first?.payment.status, "paid");
@@ -263,6 +278,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       lifecycleStatus: "pending_payment",
       feeCents: 90000,
       spaceId: "resident-lounge",
+      quote: LOUNGE_QUOTE,
       eventDateIso: "2026-12-10",
       startHour: 18,
       durationHours: 3,
@@ -277,7 +293,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       unitLabel: "Unit 14C",
       amountCents: 90000,
       currency: "usd",
-      lineItems: priceBooking("resident-lounge", 3).lineItems,
+      lineItems: priceBooking("resident-lounge", 3, catalog).lineItems,
       status: "pending_payment",
       refundedCents: 0,
       version: 1,
@@ -302,7 +318,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       checkoutExpiresAt: created.expiresAt,
     }));
 
-    completeMockCheckoutSession(created.sessionId, "pay");
+    await completeMockCheckoutSession(created.sessionId, "pay");
 
     const synced = await syncCheckout(created.sessionId, {
       gateway,
@@ -363,6 +379,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       lifecycleStatus: "pending_payment",
       feeCents: 90000,
       spaceId: "resident-lounge",
+      quote: LOUNGE_QUOTE,
       eventDateIso: "2026-12-15",
       createdAtIso: pastIso,
     });
@@ -374,7 +391,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       unitLabel: "Unit 14C",
       amountCents: 90000,
       currency: "usd",
-      lineItems: priceBooking("resident-lounge", 3).lineItems,
+      lineItems: priceBooking("resident-lounge", 3, catalog).lineItems,
       status: "pending_payment",
       refundedCents: 0,
       version: 1,
@@ -394,7 +411,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       ...cur,
       checkoutSessionId: c1.sessionId,
     }));
-    completeMockCheckoutSession(c1.sessionId, "pay");
+    await completeMockCheckoutSession(c1.sessionId, "pay");
     await syncCheckout(c1.sessionId, { gateway });
 
     const declined = await declineBooking("req_b_decline", "Date unavailable", "staff:test", {
@@ -416,6 +433,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       lifecycleStatus: "pending_payment",
       feeCents: 90000,
       spaceId: "resident-lounge",
+      quote: LOUNGE_QUOTE,
       eventDateIso: "2026-12-18",
       createdAtIso: pastIso,
     });
@@ -427,7 +445,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       unitLabel: "Unit 14C",
       amountCents: 90000,
       currency: "usd",
-      lineItems: priceBooking("resident-lounge", 3).lineItems,
+      lineItems: priceBooking("resident-lounge", 3, catalog).lineItems,
       status: "pending_payment",
       refundedCents: 0,
       version: 1,
@@ -447,7 +465,7 @@ describe("fulfillment & staff/resident actions (MockGateway)", () => {
       ...cur,
       checkoutSessionId: c2.sessionId,
     }));
-    completeMockCheckoutSession(c2.sessionId, "pay");
+    await completeMockCheckoutSession(c2.sessionId, "pay");
     await syncCheckout(c2.sessionId, { gateway, bookingApprovalDays: 5 });
 
     const released = await releaseExpiredAuthorizations({

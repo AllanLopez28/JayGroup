@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { formatMoneyCents } from "@/lib/clock";
-import { portalDemoData } from "@/lib/data/portal-demo";
+
 import {
   RENEWAL_DEMO_CONSTANTS,
   createInitialRenewalOffer,
@@ -167,7 +167,7 @@ export async function demoStaffAction(
 ): Promise<{ ok: boolean; toast?: string; error?: string }> {
   assertDemoEnabled();
   const repo = getRenewalRepository();
-  const offer = await repo.getOffer(portalDemoData.leaseId);
+  const offer = await repo.getOffer(createInitialRenewalOffer().leaseId);
 
   try {
     if (action === "propose_visit") {
@@ -250,7 +250,7 @@ export async function demoResetPortal(): Promise<{ ok: true }> {
   await getRenewalRepository().reset();
   await getPortalRepository().reset();
   await getPaymentRepository().reset();
-  resetMockGatewayStore();
+  await resetMockGatewayStore();
   resetCheckoutRateLimit();
   revalidateAllPortal();
   return { ok: true };

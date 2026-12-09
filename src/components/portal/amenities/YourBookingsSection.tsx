@@ -6,12 +6,14 @@ import { PayNowButton } from "@/components/portal/PayNowButton";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
 import { Alert, Card, Dialog, StatusPill } from "@/components/portal/ui";
 import { formatMoneyCents } from "@/lib/clock";
-import { refundForCancellation } from "@/lib/payments/pricing";
+import { refundForCancellation } from "@/lib/payments/refund";
 import { cancelResidentBookingAction } from "@/lib/portal/actions";
 import type { PortalRequestRecord } from "@/lib/portal/repository";
 
 export interface YourBookingsSectionProps {
   bookings: readonly PortalRequestRecord[];
+  /** Business date (demo clock), used for the refund preview. */
+  todayDateIso: string;
 }
 
 function bookingPillTone(
@@ -45,7 +47,7 @@ function needsPayment(booking: PortalRequestRecord): boolean {
   );
 }
 
-export function YourBookingsSection({ bookings }: YourBookingsSectionProps) {
+export function YourBookingsSection({ bookings, todayDateIso }: YourBookingsSectionProps) {
   const router = useRouter();
   const [cancelTarget, setCancelTarget] = useState<PortalRequestRecord | null>(
     null
@@ -75,17 +77,18 @@ export function YourBookingsSection({ bookings }: YourBookingsSectionProps) {
     }
     if (
       booking.lifecycleStatus === "approved" &&
-      booking.spaceId &&
+      booking.quote &&
       booking.eventDateIso
     ) {
       try {
         const calc = refundForCancellation(
           {
-            spaceId: booking.spaceId,
             eventDateIso: booking.eventDateIso,
             totalCents: booking.feeCents,
+            freeCancellationDays: booking.quote.freeCancellationDays,
+            lateCancellationFeeCents: booking.quote.lateCancellationFeeCents,
           },
-          new Date()
+          todayDateIso
         );
         if (calc.isFullRefund) {
           return `You are cancelling at least ${calc.freeCancellationDays} days before your event. You will receive a full refund of ${formatMoneyCents(calc.refundCents)}.`;

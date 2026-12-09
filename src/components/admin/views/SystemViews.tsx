@@ -1,30 +1,15 @@
 "use client";
 
+import { checkPdf, downloadText, toCsv } from "@/lib/admin/files";
+import { useRouter } from "next/navigation";
+import { uploadStaffFile } from "@/components/admin/upload";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { useQuery } from "@/components/admin/hooks";
 import { Icon } from "@/components/admin/icons";
-import { adminStore } from "@/components/admin/store";
+import { resetDemoAction } from "@/lib/admin/server/actions";
 import { Alert, Card, Drawer, Empty, Field, Kv, PageHead, Pill, Tabs, Toggle, Tone, capTitle } from "@/components/admin/ui";
 import { auditDot, auditInScope } from "@/components/admin/views/OverviewView";
-import {
-  addAgreementVersion,
-  addPricingVersion,
-  advanceDemoClock,
-  blockDate,
-  generateDemoRequests,
-  inviteStaffUser,
-  publishAgreement,
-  releaseExpiredHolds,
-  resendMessage,
-  savePolicies,
-  saveTemplate,
-  setDemoDate,
-  toggleSpace,
-  toggleStaffUser,
-  unblockDate,
-} from "@/lib/admin/commands";
-import { checkPdf, downloadText, openBlob, rememberUpload, samplePdf, toCsv, uploadedFile } from "@/lib/admin/files";
 import * as sel from "@/lib/admin/selectors";
 import { addDays, fmtHour, fmtLongDay, fmtShort, fmtStamp } from "@/lib/admin/time";
 import type { AdminSpace, AuditEntity, Policies, StaffRole } from "@/lib/admin/types";
@@ -35,7 +20,7 @@ const toCents = (v: string) => Math.round(Number(v) * 100);
 /* ================= spaces ================= */
 
 export function SpacesView() {
-  const { state, scope, can, act, ask } = useAdmin();
+  const { state, scope, can, act, ask, toast } = useAdmin();
   const [pricingFor, setPricingFor] = useState<string | null>(null);
   const [blockFor, setBlockFor] = useState<string | null>(null);
   const spaces = state.spaces.filter((s) => sel.inScope(scope, s.buildingId));
@@ -49,12 +34,15 @@ export function SpacesView() {
       ask({ title: "File not accepted", body: err, confirmLabel: "OK" });
       return;
     }
-    const res = act((st, c) => addAgreementVersion(st, c, s.id, file.name));
-    if (res.ok) rememberUpload(`agreement:${s.id}:v${s.agreements.length + 1}`, file);
+    const up = await uploadStaffFile("agreements", file);
+    if ("error" in up) {
+      toast(up.error, "err");
+      return;
+    }
+    await act("addAgreementVersion", s.id, file.name, up.ticket);
   };
   const openAgreement = (s: AdminSpace, version: string) => {
-    const blob = uploadedFile(`agreement:${s.id}:${version}`);
-    openBlob(blob ?? samplePdf(`${s.name} · Usage agreement ${version}`, ["DEMO SAMPLE — not a real agreement.", `Space: ${s.name}`, `Version: ${version}`]));
+    window.open(`/admin/files/agreement/${encodeURIComponent(s.id)}/${encodeURIComponent(version)}`, "_blank", "noopener");
   };
 
   return (
@@ -79,7 +67,7 @@ export function SpacesView() {
                 <span className="row">
                   <span className="muted" style={{ fontSize: 13 }}>{s.openHour === 0 && s.closeHour === 24 ? "Open 24 hours" : `${fmtHour(s.openHour)} – ${fmtHour(s.closeHour)}`}</span>
                   {!s.active ? <Tone tone="err">Not bookable</Tone> : null}
-                  <Toggle on={s.active} label={`${s.name} bookable`} disabled={!sys} title={t} onClick={() => act((st, c) => toggleSpace(st, c, s.id))} />
+                  <Toggle on={s.active} label={`${s.name} bookable`} disabled={!sys} title={t} onClick={() => act("toggleSpace", s.id)} />
                 </span>
               </div>
               {p ? (
@@ -113,7 +101,7 @@ export function SpacesView() {
                     {s.agreements.map((a) => (
                       <li key={a.version}>
                         <span className={`d${a.status === "published" ? " staff" : ""}`} />
-                        <span>{a.version} · {a.status}{a.fileName ? ` · ${a.fileName}` : ""} <button className="link" type="button" onClick={() => openAgreement(s, a.version)}>Open</button>{a.status === "draft" ? <> · <button className="link" type="button" disabled={!sys} onClick={() => act((st, c) => publishAgreement(st, c, s.id, a.version))}>Publish</button></> : null}</span>
+                        <span>{a.version} · {a.status}{a.fileName ? ` · ${a.fileName}` : ""} <button className="link" type="button" onClick={() => openAgreement(s, a.version)}>Open</button>{a.status === "draft" ? <> · <button className="link" type="button" disabled={!sys} onClick={() => act("publishAgreement", s.id, a.version)}>Publish</button></> : null}</span>
                         <small>{fmtShort(a.createdIso)}</small>
                       </li>
                     ))}
@@ -126,7 +114,7 @@ export function SpacesView() {
                     {s.blocked.map((b) => (
                       <li key={b.dateIso}>
                         <span className="d sys" />
-                        <span>{fmtShort(b.dateIso)} · {b.reason} {b.dateIso >= state.todayIso ? <button className="link" type="button" disabled={!sys} onClick={() => act((st, c) => unblockDate(st, c, s.id, b.dateIso))}>Unblock</button> : null}</span>
+                        <span>{fmtShort(b.dateIso)} · {b.reason} {b.dateIso >= state.todayIso ? <button className="link" type="button" disabled={!sys} onClick={() => act("unblockDate", s.id, b.dateIso)}>Unblock</button> : null}</span>
                         <small />
                       </li>
                     ))}
@@ -168,8 +156,8 @@ function PricingDrawer({ spaceId, onClose }: { spaceId: string; onClose: () => v
     late: dollars(p?.lateCancellationFeeCents ?? 0),
     free: String(p?.freeCancellationDays ?? 0),
   });
-  const save = () => {
-    const res = act((st, c) => addPricingVersion(st, c, spaceId, {
+  const save = async () => {
+    const res = await act("addPricingVersion", spaceId, {
       effectiveIso: f.effectiveIso,
       hourlyRateCents: toCents(f.rate),
       minHours: Number(f.minHours),
@@ -179,7 +167,7 @@ function PricingDrawer({ spaceId, onClose }: { spaceId: string; onClose: () => v
       overtimeCents: toCents(f.ot),
       lateCancellationFeeCents: toCents(f.late),
       freeCancellationDays: Number(f.free),
-    }));
+    });
     if (res.ok) onClose();
   };
   const fld = (k: keyof typeof f, label: string) => <Field label={label}><input inputMode="decimal" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Field>;
@@ -207,8 +195,8 @@ function BlockDrawer({ spaceId, onClose }: { spaceId: string; onClose: () => voi
   const [date, setDate] = useState(addDays(state.todayIso, 1));
   const [reason, setReason] = useState("");
   const affected = state.bookings.filter((b) => b.spaceId === spaceId && b.dateIso === date && ["requested", "pending_approval", "approved"].includes(b.status));
-  const save = () => {
-    const res = act((st, c) => blockDate(st, c, spaceId, date, reason));
+  const save = async () => {
+    const res = await act("blockDate", spaceId, date, reason);
     if (res.ok) onClose();
   };
   return (
@@ -245,7 +233,7 @@ export function OutboxView() {
                   <td className="num">
                     <span className="row" style={{ gap: 6, justifyContent: "flex-end", flexWrap: "nowrap" }}>
                       <button className="rc" type="button" onClick={() => q.set({ open: m.id })}>View</button>
-                      {m.status === "failed" ? <button className="rc" type="button" disabled={!edit} title={capTitle("edit", edit)} onClick={() => act((s, c) => resendMessage(s, c, m.id))}>Resend</button> : null}
+                      {m.status === "failed" ? <button className="rc" type="button" disabled={!edit} title={capTitle("edit", edit)} onClick={() => act("resendMessage", m.id)}>Resend</button> : null}
                     </span>
                   </td>
                 </tr>
@@ -270,7 +258,7 @@ export function OutboxView() {
 
 /* ================= audit ================= */
 
-const ENTITIES: AuditEntity[] = ["payment", "request", "renewal", "announcement", "document", "resident", "rent", "feedback", "space", "building", "settings", "demo"];
+const ENTITIES: AuditEntity[] = ["payment", "request", "renewal", "announcement", "document", "resident", "rent", "feedback", "space", "building", "settings", "demo", "session"];
 
 export function AuditLogView() {
   const { state, scope } = useAdmin();
@@ -284,7 +272,7 @@ export function AuditLogView() {
   const exportCsv = () => downloadText("audit-log-demo.csv", toCsv(["when", "actor", "entity", "ref", "action", "change", "building"], rows.map((a) => [a.atIso, a.actor, a.entity, a.refId, a.action, a.change, a.buildingId])));
   return (
     <>
-      <PageHead eyebrow="System" title="Audit log" lead="Who did what in this demo, and when — staff, simulated residents and the system. Kept in this browser only; Reset clears it.">
+      <PageHead eyebrow="System" title="Audit log" lead="Who did what in this demo, and when — staff, simulated residents and the system. Saved in the shared demo database; Reset demo clears it.">
         <button className="abtn ghost sm" type="button" onClick={exportCsv}><Icon name="down" />Export CSV</button>
       </PageHead>
       <div className="filters">
@@ -352,7 +340,7 @@ function StaffTab() {
   const label = (b: "all" | readonly string[]) => (b === "all" ? "All buildings" : b.map((id) => sel.building(state, id)?.name ?? id).join(", "));
   return (
     <>
-      <Alert tone="warn" title="Demo list only">No accounts, invitations or permissions are created. The demo profiles on the sign-in screen are fixed and these restrictions can be bypassed in the browser.</Alert>
+      <Alert tone="warn" title="Demo list only">No accounts, invitations or permissions are created. The demo profiles on the sign-in screen are fixed; the server checks each profile&apos;s role and buildings on every action.</Alert>
       <section className="card p0" style={{ marginTop: 12 }}>
         <div className="tw">
           <table className="tbl">
@@ -364,7 +352,7 @@ function StaffTab() {
                   <td>{u.email}</td>
                   <td><Tone tone={u.role === "admin" ? "brass" : u.role === "manager" ? "info" : "neutral"}>{u.role}</Tone></td>
                   <td>{label(u.buildings)}</td>
-                  <td><Toggle on={u.active} label={`${u.name} active`} disabled={!sys} title={capTitle("system", sys)} onClick={() => act((s, c) => toggleStaffUser(s, c, u.id))} /></td>
+                  <td><Toggle on={u.active} label={`${u.name} active`} disabled={!sys} title={capTitle("system", sys)} onClick={() => act("toggleStaffUser", u.id)} /></td>
                 </tr>
               ))}
             </tbody>
@@ -383,8 +371,8 @@ function InviteDrawer({ onClose }: { onClose: () => void }) {
   const { state, act } = useAdmin();
   const blds = state.buildings.filter((b) => !b.inDevelopment);
   const [f, setF] = useState({ name: "", email: "", role: "staff" as StaffRole, all: false, buildings: [] as string[] });
-  const save = () => {
-    const res = act((s, c) => inviteStaffUser(s, c, { name: f.name, email: f.email, role: f.role, buildings: f.all ? "all" : f.buildings }));
+  const save = async () => {
+    const res = await act("inviteStaffUser", { name: f.name, email: f.email, role: f.role, buildings: f.all ? "all" : f.buildings });
     if (res.ok) onClose();
   };
   return (
@@ -421,7 +409,7 @@ function PoliciesTab() {
   const [f, setF] = useState<Record<keyof Policies, string>>(() => Object.fromEntries(POLICY_FIELDS.map((p) => [p.key, p.money ? dollars(state.policies[p.key]) : String(state.policies[p.key])])) as Record<keyof Policies, string>);
   const save = () => {
     const patch = Object.fromEntries(POLICY_FIELDS.map((p) => [p.key, p.money ? toCents(f[p.key]) : Number(f[p.key])])) as unknown as Policies;
-    act((s, c) => savePolicies(s, c, patch));
+    act("savePolicies", patch);
   };
   return (
     <Card>
@@ -467,8 +455,8 @@ function TemplateDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   const t = state.templates.find((x) => x.id === id)!;
   const [subject, setSubject] = useState(t.subject);
   const [body, setBody] = useState(t.body);
-  const save = () => {
-    const res = act((s, c) => saveTemplate(s, c, id, subject, body));
+  const save = async () => {
+    const res = await act("saveTemplate", id, subject, body);
     if (res.ok) onClose();
   };
   return (
@@ -482,28 +470,37 @@ function TemplateDrawer({ id, onClose }: { id: string; onClose: () => void }) {
 /* ================= demo tools ================= */
 
 export function DemoToolsView() {
-  const { state, can, act, ask, toast } = useAdmin();
-  const demo = can("demo");
+  const { state, can, act, ask, toast, profile, snapshot } = useAdmin();
+  const router = useRouter();
+  // Demo tools exist only with DEMO_MODE=true; the server refuses them otherwise.
+  const demo = can("demo") && snapshot.demoMode;
   const [date, setDate] = useState(addDays(state.todayIso, 1));
   const t = capTitle("demo", demo);
   const tools: { title: string; body: string; label: string; run: () => void; edit?: boolean }[] = [
     {
       title: "Reset all demo data",
-      body: "Back to the seeded state: data, counters, audit log, Outbox and in-memory uploads. The resident portal is not touched.",
+      body: "Back to the seeded state for everyone: data, counters, audit log, Outbox and uploaded files, in the staff panel and the resident portal. Administrators only.",
       label: "Reset",
       run: async () => {
-        if (await ask({ title: "Reset the demo?", body: "Every change made in this panel is lost.", confirmLabel: "Reset", tone: "danger" })) {
-          adminStore.reset();
-          toast("Demo data reset");
+        if (profile.role !== "admin") {
+          toast("Only administrators can reset the demo.", "err");
+          return;
+        }
+        if (await ask({ title: "Reset the demo?", body: "Every change made by anyone in the demo is lost.", confirmLabel: "Reset", tone: "danger" })) {
+          const res = await resetDemoAction().catch(() => ({ ok: false, error: "The demo could not be reset." }));
+          if (res.ok) {
+            toast("Demo data reset");
+            router.refresh();
+          } else toast(res.error ?? "The demo could not be reset.", "err");
         }
       },
     },
-    { title: "Expire holds now", body: "Declines every booking whose card hold passed its approval deadline (simulated release).", label: "Run", run: () => act((s, c) => releaseExpiredHolds(s, c)), edit: true },
-    { title: "Generate 5 requests", body: "Adds bookings, key requests and feedback (one anonymous) at The Fleet Brooklyn.", label: "Generate", run: () => act((s, c) => generateDemoRequests(s, c)) },
+    { title: "Expire holds now", body: "Declines every booking whose card hold passed its approval deadline (simulated release).", label: "Run", run: () => act("releaseExpiredHolds"), edit: true },
+    { title: "Generate 5 requests", body: "Adds bookings, key requests and feedback (one anonymous) at The Fleet Brooklyn.", label: "Generate", run: () => act("generateDemoRequests") },
   ];
   return (
     <>
-      <PageHead eyebrow="System" title="Demo tools" lead="Walk through flows end to end. Everything here changes only this browser's demo data." />
+      <PageHead eyebrow="System" title="Demo tools" lead="Walk through flows end to end. Changes are saved in the shared demo database: the resident portal sees them too. Simulations are recorded as “system”." />
       <div className="grid2e">
         {tools.map((x) => {
           const allowed = x.edit ? can("edit") || demo : demo;
@@ -519,10 +516,10 @@ export function DemoToolsView() {
           <h2>Demo clock</h2>
           <p className="muted" style={{ margin: "6px 0 14px" }}>Today is <b>{fmtLongDay(state.todayIso)}</b> for every countdown in this panel. It only moves forward; new months charge rent (autopay pays on the 1st) and scheduled announcements publish. The site&apos;s real clock is not changed.</p>
           <div className="row">
-            <button className="abtn ghost sm" type="button" disabled={!demo} title={t} onClick={() => act((s, c) => advanceDemoClock(s, c, 1))}>+1 day</button>
-            <button className="abtn ghost sm" type="button" disabled={!demo} title={t} onClick={() => act((s, c) => advanceDemoClock(s, c, 7))}>+1 week</button>
+            <button className="abtn ghost sm" type="button" disabled={!demo} title={t} onClick={() => act("advanceDemoClock", 1)}>+1 day</button>
+            <button className="abtn ghost sm" type="button" disabled={!demo} title={t} onClick={() => act("advanceDemoClock", 7)}>+1 week</button>
             <input className="rc" type="date" aria-label="Demo date" min={addDays(state.todayIso, 1)} value={date} onChange={(e) => setDate(e.target.value)} style={{ minHeight: 40 }} />
-            <button className="abtn sm" type="button" disabled={!demo} title={t} onClick={() => act((s, c) => setDemoDate(s, c, date))}>Set date</button>
+            <button className="abtn sm" type="button" disabled={!demo} title={t} onClick={() => act("setDemoDate", date)}>Set date</button>
           </div>
         </section>
         <section className="card">

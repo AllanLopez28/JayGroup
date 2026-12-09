@@ -2,22 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth/session";
-import type { Session } from "@/lib/auth/types";
-import {
-  formatDateNY,
-  formatHour24,
-  formatMoneyCents,
-  todayIso,
-} from "@/lib/clock";
+import { formatDateNY, formatHour24, formatMoneyCents } from "@/lib/clock";
 import { loungeAgreementData } from "@/lib/data/lounge-agreement";
-import { portalDemoData } from "@/lib/data/portal-demo";
+import { portalUiContent } from "@/lib/data/portal-demo";
 import { cancelBookingByResident } from "@/lib/payments/actions";
 import { getPaymentGateway } from "@/lib/payments/gateway";
 import { priceBooking, priceExtraKey } from "@/lib/payments/pricing";
 import { checkCheckoutRateLimit } from "@/lib/payments/rate-limit";
 import { getPaymentRepository } from "@/lib/payments/repository";
 import type { PaymentRecord } from "@/lib/payments/types";
+import { requireResident, type ResidentActionContext } from "@/lib/portal/context";
+import { allocateRef } from "@/lib/portal/refs";
 import { getPortalRepository } from "@/lib/portal/repository";
 import { getNotificationService } from "@/lib/renewals";
 
@@ -27,22 +22,11 @@ const RATE_LIMIT_ERROR =
   "Too many checkout attempts. Please wait a few minutes and try again.";
 const SESSION_REUSE_BUFFER_MS = 60 * 1000;
 
-function resolveResidentContext(session: Session): {
-  residentId: string;
-  customerEmail: string;
-  unitLabel: string;
-} {
-  const email =
-    session.email &&
-    session.email.includes("@") &&
-    !session.email.endsWith(".local")
-      ? session.email
-      : portalDemoData.primaryResident.email;
-
+function checkoutIdentity(ctx: ResidentActionContext) {
   return {
-    residentId: portalDemoData.primaryResident.id,
-    customerEmail: email,
-    unitLabel: portalDemoData.building.unit,
+    residentId: ctx.residentRef,
+    customerEmail: ctx.email ?? undefined,
+    unitLabel: ctx.unitLabel,
   };
 }
 
@@ -80,31 +64,30 @@ export async function requestExtraKey(
   formData: FormData
 ): Promise<ExtraKeyActionState> {
   const seq = prevState.seq + 1;
-  const session = await getSession();
-  if (!session) {
-    return { status: "error", error: "Please sign in again to continue.", seq };
+  const auth = await requireResident();
+  if (!auth.ok) {
+    return { status: "error", error: auth.error, seq };
   }
-
-  const { residentId, customerEmail, unitLabel } =
-    resolveResidentContext(session);
+  const ctx = auth.ctx;
+  const { residentId, customerEmail, unitLabel } = checkoutIdentity(ctx);
 
   const keyTypeId = String(formData.get("keyType") ?? "");
   const qty = Number(formData.get("quantity") ?? 0);
   const reason = String(formData.get("reason") ?? "").trim();
 
-  const keyType = portalDemoData.keys.types.find((k) => k.id === keyTypeId);
+  const keyType = ctx.catalog.keys.types.find((k) => k.id === keyTypeId);
   if (!keyType) {
     return { status: "error", error: "Please choose a valid key type.", seq };
   }
 
   if (
     !Number.isInteger(qty) ||
-    qty < portalDemoData.keys.minQty ||
-    qty > portalDemoData.keys.maxQty
+    qty < ctx.catalog.keys.minQty ||
+    qty > ctx.catalog.keys.maxQty
   ) {
     return {
       status: "error",
-      error: `Choose between ${portalDemoData.keys.minQty} and ${portalDemoData.keys.maxQty} keys.`,
+      error: `Choose between ${ctx.catalog.keys.minQty} and ${ctx.catalog.keys.maxQty} keys.`,
       seq,
     };
   }
@@ -117,7 +100,7 @@ export async function requestExtraKey(
     };
   }
 
-  const pricing = priceExtraKey(keyTypeId, qty);
+  const pricing = priceExtraKey(keyTypeId, qty, ctx.catalog);
   const portalRepo = getPortalRepository();
   const paymentRepo = getPaymentRepository();
 
@@ -143,17 +126,17 @@ export async function requestExtraKey(
     return { status: "error", error: RATE_LIMIT_ERROR, seq };
   }
 
-  const requestId = crypto.randomUUID();
-  const paymentId = crypto.randomUUID();
-  const nowIso = new Date().toISOString();
-  const today = todayIso("portal");
+  const requestId = await allocateRef("KR");
+  const paymentId = await allocateRef("PAY");
+  const nowIso = ctx.now.toISOString();
   const title = `${qty} × ${keyType.label}`;
-  const meta = `Sent ${formatDateNY(today)} · ${formatMoneyCents(pricing.totalCents, true)} payment pending`;
+  const meta = `Sent ${formatDateNY(ctx.today)} · ${formatMoneyCents(pricing.totalCents, true)} payment pending`;
 
   await portalRepo.addRequest({
     id: requestId,
     kind: "key",
     residentId,
+    buildingId: ctx.buildingRef,
     paymentId,
     title,
     meta,
@@ -226,7 +209,7 @@ export async function requestExtraKey(
     console.error("[payments] failed to create extra-key checkout", {
       paymentId: payment.id,
       requestId,
-      error: err instanceof Error ? err.message : "unknown",
+      error: err instanceof Error ? err.name : "unknown",
     });
     await portalRepo.updateRequest(requestId, (cur) => ({
       ...cur,
@@ -255,13 +238,12 @@ export async function requestAmenityBooking(
   formData: FormData
 ): Promise<AmenityBookingActionState> {
   const seq = prevState.seq + 1;
-  const session = await getSession();
-  if (!session) {
-    return { status: "error", error: "Please sign in again to continue.", seq };
+  const auth = await requireResident();
+  if (!auth.ok) {
+    return { status: "error", error: auth.error, seq };
   }
-
-  const { residentId, customerEmail, unitLabel } =
-    resolveResidentContext(session);
+  const ctx = auth.ctx;
+  const { residentId, customerEmail, unitLabel } = checkoutIdentity(ctx);
 
   const spaceId = String(formData.get("spaceId") ?? "");
   const dateIso = String(formData.get("date") ?? "");
@@ -270,12 +252,12 @@ export async function requestAmenityBooking(
   const startHour = Number(formData.get("startHour") ?? NaN);
   const agreedToTerms = formData.get("agreedToTerms") === "true";
 
-  const space = portalDemoData.spaces.items.find((s) => s.id === spaceId);
+  const space = ctx.catalog.spaces.find((s) => s.id === spaceId);
   if (!space) {
     return { status: "error", error: "Selected space is not available.", seq };
   }
 
-  const today = todayIso("portal");
+  const today = ctx.today;
   if (!ISO_DATE_RE.test(dateIso) || dateIso < today) {
     return {
       status: "error",
@@ -289,12 +271,12 @@ export async function requestAmenityBooking(
     };
   }
 
-  const validDurations: readonly number[] = portalDemoData.spaces.durations;
+  const validDurations: readonly number[] = portalUiContent.spaces.durations;
   if (!validDurations.includes(duration)) {
     return { status: "error", error: "Choose a valid duration.", seq };
   }
 
-  const validStarts: readonly number[] = portalDemoData.spaces.startHours;
+  const validStarts: readonly number[] = portalUiContent.spaces.startHours;
   if (
     !Number.isInteger(startHour) ||
     !validStarts.includes(startHour) ||
@@ -309,7 +291,7 @@ export async function requestAmenityBooking(
     };
   }
 
-  const validGuests: readonly string[] = portalDemoData.spaces.guestRanges;
+  const validGuests: readonly string[] = portalUiContent.spaces.guestRanges;
   if (!validGuests.includes(guests)) {
     return { status: "error", error: "Choose a valid guest count.", seq };
   }
@@ -330,16 +312,17 @@ export async function requestAmenityBooking(
     day: "numeric",
   });
   const title = `${space.name} · ${shortDate} · ${timeRange}`;
-  const acceptedAtIso = new Date().toISOString();
+  const acceptedAtIso = ctx.now.toISOString();
   const portalRepo = getPortalRepository();
 
   // Free spaces: bypass Stripe and keep the existing reservation request flow.
   if (!space.pricing) {
     const meta = `Requested ${formatDateNY(today)} · ${guests}`;
     await portalRepo.addRequest({
-      id: crypto.randomUUID(),
+      id: await allocateRef("BK"),
       kind: "booking",
       residentId,
+      buildingId: ctx.buildingRef,
       title,
       meta,
       status: "Requested",
@@ -360,7 +343,7 @@ export async function requestAmenityBooking(
     });
 
     await getNotificationService().send(
-      portalDemoData.buildingTeam.email,
+      ctx.teamEmail,
       `Space reservation request · ${space.name}`,
       `${title} (${guests})`
     );
@@ -370,7 +353,8 @@ export async function requestAmenityBooking(
   }
 
   // Paid spaces (Resident Lounge): compute total server-side and open Stripe Checkout with manual capture hold.
-  const pricing = priceBooking(space.id, duration, { dateIso, startHour });
+  const pricing = priceBooking(space.id, duration, ctx.catalog, { dateIso, startHour });
+  const terms = space.pricing;
   const paymentRepo = getPaymentRepository();
 
   const rate = checkCheckoutRateLimit(residentId);
@@ -378,14 +362,15 @@ export async function requestAmenityBooking(
     return { status: "error", error: RATE_LIMIT_ERROR, seq };
   }
 
-  const requestId = crypto.randomUUID();
-  const paymentId = crypto.randomUUID();
+  const requestId = await allocateRef("BK");
+  const paymentId = await allocateRef("PAY");
   const meta = `Requested ${formatDateNY(today)} · ${guests} · ${formatMoneyCents(pricing.totalCents)}`;
 
   await portalRepo.addRequest({
     id: requestId,
     kind: "booking",
     residentId,
+    buildingId: ctx.buildingRef,
     paymentId,
     title,
     meta,
@@ -400,6 +385,17 @@ export async function requestAmenityBooking(
     createdAtIso: acceptedAtIso,
     agreementVersion: loungeAgreementData.version,
     agreementAcceptedAtIso: acceptedAtIso,
+    // Price and cancellation terms in force today, copied into the booking.
+    quote: {
+      pricingVersion: terms.version ?? 1,
+      hourlyRateCents: terms.hourlyRateCents,
+      hours: duration,
+      rentalCents: pricing.rentalCents,
+      cleaningCents: pricing.cleaningCents,
+      totalCents: pricing.totalCents,
+      lateCancellationFeeCents: terms.lateCancellationFeeCents,
+      freeCancellationDays: terms.freeCancellationDays,
+    },
     audit: [
       {
         at: acceptedAtIso,
@@ -468,7 +464,7 @@ export async function requestAmenityBooking(
     console.error("[payments] failed to create booking checkout", {
       paymentId: payment.id,
       requestId,
-      error: err instanceof Error ? err.message : "unknown",
+      error: err instanceof Error ? err.name : "unknown",
     });
     await portalRepo.updateRequest(requestId, (cur) => ({
       ...cur,
@@ -485,17 +481,19 @@ export async function requestAmenityBooking(
 export async function resumeCheckoutForRequest(
   requestId: string
 ): Promise<{ error?: string }> {
-  const session = await getSession();
-  if (!session) {
-    return { error: "Please sign in again to continue." };
+  const auth = await requireResident();
+  if (!auth.ok) {
+    return { error: auth.error };
   }
-
-  const { residentId, customerEmail } = resolveResidentContext(session);
+  const { residentId, customerEmail } = checkoutIdentity(auth.ctx);
+  if (typeof requestId !== "string" || requestId.length > 40) {
+    return { error: "Request not found." };
+  }
   const portalRepo = getPortalRepository();
   const paymentRepo = getPaymentRepository();
 
   const reqRecord = await portalRepo.getRequest(requestId);
-  if (!reqRecord || (reqRecord.residentId && reqRecord.residentId !== residentId)) {
+  if (!reqRecord || reqRecord.residentId !== residentId) {
     return { error: "Request not found." };
   }
 
@@ -560,7 +558,7 @@ export async function resumeCheckoutForRequest(
     console.error("[payments] failed to resume checkout", {
       paymentId: payment.id,
       requestId,
-      error: err instanceof Error ? err.message : "unknown",
+      error: err instanceof Error ? err.name : "unknown",
     });
     return { error: GENERIC_CHECKOUT_ERROR };
   }
@@ -577,14 +575,16 @@ export async function cancelResidentBookingAction(
   retainedFeeCents?: number;
   error?: string;
 }> {
-  const session = await getSession();
-  if (!session) {
-    return { ok: false, error: "Please sign in again to continue." };
+  const auth = await requireResident();
+  if (!auth.ok) {
+    return { ok: false, error: auth.error };
   }
-
-  const { residentId } = resolveResidentContext(session);
+  if (typeof bookingId !== "string" || bookingId.length > 40) {
+    return { ok: false, error: "Booking not found." };
+  }
+  const residentId = auth.ctx.residentRef;
   try {
-    const result = await cancelBookingByResident(bookingId, residentId);
+    const result = await cancelBookingByResident(bookingId, residentId, auth.ctx.now);
     revalidatePortalPaths();
     return {
       ok: true,
@@ -594,14 +594,12 @@ export async function cancelResidentBookingAction(
   } catch (err) {
     console.error("[payments] resident booking cancel failed", {
       bookingId,
-      error: err instanceof Error ? err.message : "unknown",
+      error: err instanceof Error ? err.name : "unknown",
     });
+    const known = err instanceof Error && /^(Booking not found|This reservation is already closed|You do not have permission)/.test(err.message);
     return {
       ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : "We couldn't cancel this reservation. Please try again.",
+      error: known ? (err as Error).message : "We couldn't cancel this reservation. Please try again.",
     };
   }
 }
@@ -620,13 +618,16 @@ export async function sendFeedback(
   formData: FormData
 ): Promise<FeedbackActionState> {
   const seq = prevState.seq + 1;
-  const session = await getSession();
-  if (!session) {
-    return { status: "error", error: "Please sign in again to continue.", seq };
+  const auth = await requireResident();
+  if (!auth.ok) {
+    return { status: "error", error: auth.error, seq };
   }
+  const ctx = auth.ctx;
 
   const rating = Number(formData.get("rating") ?? 0);
-  const topic = String(formData.get("topic") ?? "Other").trim();
+  const rawTopic = String(formData.get("topic") ?? "Other").trim();
+  const topics: readonly string[] = portalUiContent.feedback.topics;
+  const topic = topics.includes(rawTopic) ? rawTopic : "Other";
   const message = String(formData.get("message") ?? "").trim();
   const anonymous = formData.get("anonymous") === "on";
 
@@ -637,8 +638,8 @@ export async function sendFeedback(
   const messageError =
     !message
       ? "Write a short message."
-      : message.length > portalDemoData.feedback.maxLength
-        ? `Keep your message under ${portalDemoData.feedback.maxLength} characters.`
+      : message.length > portalUiContent.feedback.maxLength
+        ? `Keep your message under ${portalUiContent.feedback.maxLength} characters.`
         : undefined;
 
   if (ratingError || messageError) {
@@ -652,20 +653,34 @@ export async function sendFeedback(
 
   const repo = getPortalRepository();
   await repo.addFeedback({
-    id: crypto.randomUUID(),
-    ...(anonymous ? {} : { residentId: portalDemoData.primaryResident.id }),
+    id: await allocateRef("FB"),
+    buildingId: ctx.buildingRef,
+    ...(anonymous ? {} : { residentId: ctx.residentRef }),
     rating,
     topic,
     message,
     anonymous,
-    createdAtIso: new Date().toISOString(),
+    createdAtIso: ctx.now.toISOString(),
   });
 
   await getNotificationService().send(
-    portalDemoData.buildingTeam.email,
+    ctx.teamEmail,
     `Resident feedback · ${topic} (${rating}/5)`,
     anonymous ? "[Anonymous] " + message : message
   );
 
   return { status: "ok", anonymous, seq };
+}
+
+/** Marks announcements read for the signed-in resident (only ones they can see). */
+export async function markAnnouncementsReadAction(ids: unknown): Promise<{ ok: boolean }> {
+  const auth = await requireResident();
+  if (!auth.ok) return { ok: false };
+  if (!Array.isArray(ids) || ids.length > 50 || !ids.every((x) => typeof x === "string" && x.length <= 40)) {
+    return { ok: false };
+  }
+  const { markAnnouncementsRead } = await import("@/lib/portal/announcements");
+  await markAnnouncementsRead(auth.ctx, ids as string[]);
+  revalidatePath("/resident-portal/dashboard", "layout");
+  return { ok: true };
 }

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { markAnnouncementsReadAction } from "@/lib/portal/actions";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
 import type { PortalIconId } from "@/components/portal/icons/PortalIcons";
 import { Card, Dialog } from "@/components/portal/ui";
@@ -27,7 +29,8 @@ export interface AnnouncementItem {
 }
 
 export interface AnnouncementsCardProps {
-  featured: FeaturedAnnouncement;
+  /** Null when no announcement is featured for this building. */
+  featured: FeaturedAnnouncement | null;
   items: readonly AnnouncementItem[];
 }
 
@@ -36,7 +39,20 @@ export function AnnouncementsCard({
   items,
 }: AnnouncementsCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
+  const [, startTransition] = useTransition();
+  const router = useRouter();
   const unreadCount = items.filter((item) => item.unread).length;
+
+  const openAll = () => {
+    setModalOpen(true);
+    const unreadIds = items.filter((item) => item.unread).map((item) => item.id);
+    if (unreadIds.length === 0) return;
+    // Opening the list marks the items read (ignored in a staff preview).
+    startTransition(async () => {
+      const res = await markAnnouncementsReadAction(unreadIds);
+      if (res.ok) router.refresh();
+    });
+  };
 
   return (
     <div style={{ marginTop: 20 }}>
@@ -64,13 +80,14 @@ export function AnnouncementsCard({
           <button
             type="button"
             className="rp-link rp-ann-viewall"
-            onClick={() => setModalOpen(true)}
+            onClick={openAll}
           >
             View all
           </button>
         </div>
 
         <div className="rp-ann-grid">
+          {featured ? (
           <article className="rp-ann-featured" aria-label={featured.badge}>
             <div>
               <span className="rp-ann-pill">{featured.badge}</span>
@@ -93,6 +110,7 @@ export function AnnouncementsCard({
               {featured.autopayNote}
             </p>
           </article>
+          ) : null}
 
           <ul className="rp-ann-list">
             {items.map((item) => (
@@ -147,6 +165,7 @@ export function AnnouncementsCard({
           </div>
 
           <div className="rp-ann-dialog-body">
+            {featured ? (
             <div className="rp-ann-dialog-policy">
               <span className="rp-ann-pill">{featured.badge}</span>
               <p className="rp-ann-dialog-policy-t">{featured.title}</p>
@@ -156,6 +175,7 @@ export function AnnouncementsCard({
                 .
               </p>
             </div>
+            ) : null}
 
             <ul className="rp-ann-list">
               {items.map((item) => (

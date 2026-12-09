@@ -544,7 +544,7 @@ function seedRenewals(buildings: AdminBuilding[], leases: AdminLease[], resident
         ? [{ version: 1, submittedAtIso: r.upload.at, files: [{ id: `${id}-file-1`, name: r.upload.name, mimeType: "application/pdf", sizeBytes: 1_840_000 }] }]
         : [],
       declineReason: r.declineReason ?? null,
-      viewedAtIso: r.viewed,
+      viewedAtIso: r.viewed ? `${r.viewed}T12:00` : null,
       updatedAtIso: r.created ?? `${DEMO_START_DATE}T09:00`,
     });
     return {
@@ -606,14 +606,14 @@ function seedFeedback(): AdminFeedback[] {
 }
 
 function seedOutbox(): AdminMessage[] {
-  const m = (id: string, to: string, subject: string, source: string, createdIso: string, status: AdminMessage["status"], body: string): AdminMessage => ({ id, to, subject, body, source, createdIso, status, attempts: status === "failed" ? 1 : status === "sent" ? 1 : 0 });
+  const m = (id: string, to: string, subject: string, source: string, createdIso: string, status: AdminMessage["status"], body: string): AdminMessage => ({ id, to, subject, body, source, createdIso, status, attempts: status === "failed" ? 1 : status === "not_sent" ? 1 : 0 });
   return [
-    m("OB-7", "maya.klein@example.com", "Rent reminder: November rent is past due", "Rent", "2026-12-06T09:00", "queued", "Hi Maya,\n\nOur records show November rent is still open. Please reach out to the building team if you have questions.\n\n— The Fleet Brooklyn team"),
-    m("OB-6", "jordan.taylor@example.com", "Card hold placed for Resident lounge · Dec 19", "Booking", "2026-12-04T08:41", "sent", "Your card has a hold of $1,150.00. You are only charged if staff approve the booking."),
-    m("OB-5", "All residents · The Fleet Brooklyn floors 10–16", "Water shut-off · Tue, Dec 9", "Announcement", "2026-12-03T09:00", "sent", "Floors 10–16 for a scheduled riser repair. Please store water ahead of time."),
-    m("OB-4", "daniel.reyes@example.com", "Your extra key payment was received", "Key", "2026-12-02T10:14", "sent", "We received $50.00 for 2 × apartment key. We'll let you know when they are ready for pickup."),
-    m("OB-3", "liam.walsh@example.com", "We received your signed renewal", "Renewal", "2026-12-02T15:20", "sent", "Thanks, Liam. Our leasing team will review your upload and get back to you."),
-    m("OB-2", "maya.klein@example.com", "Card hold placed for Resident lounge · Dec 12", "Booking", "2026-12-01T18:02", "sent", "Your card has a hold of $900.00. You are only charged if staff approve the booking."),
+    m("OB-7", "maya.klein@example.com", "Rent reminder: November rent is past due", "Rent", "2026-12-06T09:00", "not_sent", "Hi Maya,\n\nOur records show November rent is still open. Please reach out to the building team if you have questions.\n\n— The Fleet Brooklyn team"),
+    m("OB-6", "jordan.taylor@example.com", "Card hold placed for Resident lounge · Dec 19", "Booking", "2026-12-04T08:41", "not_sent", "Your card has a hold of $1,150.00. You are only charged if staff approve the booking."),
+    m("OB-5", "All residents · The Fleet Brooklyn floors 10–16", "Water shut-off · Tue, Dec 9", "Announcement", "2026-12-03T09:00", "not_sent", "Floors 10–16 for a scheduled riser repair. Please store water ahead of time."),
+    m("OB-4", "daniel.reyes@example.com", "Your extra key payment was received", "Key", "2026-12-02T10:14", "not_sent", "We received $50.00 for 2 × apartment key. We'll let you know when they are ready for pickup."),
+    m("OB-3", "liam.walsh@example.com", "We received your signed renewal", "Renewal", "2026-12-02T15:20", "not_sent", "Thanks, Liam. Our leasing team will review your upload and get back to you."),
+    m("OB-2", "maya.klein@example.com", "Card hold placed for Resident lounge · Dec 12", "Booking", "2026-12-01T18:02", "not_sent", "Your card has a hold of $900.00. You are only charged if staff approve the booking."),
     m("OB-1", "chris.kim@example.com", "Activate your resident portal account", "Invite", "2026-11-30T11:00", "failed", "Welcome to the resident portal. Use this link to activate your account (demo link)."),
   ];
 }

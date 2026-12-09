@@ -80,7 +80,7 @@ export const STATUS = {
   },
   outbox: {
     queued: { a: "queued", t: "info" },
-    sent: { a: "sent (simulated)", t: "ok" },
+    not_sent: { a: "not sent · e-mail off", t: "neutral" },
     failed: { a: "failed", t: "err" },
   },
 } as const satisfies Record<string, Record<string, StatusDef>>;

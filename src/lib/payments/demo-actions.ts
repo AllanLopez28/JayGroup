@@ -2,9 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth/session";
 import { formatMoneyCents } from "@/lib/clock";
-import { portalDemoData } from "@/lib/data/portal-demo";
 import { getPaymentsMode } from "@/lib/env";
 import {
   approveBooking,
@@ -23,6 +21,7 @@ import {
   getMockCheckoutSession,
 } from "@/lib/payments/mock-gateway";
 import { getPaymentRepository } from "@/lib/payments/repository";
+import { requireResident } from "@/lib/portal/context";
 import { getPortalRepository } from "@/lib/portal/repository";
 import { isDemoPanelEnabled } from "@/lib/renewals";
 
@@ -48,26 +47,33 @@ export async function submitMockCheckoutAction(
     return { error: "Mock checkout is only enabled in PAYMENTS_MODE=mock." };
   }
 
-  const session = await getSession();
-  if (!session) {
-    return { error: "Please sign in again to continue." };
+  if (outcome !== "pay" && outcome !== "decline" && outcome !== "cancel") {
+    return { error: "Choose an option." };
+  }
+  const auth = await requireResident();
+  if (!auth.ok) {
+    return { error: auth.error };
+  }
+  if (typeof sessionId !== "string" || sessionId.length > 120) {
+    return { error: "Checkout session not found." };
   }
 
-  const residentId = portalDemoData.primaryResident.id;
+  const residentId = auth.ctx.residentRef;
   const paymentRepo = getPaymentRepository();
   const payment = await paymentRepo.getBySession(sessionId);
   if (!payment || payment.residentId !== residentId) {
     return { error: "Checkout session not found." };
   }
 
-  const mockSession = getMockCheckoutSession(sessionId);
-  if (!mockSession) {
+  const mockSession = await getMockCheckoutSession(sessionId);
+  if (!mockSession || mockSession.sessionStatus !== "open") {
     return { error: "Mock checkout session expired or not found." };
   }
 
-  const { redirectPath, state } = completeMockCheckoutSession(
+  const { redirectPath, state } = await completeMockCheckoutSession(
     sessionId,
-    outcome
+    outcome,
+    auth.ctx.now
   );
 
   if (outcome === "pay") {

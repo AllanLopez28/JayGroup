@@ -1,16 +1,19 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { PortalIcon } from "@/components/sections/resident-portal/dashboard/PortalIcon";
+import { DemoResidents } from "@/components/sections/resident-portal/login/DemoResidents";
 import { LoginForm } from "@/components/sections/resident-portal/login/LoginForm";
+import type { DemoResidentButton } from "@/lib/auth/directory";
 import type { ResidentLoginConfig } from "@/lib/data/residents";
 
 export interface LoginPanelProps {
   config: ResidentLoginConfig;
   isDemoMode: boolean;
+  demoResidents?: readonly DemoResidentButton[];
   nextPath?: string;
 }
 
-export function LoginPanel({ config, isDemoMode, nextPath }: LoginPanelProps) {
+export function LoginPanel({ config, isDemoMode, demoResidents = [], nextPath }: LoginPanelProps) {
   const brandMaskStyle: CSSProperties = {
     "--i": 0,
     WebkitMaskImage: `url(${config.brandLogoSrc})`,
@@ -74,6 +77,8 @@ export function LoginPanel({ config, isDemoMode, nextPath }: LoginPanelProps) {
             submitBusyLabel={config.submitBusyLabel}
             submitSuccessLabel={config.submitSuccessLabel}
           />
+
+          {isDemoMode ? <DemoResidents label={config.demoResidentsLabel} residents={demoResidents} nextPath={nextPath} /> : null}
 
           <div
             style={{ "--i": 4 } as CSSProperties}

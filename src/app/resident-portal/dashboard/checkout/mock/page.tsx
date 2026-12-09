@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { MockCheckoutClient } from "@/components/portal/MockCheckoutClient";
 import { getSession } from "@/lib/auth/session";
-import { portalDemoData } from "@/lib/data/portal-demo";
 import { getPaymentsMode } from "@/lib/env";
 import { getMockCheckoutSession } from "@/lib/payments/mock-gateway";
 import { getPaymentRepository } from "@/lib/payments/repository";
@@ -32,9 +31,9 @@ export default async function ResidentMockCheckoutPage({
     notFound();
   }
 
-  const residentId = portalDemoData.primaryResident.id;
+  const residentId = session.residentId;
   const payment = await getPaymentRepository().getBySession(sessionId);
-  const mockSession = getMockCheckoutSession(sessionId);
+  const mockSession = await getMockCheckoutSession(sessionId);
 
   if (!payment || !mockSession || payment.residentId !== residentId) {
     notFound();

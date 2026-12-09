@@ -116,3 +116,101 @@ export function getBookingApprovalDays(): number {
 export function getPaymentsMode(): PaymentsMode {
   return getPaymentsEnv().paymentsMode;
 }
+
+/* ---------------- data, storage, sessions and demo ---------------- */
+
+export type DataMode = "db" | "memory";
+
+/** Data adapters: "db" (Supabase Postgres) or "memory" (in-process, used by tests). */
+export function getDataMode(): DataMode {
+  const raw = readTrimmed("DATA_MODE") ?? "db";
+  if (raw !== "db" && raw !== "memory") {
+    throw new Error(`Invalid DATA_MODE: "${raw}". Expected "db" or "memory".`);
+  }
+  return raw;
+}
+
+function requireEnv(name: string, hint: string): string {
+  const value = readTrimmed(name);
+  if (!value) {
+    throw new Error(`Missing ${name}. ${hint}`);
+  }
+  return value;
+}
+
+/** Runtime connection (Supabase transaction pooler, port 6543). Never logged. */
+export function getDatabaseUrl(): string {
+  const url = requireEnv(
+    "DATABASE_URL",
+    "Set it to the Supabase transaction pooler connection string (port 6543)."
+  );
+  if (!/^postgres(ql)?:\/\//.test(url)) {
+    throw new Error("Invalid DATABASE_URL: expected a postgres:// connection string.");
+  }
+  return url;
+}
+
+/** Migrations and seed (Supabase session pooler, port 5432). Never logged. */
+export function getDirectDatabaseUrl(): string {
+  const url = requireEnv(
+    "DATABASE_URL_DIRECT",
+    "Set it to the Supabase session pooler connection string (port 5432). Only db:* scripts use it."
+  );
+  if (!/^postgres(ql)?:\/\//.test(url)) {
+    throw new Error("Invalid DATABASE_URL_DIRECT: expected a postgres:// connection string.");
+  }
+  return url;
+}
+
+export interface StorageEnv {
+  supabaseUrl: string;
+  secretKey: string;
+  bucket: string;
+}
+
+export function getStorageEnv(): StorageEnv {
+  const supabaseUrl =
+    readTrimmed("NEXT_PUBLIC_SUPABASE_URL") ?? requireEnv("NEXT_PUBLIC_SUPABASE_URL", "Set it to https://<project>.supabase.co.");
+  try {
+    const parsed = new URL(supabaseUrl);
+    if (parsed.protocol !== "https:") throw new Error("not https");
+  } catch {
+    throw new Error("Invalid NEXT_PUBLIC_SUPABASE_URL: expected https://<project>.supabase.co.");
+  }
+  const secretKey = requireEnv(
+    "SUPABASE_SECRET_KEY",
+    "Set it to the sb_secret_… key (server only, never NEXT_PUBLIC_)."
+  );
+  if (secretKey.startsWith("sb_publishable_")) {
+    throw new Error("SUPABASE_SECRET_KEY must be a secret key (sb_secret_…), not the publishable key.");
+  }
+  return {
+    supabaseUrl: supabaseUrl.replace(/\/+$/, ""),
+    secretKey,
+    bucket: readTrimmed("STORAGE_BUCKET") ?? "jaygroup-files",
+  };
+}
+
+/** HMAC key for the resident and staff session cookies (32+ bytes). */
+export function getSessionSecret(): string {
+  const secret = requireEnv(
+    "SESSION_SECRET",
+    "Generate 32+ random bytes, e.g. `node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\"`."
+  );
+  if (Buffer.byteLength(secret, "utf8") < 32) {
+    throw new Error("SESSION_SECRET must be at least 32 bytes long.");
+  }
+  return secret;
+}
+
+/**
+ * Demo profiles, Demo tools and reset. Off in production unless DEMO_MODE=true;
+ * defaults to on outside production so local development keeps working.
+ */
+export function isDemoMode(): boolean {
+  const raw = readTrimmed("DEMO_MODE");
+  if (raw === undefined) {
+    return process.env.NODE_ENV !== "production";
+  }
+  return raw === "true";
+}

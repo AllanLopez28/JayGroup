@@ -1,32 +1,23 @@
 "use client";
 
+import { checkPdf } from "@/lib/admin/files";
+import { uploadStaffFile } from "@/components/admin/upload";
 import Link from "next/link";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { useQuery } from "@/components/admin/hooks";
 import { Icon } from "@/components/admin/icons";
-import { ResidentPreviewDrawer, useOpenDocument } from "@/components/admin/shared";
+import { useOpenDocument, ViewAsResidentButton } from "@/components/admin/shared";
 import { Alert, Card, Drawer, Empty, Field, Kv, Pill, Stars, SyncNote, Tabs, Tone, capTitle } from "@/components/admin/ui";
 import { auditDot } from "@/components/admin/views/OverviewView";
-import {
-  editResident,
-  messageResident,
-  resendInvite,
-  setLeaseStatus,
-  setPortalAccess,
-  toggleAutopay,
-  uploadDocument,
-} from "@/lib/admin/commands";
-import { checkPdf, rememberUpload } from "@/lib/admin/files";
 import * as sel from "@/lib/admin/selectors";
 import { fmtDate, fmtHour, fmtShort, fmtStamp } from "@/lib/admin/time";
 
 type Tab = "overview" | "documents" | "renewal" | "requests" | "feedback" | "activity";
 
 export function ResidentFileView({ residentId }: { residentId: string }) {
-  const { state, scope, can, act, ask } = useAdmin();
+  const { state, scope, can, act, ask, toast } = useAdmin();
   const q = useQuery();
-  const [preview, setPreview] = useState(false);
   const [editing, setEditing] = useState(false);
   const openDoc = useOpenDocument();
   const ctx = sel.residentContext(state, residentId);
@@ -58,7 +49,7 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
     const subject = await ask({ title: `Message ${primary.fullName}`, input: { label: "Subject", required: true } });
     if (!subject) return;
     const body = await ask({ title: "Message body", body: "Added to the Outbox (simulated). Nothing is delivered.", input: { label: "Message", required: true, multiline: true }, confirmLabel: "Queue message" });
-    if (body) act((s, c) => messageResident(s, c, primary.id, subject, body));
+    if (body) act("messageResident", primary.id, subject, body);
   };
 
   const uploadPrivate = async (file: File | undefined) => {
@@ -70,8 +61,12 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
     }
     const title = await ask({ title: "Private document", body: `Visible only to Unit ${unit}. Checked: PDF type, size ≤ 10 MB and %PDF signature (basic check, not a full validation).`, input: { label: "Title", required: true, initial: file.name.replace(/\.pdf$/i, "") }, confirmLabel: "Upload" });
     if (!title) return;
-    const res = act((s, c) => uploadDocument(s, c, { group: "lease", title, meta: `Unit ${unit} · uploaded ${fmtShort(s.todayIso)}`, buildings: null, leaseId: l.id, fileName: file.name, sizeBytes: file.size }));
-    if (res.ok && res.value) rememberUpload(res.value, file);
+    const up = await uploadStaffFile("documents", file);
+    if ("error" in up) {
+      toast(up.error, "err");
+      return;
+    }
+    await act("uploadDocument", { group: "lease", title, meta: `Unit ${unit} · uploaded ${fmtShort(state.todayIso)}`, buildings: null, leaseId: l.id, fileName: file.name, sizeBytes: file.size }, up.ticket);
   };
 
   const tabs: { value: Tab; label: string; badge?: number }[] = [
@@ -102,9 +97,7 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
           </div>
         </div>
         <div className="row">
-          <button className="abtn ghost sm" type="button" onClick={() => setPreview(true)}>
-            <Icon name="eye" />View as resident
-          </button>
+          <ViewAsResidentButton residentId={primary.id} />
           <button className="abtn sm" type="button" disabled={!edit} title={capTitle("edit", edit)} onClick={sendMessage}>
             <Icon name="mail" />Send message
           </button>
@@ -131,15 +124,15 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
             />
             <div className="row" style={{ marginTop: 16 }}>
               {primary.portal === "invited" ? (
-                <button className="rc" type="button" disabled={!edit} onClick={() => act((s, c) => resendInvite(s, c, primary.id))}>Resend invite</button>
+                <button className="rc" type="button" disabled={!edit} onClick={() => act("resendInvite", primary.id)}>Resend invite</button>
               ) : (
-                <button className="rc" type="button" disabled={!edit} onClick={() => act((s, c) => setPortalAccess(s, c, primary.id, primary.portal === "disabled" ? "active" : "disabled"))}>
+                <button className="rc" type="button" disabled={!edit} onClick={() => act("setPortalAccess", primary.id, primary.portal === "disabled" ? "active" : "disabled")}>
                   {primary.portal === "disabled" ? "Restore portal access" : "Disable portal access"}
                 </button>
               )}
-              <button className="rc" type="button" disabled={!edit} onClick={() => act((s, c) => toggleAutopay(s, c, l.id))}>Autopay {l.autopay ? "off" : "on"}</button>
+              <button className="rc" type="button" disabled={!edit} onClick={() => act("toggleAutopay", l.id)}>Autopay {l.autopay ? "off" : "on"}</button>
               {l.status === "active" ? (
-                <button className="rc" type="button" disabled={!edit} onClick={async () => { if (await ask({ title: "Record notice to vacate?", body: "Marks the lease and unit as notice given (demo).", confirmLabel: "Record notice" })) act((s, c) => setLeaseStatus(s, c, l.id, "notice")); }}>Record notice</button>
+                <button className="rc" type="button" disabled={!edit} onClick={async () => { if (await ask({ title: "Record notice to vacate?", body: "Marks the lease and unit as notice given (demo).", confirmLabel: "Record notice" })) act("setLeaseStatus", l.id, "notice"); }}>Record notice</button>
               ) : null}
             </div>
           </Card>
@@ -283,7 +276,6 @@ export function ResidentFileView({ residentId }: { residentId: string }) {
         </Card>
       ) : null}
 
-      <ResidentPreviewDrawer residentId={primary.id} open={preview} onClose={() => setPreview(false)} />
       <EditResidentDrawer key={`${primary.id}-${editing}`} residentId={primary.id} open={editing} onClose={() => setEditing(false)} />
     </>
   );
@@ -294,15 +286,15 @@ function EditResidentDrawer({ residentId, open, onClose }: { residentId: string;
   const r = sel.resident(state, residentId);
   const [f, setF] = useState({ fullName: r?.fullName ?? "", email: r?.email ?? "", phone: r?.phone ?? "" });
   if (!r) return null;
-  const save = () => {
-    if (act((s, c) => editResident(s, c, residentId, f)).ok) onClose();
+  const save = async () => {
+    if ((await act("editResident", residentId, f)).ok) onClose();
   };
   return (
     <Drawer open={open} onClose={onClose} eyebrow="Resident" title="Edit resident" footer={<><button className="abtn ghost sm" type="button" onClick={onClose}>Cancel</button><button className="abtn sm" type="button" onClick={save}>Save</button></>}>
       <Field label="Full name"><input value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} /></Field>
       <Field label="E-mail"><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
       <Field label="Phone"><input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
-      <Alert tone="info">Changes stay in this browser&apos;s demo data. The resident portal is not updated.</Alert>
+      <Alert tone="info">Changes are saved to the shared demo database and show in the resident portal.</Alert>
     </Drawer>
   );
 }

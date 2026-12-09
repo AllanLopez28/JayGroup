@@ -1,5 +1,5 @@
 // Entities and contracts of the staff-panel simulator.
-// Everything here is DEMO data held in the browser. Money is always integer cents.
+// DEMO data loaded from the shared database. Money is always integer cents.
 // Dates are naive New York local strings (see src/lib/admin/time.ts).
 
 import type { KeyLifecycleStatus, BookingLifecycleStatus } from "@/lib/portal/repository";
@@ -322,7 +322,8 @@ export interface AdminSpace {
   blocked: { dateIso: string; reason: string }[];
 }
 
-export type OutboxStatus = "queued" | "sent" | "failed";
+/** E-mail delivery is off: messages are recorded as not_sent (failed = no valid recipient). */
+export type OutboxStatus = "not_sent" | "queued" | "failed";
 
 export interface AdminMessage {
   id: string;
@@ -347,7 +348,8 @@ export type AuditEntity =
   | "space"
   | "building"
   | "settings"
-  | "demo";
+  | "demo"
+  | "session";
 
 export interface AdminAuditEntry {
   id: string;

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/PortalShell";
-import { getSession } from "@/lib/auth/session";
-import { PORTAL_NAV_ITEMS, portalDemoData } from "@/lib/data/portal-demo";
+import { StaffPreviewStrip } from "@/components/portal/StaffPreviewStrip";
+import { PORTAL_NAV_ITEMS } from "@/lib/data/portal-demo";
 import { siteConfig } from "@/lib/data/site";
 import { getPaymentsMode } from "@/lib/env";
+import { logError } from "@/lib/log";
 import { releaseExpiredAuthorizations } from "@/lib/payments/actions";
 import { getPaymentRepository } from "@/lib/payments/repository";
+import { requirePortalPage } from "@/lib/portal/data";
 import { notifications } from "@/lib/portal/notifications";
 import { getPortalRepository } from "@/lib/portal/repository";
 import { getRenewalRepository, isDemoPanelEnabled } from "@/lib/renewals";
@@ -29,55 +30,55 @@ export default async function ResidentDashboardLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const session = await getSession();
-  if (!session) {
-    redirect("/resident-portal/login");
-  }
+  const { session, data } = await requirePortalPage();
 
   // Lazily release any booking card holds whose approval window has passed.
   try {
     await releaseExpiredAuthorizations();
   } catch (err) {
-    console.error("[payments] lazy hold expiration check failed", {
-      error: err instanceof Error ? err.message : "unknown",
-    });
+    logError("payments:release-expired-holds", err);
   }
 
-  const demoPanelEnabled = isDemoPanelEnabled();
+  const demoPanelEnabled = isDemoPanelEnabled() && !session.viewAs;
   const paymentsMode = getPaymentsMode();
 
   const [offer, requests, demoPayments] = await Promise.all([
-    getRenewalRepository().getOffer(portalDemoData.leaseId),
-    getPortalRepository().listRequests(undefined, portalDemoData.primaryResident.id),
+    getRenewalRepository().getOffer(data.leaseId),
+    getPortalRepository().listRequests(undefined, session.residentId),
     demoPanelEnabled
-      ? getPaymentRepository().listAll()
+      ? getPaymentRepository().listForResident(session.residentId)
       : Promise.resolve([]),
   ]);
 
-  const notificationItems = notifications(offer, requests);
+  const notificationItems = notifications(offer, requests, data.announcements.items);
 
   return (
-    <PortalShell
-      logo={{
-        src: siteConfig.logo.src,
-        width: siteConfig.logo.width,
-        height: siteConfig.logo.height,
-        alt: siteConfig.logo.alt,
-      }}
-      navItems={PORTAL_NAV_ITEMS}
-      renewalNeedsAttention={requiresAction(offer)}
-      renewalStage={offer.stage}
-      demoPanelEnabled={demoPanelEnabled}
-      demoPayments={demoPayments}
-      paymentsMode={paymentsMode}
-      buildingTeam={portalDemoData.buildingTeam}
-      resident={{
-        fullName: portalDemoData.primaryResident.fullName,
-        initials: portalDemoData.primaryResident.initials,
-      }}
-      notificationItems={notificationItems}
-    >
-      {children}
-    </PortalShell>
+    <>
+      {session.viewAs ? (
+        <StaffPreviewStrip staffName={session.viewAs.staffName} residentName={data.primaryResident.fullName} />
+      ) : null}
+      <PortalShell
+        logo={{
+          src: siteConfig.logo.src,
+          width: siteConfig.logo.width,
+          height: siteConfig.logo.height,
+          alt: siteConfig.logo.alt,
+        }}
+        navItems={PORTAL_NAV_ITEMS}
+        renewalNeedsAttention={requiresAction(offer)}
+        renewalStage={offer.stage}
+        demoPanelEnabled={demoPanelEnabled}
+        demoPayments={demoPayments}
+        paymentsMode={paymentsMode}
+        buildingTeam={data.buildingTeam}
+        resident={{
+          fullName: data.primaryResident.fullName,
+          initials: data.primaryResident.initials,
+        }}
+        notificationItems={notificationItems}
+      >
+        {children}
+      </PortalShell>
+    </>
   );
 }

@@ -6,17 +6,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { Alert, Drawer, Field, Kv, Pill, SyncNote, Timeline, Who, capTitle } from "@/components/admin/ui";
-import {
-  addBookingNote,
-  addKeyNote,
-  approveBooking,
-  cancelBooking,
-  declineBooking,
-  markKeysPickedUp,
-  markKeysReady,
-  refundKeys,
-  toggleChecklist,
-} from "@/lib/admin/commands";
 import * as sel from "@/lib/admin/selectors";
 import { residentLabel } from "@/lib/admin/status";
 import { daysBetween, fmtDate, fmtHour, fmtStamp } from "@/lib/admin/time";
@@ -33,7 +22,7 @@ function whoSub(state: ReturnType<typeof useAdmin>["state"], residentId: string)
   return ctx ? `${ctx.building.name} · ${ctx.unit}` : "";
 }
 
-function NoteBox({ onSave }: { onSave: (text: string) => boolean }) {
+function NoteBox({ onSave }: { onSave: (text: string) => Promise<boolean> }) {
   const [note, setNote] = useState("");
   return (
     <div>
@@ -41,14 +30,14 @@ function NoteBox({ onSave }: { onSave: (text: string) => boolean }) {
         <textarea value={note} placeholder="Only staff can see this" onChange={(e) => setNote(e.target.value)} />
       </Field>
       <div className="row end" style={{ marginTop: 8 }}>
-        <button className="abtn ghost sm" type="button" disabled={!note.trim()} onClick={() => onSave(note) && setNote("")}>Save note</button>
+        <button className="abtn ghost sm" type="button" disabled={!note.trim()} onClick={async () => { if (await onSave(note)) setNote(""); }}>Save note</button>
       </div>
     </div>
   );
 }
 
 export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { state, can, act, ask } = useAdmin();
+  const { state, can, act, actQuiet, ask } = useAdmin();
   const b = id ? sel.booking(state, id) : undefined;
   const open = !!b;
   if (!b) return <Drawer open={false} onClose={onClose} title="Booking"><span /></Drawer>;
@@ -65,7 +54,7 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
 
   const decline = async () => {
     const reason = await ask({ title: total ? "Decline & release hold" : "Decline request", body: "The resident is notified (simulated) with this reason.", input: { label: "Reason", required: true, placeholder: "e.g. space already reserved" }, confirmLabel: "Decline", tone: "danger" });
-    if (reason) act((s, c) => declineBooking(s, c, b.id, reason));
+    if (reason) act("declineBooking", b.id, reason);
   };
   const cancel = async () => {
     const free = b.quote ? daysBetween(state.todayIso, b.dateIso) >= b.quote.freeCancellationDays : true;
@@ -76,7 +65,7 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
       confirmLabel: "Cancel booking",
       tone: "danger",
     });
-    if (reason) act((s, c) => cancelBooking(s, c, b.id, reason));
+    if (reason) act("cancelBooking", b.id, reason);
   };
 
   return (
@@ -89,7 +78,7 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
         needs ? (
           <>
             <button className="abtn danger" type="button" disabled={!approve} title={capTitle("approve", approve)} onClick={decline}>{total ? "Decline & release" : "Decline"}</button>
-            <button className="abtn" type="button" disabled={!approve} title={capTitle("approve", approve)} onClick={() => act((s, c) => approveBooking(s, c, b.id))}>
+            <button className="abtn" type="button" disabled={!approve} title={capTitle("approve", approve)} onClick={() => act("approveBooking", b.id)}>
               {total ? `Approve & charge ${sel.money(total, false)}` : "Approve"}
             </button>
           </>
@@ -134,7 +123,7 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
           <div className="checks">
             {CHECKLIST.map(([k, label]) => (
               <label key={k}>
-                <input type="checkbox" checked={!!b.checklist[k]} disabled={!approve} onChange={() => act((s, c) => toggleChecklist(s, c, b.id, k), { quiet: true })} />
+                <input type="checkbox" checked={!!b.checklist[k]} disabled={!approve} onChange={() => actQuiet("toggleChecklist", b.id, k)} />
                 {label}
               </label>
             ))}
@@ -152,7 +141,7 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
           {b.notes.map((n, i) => <p key={i} className="note">{n}</p>)}
         </div>
       ) : null}
-      {approve ? <NoteBox onSave={(t) => act((s, c) => addBookingNote(s, c, b.id, t)).ok} /> : null}
+      {approve ? <NoteBox onSave={async (t) => (await act("addBookingNote", b.id, t)).ok} /> : null}
     </Drawer>
   );
 }
@@ -168,11 +157,11 @@ export function KeyDrawer({ id, onClose }: { id: string | null; onClose: () => v
 
   const pickedUp = async () => {
     const who = await ask({ title: "Mark picked up", body: `Only people on the lease can pick up keys: ${household.map((x) => x.fullName).join(", ")}.`, input: { label: "Picked up by", required: true, initial: sel.residentName(state, k.residentId) }, confirmLabel: "Mark picked up" });
-    if (who) act((s, c) => markKeysPickedUp(s, c, k.id, who));
+    if (who) act("markKeysPickedUp", k.id, who);
   };
   const refund = async () => {
     const reason = await ask({ title: `Refund ${k.id}`, body: `Full refund of ${sel.money(k.totalCents)} (simulated).`, input: { label: "Reason", required: true }, confirmLabel: "Refund (simulated)", tone: "danger" });
-    if (reason) act((s, c) => refundKeys(s, c, k.id, reason));
+    if (reason) act("refundKeys", k.id, reason);
   };
 
   return (
@@ -186,7 +175,7 @@ export function KeyDrawer({ id, onClose }: { id: string | null; onClose: () => v
           {k.status === "paid_pending_pickup" || k.status === "ready_for_pickup" ? (
             <button className="abtn danger" type="button" disabled={!can("refund")} title={capTitle("refund", can("refund"))} onClick={refund}>Refund</button>
           ) : null}
-          {k.status === "paid_pending_pickup" ? <button className="abtn" type="button" disabled={!keys} title={capTitle("keys", keys)} onClick={() => act((s, c) => markKeysReady(s, c, k.id))}>Mark ready for pickup</button> : null}
+          {k.status === "paid_pending_pickup" ? <button className="abtn" type="button" disabled={!keys} title={capTitle("keys", keys)} onClick={() => act("markKeysReady", k.id)}>Mark ready for pickup</button> : null}
           {k.status === "ready_for_pickup" ? <button className="abtn" type="button" disabled={!keys} title={capTitle("keys", keys)} onClick={pickedUp}>Mark picked up</button> : null}
         </>
       }
@@ -207,7 +196,7 @@ export function KeyDrawer({ id, onClose }: { id: string | null; onClose: () => v
       />
       <SyncNote>{residentLabel("key", k.status)}{k.status === "ready_for_pickup" || k.status === "picked_up" ? " (the current resident portal still shows “Paid” until it adds pickup steps)" : ""}</SyncNote>
       {k.notes.length ? <div><p className="lbl">Notes</p>{k.notes.map((n, i) => <p key={i} className="note">{n}</p>)}</div> : null}
-      {keys ? <NoteBox onSave={(t) => act((s, c) => addKeyNote(s, c, k.id, t)).ok} /> : null}
+      {keys ? <NoteBox onSave={async (t) => (await act("addKeyNote", k.id, t)).ok} /> : null}
     </Drawer>
   );
 }

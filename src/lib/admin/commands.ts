@@ -1,7 +1,7 @@
-// Commands of the staff-panel simulator. Every command is a pure function:
-// (state, context, input) → new state + message, or an error. Nothing here talks to
-// a payment gateway, a repository, the resident portal or a mail server. The "capability"
-// checks are DEMO restrictions in the browser, not authorization.
+// Staff commands. Every command is a pure function:
+// (state, context, input) → new state + message, or an error. They run on the server
+// through runAdminCommand (src/lib/admin/server/actions.ts), which loads the state from
+// the database, checks the staff session, applies gateway effects and saves the diff.
 
 import { buildRenewalOption } from "@/lib/admin/adapters";
 import { actorOf, can, isStaffEmail, scopeIncludes } from "@/lib/admin/demo-profiles";
@@ -127,7 +127,7 @@ function run<T = undefined>(
         body,
         source,
         createdIso: stamp,
-        status: ok ? "sent" : "failed",
+        status: ok ? "not_sent" : "failed",
         attempts: 1,
       });
     },
@@ -1062,7 +1062,7 @@ export function uploadDocument(state: AdminState, ctx: CommandContext, input: Do
     };
     d.documents.unshift(doc);
     fx.audit("document", id, `Uploaded “${title}”`, input.group === "lease" ? sel.lease(d, input.leaseId!)!.buildingId : "all");
-    return { message: "Document added (stored in this browser session only)", value: id };
+    return { message: "Document added", value: id };
   });
 }
 
@@ -1084,7 +1084,7 @@ export function replaceDocument(state: AdminState, ctx: CommandContext, document
     doc.sizeBytes = sizeBytes;
     doc.publicHref = null;
     fx.audit("document", doc.id, `Replaced file · v${doc.version}`, "all", `v${doc.version - 1} → v${doc.version}`);
-    return `New version v${doc.version} (stored in this browser session only)`;
+    return `New version v${doc.version}`;
   });
 }
 
@@ -1353,12 +1353,12 @@ export function unblockDate(state: AdminState, ctx: CommandContext, spaceId: str
 export function resendMessage(state: AdminState, ctx: CommandContext, messageId: string) {
   return run(state, ctx, "edit", (d, fx) => {
     const m = need(fx, d.outbox.find((x) => x.id === messageId), "Message");
-    if (m.status === "sent") return fx.fail("Already sent (simulated).");
+    if (m.status !== "failed") return fx.fail("Only failed messages can be retried.");
     if (!m.to.includes("@") && !m.to.startsWith("All residents")) return fx.fail("No valid recipient.");
     m.attempts += 1;
-    m.status = "sent";
-    fx.audit("settings", m.id, `Resent “${m.subject}” (simulated)`, "all", "failed → sent");
-    return "Marked as sent (simulated — nothing was delivered)";
+    m.status = "not_sent";
+    fx.audit("settings", m.id, `Resent “${m.subject}” (simulated)`, "all", "failed → not_sent");
+    return "Recorded again (e-mail delivery is off in this demo)";
   });
 }
 

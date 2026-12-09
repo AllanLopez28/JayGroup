@@ -7,6 +7,7 @@ import {
   recordPaymentFailed,
   syncCheckout,
 } from "@/lib/payments/fulfillment";
+import { getPaymentsMode } from "@/lib/env";
 import { getPaymentGatewayAsync } from "@/lib/payments/gateway";
 import { getPaymentRepository } from "@/lib/payments/repository";
 import type { StripeEventLike } from "@/lib/payments/types";
@@ -45,6 +46,10 @@ function revalidatePortalPaymentViews(): void {
 }
 
 export async function POST(req: Request): Promise<Response> {
+  // Only real (sandbox) Stripe events are accepted; the mock gateway has no webhook.
+  if (getPaymentsMode() !== "stripe") {
+    return new NextResponse(null, { status: 404 });
+  }
   const signature = req.headers.get("stripe-signature");
   if (!signature) {
     return new NextResponse(null, { status: 400 });
@@ -67,11 +72,14 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const paymentRepo = getPaymentRepository();
+  let claimed = false;
 
   try {
-    if (await paymentRepo.hasProcessedEvent(event.id)) {
+    // Atomic claim in app.stripe_events: a repeated or concurrent delivery stops here.
+    if (!(await paymentRepo.claimEvent(event.id, event.type))) {
       return NextResponse.json({ received: true, duplicate: true });
     }
+    claimed = true;
 
     const obj = event.data.object;
 
@@ -160,15 +168,16 @@ export async function POST(req: Request): Promise<Response> {
         break;
     }
 
-    await paymentRepo.markEventProcessed(event.id);
     revalidatePortalPaymentViews();
 
     return NextResponse.json({ received: true });
   } catch (err) {
+    // Free the claim so Stripe can retry the event.
+    if (claimed) await paymentRepo.releaseEvent(event.id).catch(() => undefined);
     console.error("[stripe:webhook] internal error processing event", {
       eventId: event.id,
       eventType: event.type,
-      error: err instanceof Error ? err.message : "unknown",
+      error: err instanceof Error ? err.name : "unknown",
     });
     return NextResponse.json(
       { error: "Webhook processing failed" },

@@ -1,7 +1,6 @@
 // DEMO identities and capabilities for the staff panel.
-// These are presentation profiles, NOT authorization: everything runs in the browser
-// and can be bypassed. TODO(auth): replace with a server-verified staff session
-// (Microsoft 365 / Google, TODO(client)) and server-side checks per action and building.
+// The server checks these on every staff action (signed staff session + role + buildings).
+// TODO(auth): real sign-in (Microsoft 365 / Google, TODO(client)) instead of demo profiles.
 
 import type { BuildingScope, Capability, DemoProfile, StaffRole } from "@/lib/admin/types";
 

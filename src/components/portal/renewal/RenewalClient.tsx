@@ -47,7 +47,6 @@ import {
   requestEmailCorrection,
   requestSignerReminder,
   requestVisit,
-  uploadSignedLease,
   type RenewalActionResult,
 } from "@/lib/renewals/actions";
 import {
@@ -55,6 +54,7 @@ import {
   signedCount,
   type VisitDateOption,
 } from "@/lib/renewals/rules";
+import { submitSignedLease } from "@/components/portal/renewal/submit-signed-lease";
 import type {
   RenewalBanner,
   RenewalOffer,
@@ -826,7 +826,7 @@ export function RenewalClient({
             offer={offer}
             isChanges={initialView === "changes"}
             isPending={isPending}
-            onSubmit={(fd) => runAction(() => uploadSignedLease(fd))}
+            onSubmit={(fd) => runAction(() => submitSignedLease(fd))}
             onChangeMethod={() => setSwitchOpen(true)}
           />
         );

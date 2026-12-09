@@ -1,6 +1,5 @@
-// File helpers for the staff-panel simulator: CSV import/export, a tiny generated
-// sample PDF, and an in-memory registry of uploaded files (object URLs).
-// Uploaded bytes never go to localStorage or a server; they are lost on reload.
+// Browser-side file helpers for the staff panel: CSV import/export, a quick PDF check
+// before a signed upload (the server checks again), and a small sample PDF for tests.
 
 import type { NewResidentInput } from "@/lib/admin/commands";
 import { isIsoDate } from "@/lib/admin/time";
@@ -165,22 +164,6 @@ export function openBlob(bytes: Uint8Array | Blob, mime = "application/pdf") {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-/* ---------------- uploaded files (memory only) ---------------- */
-
-const uploads = new Map<string, Blob>();
-
-export function rememberUpload(key: string, file: Blob) {
-  uploads.set(key, file);
-}
-
-export function uploadedFile(key: string): Blob | undefined {
-  return uploads.get(key);
-}
-
-export function forgetUploads() {
-  uploads.clear();
-}
-
 export function fmtBytes(n: number | null): string {
   if (!n) return "";
   if (n < 1024) return `${n} B`;
@@ -192,9 +175,9 @@ export function fmtBytes(n: number | null): string {
 
 
 /**
- * Checks a local file before the demo keeps it in memory: declared type, size and the
- * "%PDF" signature. This is a basic check only; it does not prove the PDF is well formed
- * or safe (no antivirus, no parsing). TODO(storage): scan and store privately on a server.
+ * Quick check before uploading: declared type, size and the "%PDF" signature. The server
+ * re-reads the stored object and checks size and signature again before using it. This
+ * does not prove the PDF is well formed or safe (no antivirus, no parsing).
  */
 export async function checkPdf(file: File): Promise<string | null> {
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return "Only PDF files are accepted.";

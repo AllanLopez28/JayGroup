@@ -3,7 +3,7 @@ import {
   DocumentsView,
   type DocumentRowItem,
 } from "@/components/portal/DocumentsView";
-import { portalDemoData } from "@/lib/data/portal-demo";
+import { requirePortalPage } from "@/lib/portal/data";
 import { getRenewalRepository } from "@/lib/renewals";
 import { getActiveOption } from "@/lib/renewals/rules";
 
@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ResidentDashboardDocumentsPage() {
-  const offer = await getRenewalRepository().getOffer(portalDemoData.leaseId);
+  const { data } = await requirePortalPage();
+  const offer = await getRenewalRepository().getOffer(data.leaseId);
 
-  const docs: DocumentRowItem[] = portalDemoData.documents.map((d) => ({
+  const docs: DocumentRowItem[] = data.documents.map((d) => ({
     id: d.id,
     group: d.group,
     title: d.title,
@@ -40,8 +41,8 @@ export default async function ResidentDashboardDocumentsPage() {
 
   return (
     <DocumentsView
-      unitLabel={portalDemoData.building.unit}
-      buildingName={portalDemoData.building.name}
+      unitLabel={data.building.unit}
+      buildingName={data.building.name}
       documents={docs}
     />
   );

@@ -138,6 +138,7 @@ export interface ResidentLoginConfig {
   title: string;
   lead: string;
   demoNotice: string;
+  demoResidentsLabel: string;
   emailLabel: string;
   emailPlaceholder: string;
   passwordLabel: string;
@@ -169,7 +170,8 @@ export const residentLoginConfig: ResidentLoginConfig = {
   eyebrow: "Resident Portal",
   title: "Sign in",
   lead: "Use the email address on your lease.",
-  demoNotice: "Demo mode — any email and password will sign you in.",
+  demoNotice: "Demo mode — sign in with a demo resident below, or type a demo resident's e-mail. The password is not checked or stored.",
+  demoResidentsLabel: "Demo residents",
   emailLabel: "Email address",
   emailPlaceholder: "name@email.com",
   passwordLabel: "Password",

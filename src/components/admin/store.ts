@@ -1,64 +1,41 @@
-// Browser-only store of the staff-panel simulator. Module singleton + useSyncExternalStore.
-// Never read during SSR: the server snapshot is null and the UI waits for mount.
+"use client";
 
-import { useSyncExternalStore } from "react";
-import { IDENTITY_KEY, LocalAdminRepository, STATE_KEY, type AdminRepository } from "@/lib/admin/demo-repository";
-import { resolveProfile } from "@/lib/admin/demo-profiles";
-import { AUTH_BYPASS, BYPASS_ADMIN_EMAIL } from "@/lib/auth/bypass";
-import type { AdminState, CommandContext, CommandResult, DemoProfile } from "@/lib/admin/types";
-import { forgetUploads } from "@/lib/admin/files";
+// Staff panel data on the client: the scoped state the server rendered, replaced by the
+// state each server action returns. Nothing is kept in localStorage; only the building
+// selector is remembered for the tab (sessionStorage).
+
+import { createContext, createElement, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { AdminState, DemoProfile } from "@/lib/admin/types";
 
 export interface AdminSnapshot {
   state: AdminState;
-  profile: DemoProfile | null;
+  profile: DemoProfile;
   /** "all" or a building id. */
   selected: string;
-  recovered: boolean;
+  /** DEMO_MODE: Demo tools, simulations and the demo clock are available. */
+  demoMode: boolean;
 }
 
-const SELECTED_KEY = "jg-admin-demo:building";
-
-let repo: AdminRepository | null = null;
-let snap: AdminSnapshot | null = null;
-const listeners = new Set<() => void>();
-
-function emit() {
-  listeners.forEach((l) => l());
+interface AdminData {
+  snapshot: AdminSnapshot;
+  setState(state: AdminState): void;
+  select(buildingId: string): void;
 }
 
-function readIdentity(): string | null {
+const SELECTED_KEY = "jg-admin:building";
+
+const DataContext = createContext<AdminData | null>(null);
+
+const subscribeNothing = () => () => {};
+function readSavedBuilding(): string | null {
   try {
-    return sessionStorage.getItem(IDENTITY_KEY) ?? localStorage.getItem(IDENTITY_KEY);
+    return sessionStorage.getItem(SELECTED_KEY);
   } catch {
     return null;
   }
 }
 
-function init(): AdminSnapshot {
-  if (snap) return snap;
-  repo = new LocalAdminRepository(window.localStorage);
-  const { state, recovered } = repo.load();
-  const email = readIdentity() ?? (AUTH_BYPASS ? BYPASS_ADMIN_EMAIL : null);
-  const profile = email ? resolveProfile(email) : null;
-  let selected = "all";
-  try {
-    selected = sessionStorage.getItem(SELECTED_KEY) ?? "all";
-  } catch {
-    /* ignore */
-  }
-  snap = { state, profile, selected: normalizeSelected(profile, selected, state), recovered };
-  if (recovered) repo.save(state);
-  window.addEventListener("storage", (e) => {
-    if (e.key === STATE_KEY && repo && snap) {
-      snap = { ...snap, state: repo.load().state };
-      emit();
-    }
-  });
-  return snap;
-}
-
-function normalizeSelected(profile: DemoProfile | null, selected: string, state: AdminState): string {
-  if (!profile) return "all";
+function normalizeSelected(profile: DemoProfile, selected: string, state: AdminState): string {
   if (profile.buildings !== "all") {
     if (profile.buildings.length === 1) return profile.buildings[0];
     return selected === "all" || profile.buildings.includes(selected) ? selected : "all";
@@ -66,90 +43,52 @@ function normalizeSelected(profile: DemoProfile | null, selected: string, state:
   return selected === "all" || state.buildings.some((b) => b.id === selected) ? selected : "all";
 }
 
-function subscribe(l: () => void) {
-  listeners.add(l);
-  return () => listeners.delete(l);
+export function AdminDataProvider({
+  initialState,
+  profile,
+  demoMode,
+  children,
+}: {
+  initialState: AdminState;
+  profile: DemoProfile;
+  demoMode: boolean;
+  children: ReactNode;
+}) {
+  const [state, setState] = useState(initialState);
+  const [fromServer, setFromServer] = useState(initialState);
+  // A server refresh (router.refresh, revalidation) brings newer data.
+  if (fromServer !== initialState) {
+    setFromServer(initialState);
+    setState(initialState);
+  }
+  const [choice, setChoice] = useState<string | null>(null);
+  const saved = useSyncExternalStore(subscribeNothing, readSavedBuilding, () => null);
+  const selected = normalizeSelected(profile, choice ?? saved ?? "all", state);
+
+  const select = useCallback(
+    (buildingId: string) => {
+      const next = normalizeSelected(profile, buildingId, state);
+      try {
+        sessionStorage.setItem(SELECTED_KEY, next);
+      } catch {
+        /* ignore */
+      }
+      setChoice(next);
+    },
+    [profile, state]
+  );
+
+  const value = useMemo<AdminData>(
+    () => ({ snapshot: { state, profile, selected, demoMode }, setState, select }),
+    [state, profile, selected, demoMode, select]
+  );
+  return createElement(DataContext.Provider, { value }, children);
 }
 
-function getSnapshot() {
-  return typeof window === "undefined" ? null : init();
-}
-
-function getServerSnapshot() {
-  return null;
+export function useAdminData(): AdminData | null {
+  return useContext(DataContext);
 }
 
 export function useAdminSnapshot(): AdminSnapshot | null {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useContext(DataContext)?.snapshot ?? null;
 }
-
-function set(next: Partial<AdminSnapshot>) {
-  const cur = init();
-  snap = { ...cur, ...next };
-  if (next.state && repo) repo.save(next.state);
-  emit();
-}
-
-export const adminStore = {
-  get: () => init(),
-
-  /** Runs a pure command with the current demo identity; persists on success. */
-  run<T>(fn: (state: AdminState, ctx: CommandContext) => CommandResult<T>): CommandResult<T> {
-    const cur = init();
-    if (!cur.profile) return { ok: false, error: "Sign in with a demo profile first." };
-    const res = fn(cur.state, { profile: cur.profile });
-    if (res.ok) set({ state: res.state });
-    return res;
-  },
-
-  /** Demo identity only. Never touches the resident portal session (jg_session). */
-  signIn(email: string, remember: boolean): DemoProfile | null {
-    const profile = resolveProfile(email);
-    if (!profile) return null;
-    try {
-      localStorage.removeItem(IDENTITY_KEY);
-      sessionStorage.removeItem(IDENTITY_KEY);
-      (remember ? localStorage : sessionStorage).setItem(IDENTITY_KEY, profile.email);
-    } catch {
-      /* in-memory only */
-    }
-    const cur = init();
-    set({ profile, selected: normalizeSelected(profile, "all", cur.state) });
-    return profile;
-  },
-
-  signOut() {
-    try {
-      localStorage.removeItem(IDENTITY_KEY);
-      sessionStorage.removeItem(IDENTITY_KEY);
-      sessionStorage.removeItem(SELECTED_KEY);
-    } catch {
-      /* ignore */
-    }
-    set({ profile: null, selected: "all" });
-  },
-
-  select(buildingId: string) {
-    const cur = init();
-    const selected = normalizeSelected(cur.profile, buildingId, cur.state);
-    try {
-      sessionStorage.setItem(SELECTED_KEY, selected);
-    } catch {
-      /* ignore */
-    }
-    set({ selected });
-  },
-
-  /** Restores the seed: data, counters, audit and Outbox of the panel only. */
-  reset() {
-    if (!repo) init();
-    const state = repo!.reset();
-    forgetUploads();
-    set({ state, recovered: false });
-    repo!.save(state);
-  },
-
-  dismissRecovered() {
-    set({ recovered: false });
-  },
-};

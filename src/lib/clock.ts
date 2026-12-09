@@ -1,5 +1,6 @@
-const DEMO_PORTAL_TODAY = "2026-12-02";
-const DEMO_RENEWAL_TODAY = "2027-05-06";
+// Date helpers shared by server and client. Business dates are New York dates. In demo
+// mode "today" comes from the shared demo clock (settings.demo_clock, see
+// src/lib/demo-clock.ts); this module only knows the real New York date.
 
 const nyIsoFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York",
@@ -8,21 +9,9 @@ const nyIsoFormatter = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-export type ClockScope = "portal" | "renewal";
-
-export function isMockClock(): boolean {
-  return process.env.RENEWALS_REPO === "mock";
-}
-
-export function todayIso(scope: ClockScope = "portal"): string {
-  if (isMockClock()) {
-    return scope === "renewal" ? DEMO_RENEWAL_TODAY : DEMO_PORTAL_TODAY;
-  }
+/** Real New York date (YYYY-MM-DD). Server code should use getToday() instead. */
+export function realTodayIso(): string {
   return nyIsoFormatter.format(new Date());
-}
-
-export function now(scope: ClockScope = "portal"): Date {
-  return isoToNoonUtc(todayIso(scope));
 }
 
 export function isoToNoonUtc(iso: string): Date {

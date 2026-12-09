@@ -3,8 +3,7 @@ import {
   ExtraKeyForm,
   type ExtraKeyCheckoutBanner,
 } from "@/components/portal/ExtraKeyForm";
-import { getSession } from "@/lib/auth/session";
-import { portalDemoData } from "@/lib/data/portal-demo";
+import { requirePortalPage } from "@/lib/portal/data";
 import { syncCheckout } from "@/lib/payments/fulfillment";
 import { getPaymentRepository } from "@/lib/payments/repository";
 import { getPortalRepository } from "@/lib/portal/repository";
@@ -24,8 +23,8 @@ interface ExtraKeyPageProps {
 export default async function ResidentDashboardExtraKeyPage({
   searchParams,
 }: ExtraKeyPageProps) {
-  const [session, params] = await Promise.all([getSession(), searchParams]);
-  const residentId = portalDemoData.primaryResident.id;
+  const [{ session, data }, params] = await Promise.all([requirePortalPage(), searchParams]);
+  const residentId = session.residentId;
   const paymentRepo = getPaymentRepository();
 
   let checkoutBanner: ExtraKeyCheckoutBanner | undefined;
@@ -74,10 +73,10 @@ export default async function ResidentDashboardExtraKeyPage({
 
   return (
     <ExtraKeyForm
-      keyTypes={portalDemoData.keys.types}
-      feePerKeyCents={portalDemoData.keys.feePerKeyCents}
-      minQty={portalDemoData.keys.minQty}
-      maxQty={portalDemoData.keys.maxQty}
+      keyTypes={data.keys.types}
+      feePerKeyCents={data.keys.feePerKeyCents}
+      minQty={data.keys.minQty}
+      maxQty={data.keys.maxQty}
       requests={requests}
       checkoutBanner={checkoutBanner}
     />

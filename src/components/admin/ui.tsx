@@ -2,10 +2,10 @@
 
 // Small presentational primitives for the staff panel (reference class names, .adm scope).
 
+import { CAPABILITY_LABEL } from "@/lib/admin/commands";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/admin/icons";
-import { CAPABILITY_LABEL } from "@/lib/admin/commands";
 import { statusDef, fill, type StatusKind, type StatusVars } from "@/lib/admin/status";
 import { initials } from "@/lib/admin/selectors";
 import type { Capability } from "@/lib/admin/types";

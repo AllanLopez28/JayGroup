@@ -6,7 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { Icon, type IconName } from "@/components/admin/icons";
-import { adminStore, useAdminSnapshot } from "@/components/admin/store";
+import { useAdminData } from "@/components/admin/store";
+import { staffSignOutAction } from "@/app/admin/login/actions";
 import { can } from "@/lib/admin/demo-profiles";
 import * as sel from "@/lib/admin/selectors";
 import type { Capability } from "@/lib/admin/types";
@@ -92,9 +93,11 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
             <small>{profile.roleLabel}</small>
           </span>
         </div>
-        <button className="signout" type="button" onClick={() => adminStore.signOut()}>
-          SWITCH DEMO PROFILE
-        </button>
+        <form action={staffSignOutAction}>
+          <button className="signout" type="submit">
+            SWITCH PROFILE
+          </button>
+        </form>
       </div>
     </aside>
   );
@@ -124,13 +127,14 @@ function Crumb() {
 
 function BuildingSelect() {
   const { state, profile, snapshot } = useAdmin();
+  const data = useAdminData();
   const list = sel.profileBuildings(state, profile);
   const single = profile.buildings !== "all" && profile.buildings.length === 1;
   return (
     <label className="bsel">
       <Icon name="bld" />
       <span className="sr">Building</span>
-      <select aria-label="Building" value={snapshot.selected} onChange={(e) => adminStore.select(e.target.value)} disabled={single}>
+      <select aria-label="Building" value={snapshot.selected} onChange={(e) => data?.select(e.target.value)} disabled={single}>
         {!single ? <option value="all">All buildings</option> : null}
         {list.map((b) => (
           <option key={b.id} value={b.id}>
@@ -258,9 +262,9 @@ function CapabilityGate({ children }: { children: ReactNode }) {
   if (item.cap && !can(profile, item.cap)) {
     return (
       <div className="card" style={{ maxWidth: 560 }}>
-        <h2>Not available for this demo profile</h2>
+        <h2>Not available for your profile</h2>
         <p className="muted" style={{ marginTop: 8 }}>
-          {profile.roleLabel} can&apos;t open {item.label}. Switch demo profile to try it. These restrictions are a demo and run in the browser only.
+          {profile.roleLabel} can&apos;t open {item.label}. The server refuses these actions for your profile.
         </p>
         <Link className="abtn sm" href="/admin">Back to overview</Link>
       </div>
@@ -303,14 +307,7 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Panel layout: requires a demo profile, otherwise sends the visitor to /admin/login. */
+/** Panel layout. The server layout already checked the staff session. */
 export function PanelShell({ children }: { children: ReactNode }) {
-  const snap = useAdminSnapshot();
-  const router = useRouter();
-  const signedIn = !!snap?.profile;
-  useEffect(() => {
-    if (snap && !snap.profile) router.replace("/admin/login");
-  }, [snap, router]);
-  if (!signedIn) return <div className="boot">Redirecting to the demo sign-in…</div>;
   return <Shell>{children}</Shell>;
 }

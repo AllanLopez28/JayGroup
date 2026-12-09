@@ -1,14 +1,62 @@
-import { daysBetweenIso, formatDateNY, formatHour24 } from "@/lib/clock";
-import { portalDemoData } from "@/lib/data/portal-demo";
+import { formatDateNY, formatHour24 } from "@/lib/clock";
+import { portalUiContent } from "@/lib/data/portal-demo";
 import type { PortalKeyType, PortalSpace } from "@/lib/data/portal-demo";
+import { currentPricing } from "@/lib/admin/selectors";
+import type { AdminState } from "@/lib/admin/types";
 import type { PaymentLineItem } from "@/lib/payments/types";
 
-const nyIsoFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+/** Prices in force for one building, read from the database state (never hardcoded). */
+export interface PricingCatalog {
+  keys: {
+    types: readonly PortalKeyType[];
+    minQty: number;
+    maxQty: number;
+    feePerKeyCents: number;
+  };
+  spaces: readonly PortalSpace[];
+}
+
+/** Builds the catalog from the canonical state: key policy + current space price versions. */
+export function pricingCatalogFromState(state: AdminState, buildingId: string): PricingCatalog {
+  return {
+    keys: {
+      types: portalUiContent.keys.types,
+      minQty: portalUiContent.keys.minQty,
+      maxQty: state.policies.maxKeysPerRequest,
+      feePerKeyCents: state.policies.keyPriceCents,
+    },
+    spaces: state.spaces
+      .filter((s) => s.buildingId === buildingId && s.active)
+      .map((s) => {
+        const p = currentPricing(state, s);
+        return {
+          id: s.id as PortalSpace["id"],
+          category: s.category,
+          name: s.name,
+          hoursLabel: "",
+          openHour: s.openHour,
+          closeHour: s.closeHour,
+          icon: "lounge" as const,
+          ...(p
+            ? {
+                pricing: {
+                  hourlyRateCents: p.hourlyRateCents,
+                  minHours: p.minHours,
+                  cleaningFeeCents: p.cleaningFeeCents,
+                  maxGuests: p.maxGuests,
+                  overtimeIncrementMinutes: p.overtimeMinutes,
+                  overtimeIncrementCents: p.overtimeCents,
+                  lateCancellationFeeCents: p.lateCancellationFeeCents,
+                  freeCancellationDays: p.freeCancellationDays,
+                  version: p.version,
+                },
+              }
+            : {}),
+        };
+      }),
+  };
+}
+
 
 export interface ExtraKeyPricingResult {
   keyType: PortalKeyType;
@@ -20,14 +68,15 @@ export interface ExtraKeyPricingResult {
 
 export function priceExtraKey(
   keyTypeId: string,
-  qty: number
+  qty: number,
+  catalog: PricingCatalog
 ): ExtraKeyPricingResult {
-  const keyType = portalDemoData.keys.types.find((k) => k.id === keyTypeId);
+  const keyType = catalog.keys.types.find((k) => k.id === keyTypeId);
   if (!keyType) {
     throw new Error(`Invalid key type: "${keyTypeId}".`);
   }
 
-  const { minQty, maxQty, feePerKeyCents } = portalDemoData.keys;
+  const { minQty, maxQty, feePerKeyCents } = catalog.keys;
   if (!Number.isInteger(qty) || qty < minQty || qty > maxQty) {
     throw new Error(
       `Invalid key quantity: ${qty}. Must be an integer between ${minQty} and ${maxQty}.`
@@ -64,9 +113,10 @@ export interface BookingPricingResult {
 export function priceBooking(
   spaceId: string,
   durationHours: number,
+  catalog: PricingCatalog,
   options?: { dateIso?: string; startHour?: number }
 ): BookingPricingResult {
-  const space = portalDemoData.spaces.items.find((s) => s.id === spaceId);
+  const space = catalog.spaces.find((s) => s.id === spaceId);
   if (!space) {
     throw new Error(`Invalid space: "${spaceId}".`);
   }
@@ -124,68 +174,4 @@ export function priceBooking(
   };
 }
 
-export interface CancellationRefundResult {
-  refundCents: number;
-  retainedFeeCents: number;
-  isFullRefund: boolean;
-  daysBeforeEvent: number;
-  freeCancellationDays: number;
-  lateCancellationFeeCents: number;
-}
-
-export function refundForCancellation(
-  booking: {
-    spaceId: string;
-    eventDateIso: string;
-    totalCents: number;
-  },
-  cancelledAt: Date | string
-): CancellationRefundResult {
-  const space = portalDemoData.spaces.items.find(
-    (s) => s.id === booking.spaceId
-  );
-  if (!space || !space.pricing) {
-    throw new Error(
-      `Cannot calculate cancellation refund for space "${booking.spaceId}".`
-    );
-  }
-  if (!Number.isInteger(booking.totalCents) || booking.totalCents < 0) {
-    throw new Error("Invalid booking totalCents.");
-  }
-
-  const { freeCancellationDays, lateCancellationFeeCents } = space.pricing;
-  const cancelledIso =
-    typeof cancelledAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(cancelledAt)
-      ? cancelledAt
-      : nyIsoFormatter.format(
-          typeof cancelledAt === "string" ? new Date(cancelledAt) : cancelledAt
-        );
-
-  const daysBeforeEvent = daysBetweenIso(cancelledIso, booking.eventDateIso);
-
-  if (daysBeforeEvent >= freeCancellationDays) {
-    return {
-      refundCents: booking.totalCents,
-      retainedFeeCents: 0,
-      isFullRefund: true,
-      daysBeforeEvent,
-      freeCancellationDays,
-      lateCancellationFeeCents,
-    };
-  }
-
-  const retainedFeeCents = Math.min(
-    booking.totalCents,
-    lateCancellationFeeCents
-  );
-  const refundCents = Math.max(0, booking.totalCents - retainedFeeCents);
-
-  return {
-    refundCents,
-    retainedFeeCents,
-    isFullRefund: refundCents === booking.totalCents,
-    daysBeforeEvent,
-    freeCancellationDays,
-    lateCancellationFeeCents,
-  };
-}
+export { refundForCancellation, type CancellationRefundResult } from "@/lib/payments/refund";

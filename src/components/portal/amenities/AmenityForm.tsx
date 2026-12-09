@@ -447,7 +447,7 @@ export function AmenityForm({
         </div>
       </form>
 
-      <YourBookingsSection bookings={bookings} />
+      <YourBookingsSection bookings={bookings} todayDateIso={todayDateIso} />
 
       {form.selectedSpace.pricing && (
         <ReservationTermsPanel

@@ -1,14 +1,14 @@
 "use client";
 
+import type { NewResidentInput } from "@/lib/admin/commands";
+import { downloadText, toCsv, validateImport, type ImportRow } from "@/lib/admin/files";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { useQuery } from "@/components/admin/hooks";
 import { Icon } from "@/components/admin/icons";
 import { Alert, Drawer, Field, PageHead, Pill, Tone, capTitle } from "@/components/admin/ui";
-import { addResident, importResidents, type NewResidentInput } from "@/lib/admin/commands";
 import { IMPORT_SAMPLE_CSV } from "@/lib/data/admin-demo";
-import { downloadText, toCsv, validateImport, type ImportRow } from "@/lib/admin/files";
 import * as sel from "@/lib/admin/selectors";
 import { fmtDate, fmtShort } from "@/lib/admin/time";
 
@@ -173,9 +173,9 @@ function AddResidentDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const [f, setF] = useState(blank);
   const vacant = state.units.filter((u) => u.buildingId === f.buildingId && u.status === "vacant");
   const set = (k: keyof typeof blank) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
-  const save = () => {
+  const save = async () => {
     const input: NewResidentInput = { ...f, rentCents: Math.round(Number(f.rent) * 100) };
-    const res = act((s, c) => addResident(s, c, input));
+    const res = await act("addResident", input);
     if (res.ok) {
       setF(blank);
       onClose();
@@ -240,8 +240,8 @@ function ImportDrawer({ open, onClose }: { open: boolean; onClose: () => void })
     setFileName("");
     onClose();
   };
-  const run = () => {
-    const res = act((s, c) => importResidents(s, c, valid.map((r) => r.input!)));
+  const run = async () => {
+    const res = await act("importResidents", valid.map((r) => r.input!));
     if (res.ok) close();
   };
   return (

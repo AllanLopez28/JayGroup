@@ -1,32 +1,34 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AUTH_BYPASS } from "@/lib/auth/bypass";
+import { RESIDENT_COOKIE, STAFF_COOKIE, verifyToken } from "@/lib/auth/token";
 
-const SESSION_COOKIE_NAME = "jg_session";
-const LOGIN_PATH = "/resident-portal/login";
-const PUBLIC_API_PREFIXES = ["/api/stripe/webhook"];
+// First gate only: checks the signed session cookie and redirects to the matching login
+// with a validated ?next=. Layouts, pages, routes and actions check again on the server.
 
-export function proxy(request: NextRequest) {
-  if (
-    PUBLIC_API_PREFIXES.some((prefix) =>
-      request.nextUrl.pathname.startsWith(prefix)
-    )
-  ) {
-    return NextResponse.next();
-  }
+const PORTAL_LOGIN = "/resident-portal/login";
+const ADMIN_LOGIN = "/admin/login";
 
-  const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
-  if (hasSessionCookie || AUTH_BYPASS) {
-    return NextResponse.next();
-  }
-
-  const loginUrl = new URL(LOGIN_PATH, request.url);
-  const requestedPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
-  loginUrl.searchParams.set("next", requestedPath);
-  return NextResponse.redirect(loginUrl);
+function redirectToLogin(request: NextRequest, login: string) {
+  const url = new URL(login, request.url);
+  url.search = "";
+  url.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  return NextResponse.redirect(url);
 }
 
-// Note: /api/stripe/webhook is intentionally excluded from the matcher because
-// Stripe webhooks authenticate via stripe-signature rather than a resident cookie.
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const secret = process.env.SESSION_SECRET ?? "";
+
+  if (pathname.startsWith("/admin")) {
+    if (pathname === ADMIN_LOGIN || pathname.startsWith(`${ADMIN_LOGIN}/`)) return NextResponse.next();
+    const ok = secret.length >= 32 && (await verifyToken(request.cookies.get(STAFF_COOKIE)?.value, secret, "staff"));
+    return ok ? NextResponse.next() : redirectToLogin(request, ADMIN_LOGIN);
+  }
+
+  const ok = secret.length >= 32 && (await verifyToken(request.cookies.get(RESIDENT_COOKIE)?.value, secret, "resident"));
+  return ok ? NextResponse.next() : redirectToLogin(request, PORTAL_LOGIN);
+}
+
+// /api/stripe/webhook is not matched: Stripe authenticates with its signature header.
 export const config = {
-  matcher: ["/resident-portal/dashboard/:path*"],
+  matcher: ["/resident-portal/dashboard/:path*", "/admin/:path*", "/admin"],
 };

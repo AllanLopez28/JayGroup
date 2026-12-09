@@ -7,7 +7,7 @@ Hosted Stripe Checkout integration for the Jay Group Resident Portal.
 1. **Extra key (`/resident-portal/dashboard/extra-key`)**
    - Immediate charge (`capture_method: "automatic"`).
    - Triggered when the resident presses **Send request**.
-   - Server computes total from `portalDemoData.keys` (`$25/key`, max `4`).
+   - Server computes total from the key policies in the database (`$25/key`, max `4`).
    - Reuses an existing open Checkout session if the resident retries an identical unpaid request.
    - Paid key requests transition to `paid_pending_pickup` (`Paid`) and move to card payment history on **Payments**.
 
@@ -20,7 +20,7 @@ Hosted Stripe Checkout integration for the Jay Group Resident Portal.
    - Staff declines or approval window expires → releases the hold (`Declined — hold released`).
    - Resident cancels:
      - While `authorized` → releases the hold immediately.
-     - While `captured` → computes refund from space pricing (`freeCancellationDays` / `lateCancellationFeeCents`).
+     - While `captured` → computes refund from the cancellation terms **copied into the booking** when it was made (`freeCancellationDays` / `lateCancellationFeeCents`), so later price changes don't affect it.
 
 ## Cómo probar
 
@@ -31,22 +31,22 @@ Prerrequisitos previos (solo una vez): tener Stripe CLI instalado, haber ejecuta
 3. `npm run dev:pay` — inicia Next.js (`localhost:3000`) y el listener de webhooks (`stripe listen --forward-to localhost:3000/api/stripe/webhook`) juntos.
 4. Pagar con la tarjeta de prueba `4242 4242 4242 4242` (cualquier fecha futura y CVC `424`).
 
-Usa el botón **Payments** en la barra superior de **Demo controls** (visible solo fuera de producción) para aprobar/capturar reservas, rechazar/liberar retenciones, emitir reembolsos o expirar retenciones al instante contra el sandbox real de Stripe.
+Aprobar/capturar reservas, rechazar/liberar retenciones, reembolsar o expirar retenciones se hace desde el **panel de staff** (`/admin/bookings`, `/admin/extra-keys`, `/admin/card-payments`, Demo tools → "Expire holds now"). Cada acción corre en el servidor (`runAdminCommand`) y llama al gateway activo: el sandbox de Stripe o el simulado. Los pagos del seed no tienen objeto en Stripe y solo cambian en la base de datos.
 
 ## Mock Mode (sin Stripe)
 
-Si estableces `PAYMENTS_MODE=mock` en `.env.local` (o no configuras `STRIPE_SECRET_KEY`), el portal usa `MockGateway` y redirige a `/resident-portal/dashboard/checkout/mock?session=...`, donde puedes simular **Pay (test)**, **Decline (test)** y **Cancel**.
+Si estableces `PAYMENTS_MODE=mock` en `.env.local` (o no configuras `STRIPE_SECRET_KEY`), el portal usa `MockGateway` y redirige a `/resident-portal/dashboard/checkout/mock?session=...`, donde puedes simular **Pay (test)**, **Decline (test)** y **Cancel**. Las sesiones simuladas se guardan en la tabla `mock_checkout_sessions`, así que sobreviven a reinicios y a varias instancias. En modo mock la ruta del webhook responde 404.
 
 ## Seguridad y restricciones de sandbox
 
 - Todos los scripts (`stripe:setup`, `stripe:secret`, `stripe:listen`) y `src/lib/env.ts` rechazan claves que no empiecen con `sk_test_` (salvo `PAYMENTS_ALLOW_LIVE=true`, no habilitado en esta fase).
 - El cliente nunca envía montos, precios ni IDs de pago para cobrar; todo se calcula en el servidor en centavos enteros.
-- El webhook (`/api/stripe/webhook`) está excluido de `src/proxy.ts`, valida la firma con `stripe.webhooks.constructEvent` sobre el cuerpo crudo (`req.text()`), es idempotente por `event.id` y sincroniza el estado consultando Stripe directamente (`syncCheckout`).
+- El webhook (`/api/stripe/webhook`) está excluido de `src/proxy.ts`, valida la firma con `stripe.webhooks.constructEvent` sobre el cuerpo crudo (`req.text()`), reclama cada `event.id` en la tabla `stripe_events` **antes** de procesarlo (si falla, libera el reclamo para que Stripe reintente) y sincroniza el estado consultando Stripe directamente (`syncCheckout`).
 - Límite de tasa en memoria: máximo 5 sesiones de Checkout por residente cada 10 minutos.
 
 ## Checklist antes de pasar a producción
 
-- **Base de datos real:** `PaymentRepository` (`src/lib/payments/repository.ts`) y `PortalRepository` (`src/lib/portal/repository.ts`) viven actualmente en memoria (`globalThis`). En producción deben migrarse a la base de datos real manteniendo control de concurrencia optimista (`version`) e idempotencia de eventos de webhook (`processed_stripe_events`).
+- **Base de datos:** hecho. Pagos, eventos de pago, reembolsos (`payment_refunds`), eventos de Stripe y sesiones simuladas viven en Supabase Postgres (ver `docs/database/demo-db.md`), con control optimista (`version`) y escrituras bajo *advisory lock*.
 - **Cron de expiración:** `releaseExpiredAuthorizations()` actualmente se invoca de forma perezosa al cargar el dashboard. En producción debe ejecutarse además desde un cron programado (p. ej., cada hora).
 - **Recibos por correo:** activar recibos automáticos en el Dashboard de Stripe (Settings → Emails).
 - **Disputas (`charge.dispute.created`):** conectar alerta al equipo de administración cuando un pago se marque con `needsReview: true`.

@@ -1,3 +1,5 @@
+import { getDataMode } from "@/lib/env";
+import { dbPaymentRepository } from "@/lib/payments/db-repository";
 import type { PaymentRecord } from "@/lib/payments/types";
 
 export class OptimisticConcurrencyError extends Error {
@@ -24,6 +26,10 @@ export interface PaymentRepository {
   listAll(): Promise<readonly PaymentRecord[]>;
   hasProcessedEvent(eventId: string): Promise<boolean>;
   markEventProcessed(eventId: string): Promise<void>;
+  /** Records a Stripe event id before processing; false when it was already claimed. */
+  claimEvent(eventId: string, type: string): Promise<boolean>;
+  /** Frees a claim after a processing failure so Stripe can retry. */
+  releaseEvent(eventId: string): Promise<void>;
   reset(): Promise<void>;
 }
 
@@ -133,6 +139,17 @@ export const memoryPaymentRepository: PaymentRepository = {
     getPaymentStore().processedEvents.add(eventId);
   },
 
+  async claimEvent(eventId) {
+    const store = getPaymentStore();
+    if (store.processedEvents.has(eventId)) return false;
+    store.processedEvents.add(eventId);
+    return true;
+  },
+
+  async releaseEvent(eventId) {
+    getPaymentStore().processedEvents.delete(eventId);
+  },
+
   async reset() {
     const store = getPaymentStore();
     store.payments = [];
@@ -140,6 +157,7 @@ export const memoryPaymentRepository: PaymentRepository = {
   },
 };
 
+/** DATA_MODE=db → database (default); DATA_MODE=memory → in-process store (tests). */
 export function getPaymentRepository(): PaymentRepository {
-  return memoryPaymentRepository;
+  return getDataMode() === "memory" ? memoryPaymentRepository : dbPaymentRepository;
 }
