@@ -10,8 +10,12 @@ const coldStone = [
   { src: coldStoneInterior.src, caption: "Interior", alt: "Ice cream display cases and menu boards inside Cold Stone Creamery" },
 ];
 const crunch = [
+  { src: "/images/commercial/crunch-hiit-zone.webp", caption: "HIIT Zone", alt: "HIIT Zone with punching bags and training racks at Crunch Fitness in Inwood" },
   { src: "/images/commercial/crunch-training-floor.jpg", caption: "Training floor", alt: "Free weights and training benches at Crunch Fitness in Inwood" },
   { src: "/images/commercial/crunch-recovery-area.jpg", caption: "Recovery area", alt: "Recovery stations with wood dividers at Crunch Fitness in Inwood" },
+];
+const dyckmanBeer = [
+  { src: "/images/commercial/Dyckmanbeer.jpg", caption: "Storefront", alt: "Dyckman Beer Company logo on the roll-down gate of its storefront at Inwood Living" },
 ];
 const ponceBank = [
   { src: "/images/commercial/ponce-bank-exterior.jpeg", caption: "Exterior", alt: "Street-level entrance of Ponce Bank at Inwood Living" },
@@ -42,6 +46,29 @@ function featured(id: string, { facade, additionalPhotos = [] }: {
 }
 
 export const retail: CommercialBuilding[] = [
+  {
+    ...featured("inwood", {
+      facade: "/images/commercial/Crunch.jpeg",
+      additionalPhotos: [
+        { ...crunch[1], caption: "Crunch Fitness" },
+        { ...ponceBank[1], caption: "Ponce Bank" },
+      ],
+    }),
+    slug: "inwood", titleLead: "Inwood", titleAccent: "Living",
+    address: "401 W 207th St / 3880 Ninth Ave, Manhattan",
+    category: "Commercial", state: "available",
+    totalSf: { value: 32500, plus: true }, availableSf: { value: 2500 }, leasedSf: { value: 30000, plus: true },
+    summary: "Corner storefront available · 2,500 SF", summaryNote: "Crunch Fitness, Ponce Bank and 2 more",
+    description: "A commercial podium beneath 270 homes, facing the University Heights Bridge. Crunch Fitness, Dyckman Beer Company, Ponce Bank and Golden Era Adult Daycare are open here, and a corner storefront is ready now.",
+    transit: "Close to the A and 1 trains.",
+    spaces: [
+      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch },
+      { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
+      { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
+      { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "28% 50%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor", photos: dyckmanBeer },
+      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", cardPhotoPosition: "70% 85%", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium" },
+    ],
+  },
   {
     ...featured("dome", {
       facade: "/images/commercial/the-dome-vertical.jpg",
@@ -101,29 +128,6 @@ export const retail: CommercialBuilding[] = [
     spaces: [
       { slug: "the-brooklyn-montessori-school", titleLead: "Brooklyn", titleAccent: "Montessori School", cardPhotoPosition: "50% 90%", name: "The Brooklyn Montessori School", status: "leased", use: "School", sf: 4000, where: "Ground floor" },
       { slug: "ground-floor-remnant", titleLead: "Ground-floor", titleAccent: "Remnant", cardPhotoPosition: "50% 90%", name: "Ground-floor remnant", status: "inquire", use: "Retail", sf: 600, sfApprox: true, where: "Ground floor", terms: "No active listing" },
-    ],
-  },
-  {
-    ...featured("inwood", {
-      facade: "/images/commercial/Crunch.jpeg",
-      additionalPhotos: [
-        { ...crunch[0], caption: "Crunch Fitness" },
-        { ...ponceBank[1], caption: "Ponce Bank" },
-      ],
-    }),
-    slug: "inwood", titleLead: "Inwood", titleAccent: "Living",
-    address: "401 W 207th St / 3880 Ninth Ave, Manhattan",
-    category: "Commercial", state: "available",
-    totalSf: { value: 32500, plus: true }, availableSf: { value: 2500 }, leasedSf: { value: 30000, plus: true },
-    summary: "Corner storefront available · 2,500 SF", summaryNote: "Crunch Fitness, Ponce Bank and 2 more",
-    description: "A commercial podium beneath 270 homes, facing the University Heights Bridge. Crunch Fitness, Dyckman Beer Company, Ponce Bank and Golden Era Adult Daycare are open here, and a corner storefront is ready now.",
-    transit: "Close to the A and 1 trains.",
-    spaces: [
-      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch },
-      { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
-      { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
-      { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "30% 85%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor" },
-      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", cardPhotoPosition: "70% 85%", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium" },
     ],
   },
   {
