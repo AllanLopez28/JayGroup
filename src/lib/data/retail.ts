@@ -18,6 +18,9 @@ const crunchStorefront = { src: "/images/commercial/Crunch.jpeg", caption: "Stor
 const dyckmanBeer = [
   { src: "/images/commercial/Dyckmanbeer.jpg", caption: "Storefront", alt: "Dyckman Beer Company logo on the roll-down gate of its storefront at Inwood Living" },
 ];
+const arwaCoffee = [
+  { src: "/images/commercial/arwa.jpg", caption: "Storefront", alt: "Arwa Yemeni Coffee storefront at The Fleet Brooklyn, with a camel out front" },
+];
 const ponceBank = [
   { src: "/images/commercial/ponce-bank-exterior.jpeg", caption: "Exterior", alt: "Street-level entrance of Ponce Bank at Inwood Living" },
   { src: "/images/commercial/ponce-bank-interior.jpeg", caption: "Interior", alt: "Lobby and service area inside the Ponce Bank branch in Inwood" },
@@ -64,11 +67,11 @@ export const retail: CommercialBuilding[] = [
     description: "A commercial podium beneath 270 homes, facing the University Heights Bridge. Crunch Fitness, Dyckman Beer Company, Ponce Bank and Golden Era Adult Daycare are open here, and a corner storefront is ready now.",
     transit: "Close to the A and 1 trains.",
     spaces: [
-      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch, cardPhoto: crunchStorefront },
       { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
-      { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
+      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch, cardPhoto: crunchStorefront },
       { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "28% 50%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor", photos: dyckmanBeer },
       { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", cardPhotoPosition: "70% 85%", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium" },
+      { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
     ],
   },
   {
@@ -115,7 +118,7 @@ export const retail: CommercialBuilding[] = [
     description: "Ground-floor retail at the base of a 30-story tower with 495 homes, a block from LIU and Trader Joe's.",
     transit: "Less than 500 feet from the DeKalb Avenue subway station.",
     spaces: [
-      { slug: "arwa-coffee", titleLead: "Arwa", titleAccent: "Coffee", cardPhotoPosition: "50% 90%", name: "Arwa Coffee", status: "leased", use: "Café", sf: 1600, where: "Ground floor, 275 Flatbush Ave Ext" },
+      { slug: "arwa-coffee", titleLead: "Arwa", titleAccent: "Coffee", cardPhotoPosition: "60% 40%", name: "Arwa Coffee", status: "leased", use: "Café", sf: 1600, where: "Ground floor, 275 Flatbush Ave Ext", photos: arwaCoffee },
       { slug: "remaining-ground-floor-retail", titleLead: "Ground-floor", titleAccent: "Retail", cardPhotoPosition: "50% 90%", name: "Remaining ground-floor retail", status: "available", use: "Retail", sf: 2100, sfApprox: true, where: "102–104 Fleet Pl / 287 Flatbush Ave Ext", terms: "In lease-up" },
     ],
   },
