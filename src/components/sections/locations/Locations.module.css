@@ -657,6 +657,68 @@
   }
 }
 
+/* first view: numbers pulse one after another and a hint invites a click */
+.labels[data-idle] .chip::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid var(--brass);
+  opacity: 0;
+  pointer-events: none;
+  animation: chipPulse 2.8s var(--ease-out) calc(var(--i, 0) * 140ms + 600ms) infinite;
+}
+
+.labels[data-idle] .chip {
+  border-color: rgba(199,150,59,.7);
+}
+
+@keyframes chipPulse {
+  0% { opacity: .9; transform: scale(1); }
+  60%, 100% { opacity: 0; transform: scale(1.9); }
+}
+
+.hint {
+  position: absolute;
+  left: clamp(18px, 3vw, 32px);
+  bottom: clamp(18px, 3vw, 32px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(227,230,235,.22);
+  background: rgba(13,19,49,.86);
+  color: var(--mist);
+  font: 400 11px/1 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: hintIn .7s var(--ease-out) .5s backwards;
+}
+
+.hint[hidden] { display: none; }
+
+.hint svg {
+  width: 16px;
+  height: 16px;
+  color: var(--brass);
+}
+
+/* on narrow screens the markers fill the stage edge to edge, and the text under the map already says it; the pulsing numbers carry the cue */
+@media (max-width: 900px) {
+  .hint { display: none; }
+}
+
+@keyframes hintIn {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .labels[data-idle] .chip::after { animation: none; }
+  .hint { animation: none; }
+}
+
 .call {
   position: absolute;
   left: 0;

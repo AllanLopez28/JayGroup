@@ -105,7 +105,7 @@ export function LocationMap({ stop, goTo }: { stop: number; goTo: (stop: number)
           );
         })}
       </div>
-      <div className={styles.labels}>
+      <div className={styles.labels} data-idle={stop === 0 || undefined}>
         {locations.map(({ id, name }, index) => (
           <button
             key={id}
@@ -117,6 +117,7 @@ export function LocationMap({ stop, goTo }: { stop: number; goTo: (stop: number)
             aria-label={`${index + 1}. ${name}`}
             aria-current={index === stop - 1 || undefined}
             onClick={() => goTo(index + 1)}
+            style={{ "--i": index } as CSSProperties}
           >
             {index + 1}
           </button>
@@ -126,6 +127,13 @@ export function LocationMap({ stop, goTo }: { stop: number; goTo: (stop: number)
           <div className={styles.cn}>{active?.name}</div>
           <div className={styles.cf}>{callout}</div>
         </div>
+        {/* First view only: says the map responds to clicks before anyone tries. */}
+        <p className={styles.hint} hidden={stop !== 0} aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+            <path d="M6 8.5V3.2a1.2 1.2 0 0 1 2.4 0v4.3m0-.8a1.2 1.2 0 0 1 2.4 0v1m0-.4a1.2 1.2 0 0 1 2.4 0V11a4 4 0 0 1-4 4H8.6a4 4 0 0 1-3.2-1.6L3 10.2a1.2 1.2 0 0 1 1.9-1.4L6 10" />
+          </svg>
+          Select a building to explore
+        </p>
       </div>
     </div>
   );

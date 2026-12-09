@@ -7,6 +7,12 @@ export const mapHeight = 1060;
 export const floorHeight = 3;
 export const restingHeight = 0.06;
 
+/** First view: straight and flat. Building stops and the full portfolio keep the 3D perspective. */
+const OPENING_TILT = 0;
+const OPENING_ROTATION = 0;
+/** Opening zoom frames the buildings (not the whole coastline), so the map reads larger. */
+const OPENING_FILL = 0.97;
+
 export const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 export const lerp = (from: number, to: number, fraction: number) =>
@@ -46,7 +52,7 @@ export function getOverviewCameras(width: number, height: number, perspective: n
     Math.min(width * 0.86 / mapWidth, height * 0.9 / (mapHeight * Math.cos(tilt * Math.PI / 180)));
   const landPoints = coastline.map(([x, y]) => new DOMPoint(x, y));
 
-  function center(camera: Camera, fullPortfolio: boolean) {
+  function center(camera: Camera, fullPortfolio: boolean, fill?: number) {
     const roofs = locations.map(({ x, y, stories, opening }) => new DOMPoint(
       x,
       y,
@@ -67,9 +73,12 @@ export function getOverviewCameras(width: number, height: number, perspective: n
         top = Math.min(top, y - (marker ? 24 : 0));
         bottom = Math.max(bottom, y);
       }
-      landPoints.forEach((point) => include(point));
+      if (!fill) landPoints.forEach((point) => include(point));
       roofs.forEach((point) => include(point, true));
-      camera.zoom *= Math.min(1, width * 0.9 / (right - left), height * 0.9 / (bottom - top));
+      const target = fill ?? 0.9;
+      const ratio = Math.min(width * target / (right - left), height * target / (bottom - top));
+      // Without fill the map only shrinks to fit; with fill it may grow and let the land bleed off the edges.
+      camera.zoom *= fill ? ratio : Math.min(1, ratio);
       camera.anchorX += 0.5 - (left + right) / (2 * width);
       camera.anchor += 0.5 - (top + bottom) / (2 * height);
     }
@@ -78,7 +87,7 @@ export function getOverviewCameras(width: number, height: number, perspective: n
   }
 
   return {
-    opening: center({ x: 300, y: 590, zoom: fit(34) * 0.9, tilt: 34, rotation: -6, anchorX: 0.5, anchor: 0.5 }, false),
+    opening: center({ x: 300, y: 590, zoom: fit(OPENING_TILT) * 0.9, tilt: OPENING_TILT, rotation: OPENING_ROTATION, anchorX: 0.5, anchor: 0.5 }, false, OPENING_FILL),
     portfolio: center({ x: 300, y: 650, zoom: fit(50) * 0.86, tilt: 50, rotation: -14, anchorX: 0.5, anchor: 0.5 }, true),
   };
 }
