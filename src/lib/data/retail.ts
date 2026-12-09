@@ -14,6 +14,7 @@ const crunch = [
   { src: "/images/commercial/crunch-training-floor.jpg", caption: "Training floor", alt: "Free weights and training benches at Crunch Fitness in Inwood" },
   { src: "/images/commercial/crunch-recovery-area.jpg", caption: "Recovery area", alt: "Recovery stations with wood dividers at Crunch Fitness in Inwood" },
 ];
+const crunchStorefront = { src: "/images/commercial/Crunch.jpeg", caption: "Storefront", alt: "Crunch Fitness storefront at Inwood Living" };
 const dyckmanBeer = [
   { src: "/images/commercial/Dyckmanbeer.jpg", caption: "Storefront", alt: "Dyckman Beer Company logo on the roll-down gate of its storefront at Inwood Living" },
 ];
@@ -48,7 +49,8 @@ function featured(id: string, { facade, additionalPhotos = [] }: {
 export const retail: CommercialBuilding[] = [
   {
     ...featured("inwood", {
-      facade: "/images/commercial/Crunch.jpeg",
+      // General photo of the tower: spaces without a photo of their own show it on their card.
+      facade: "/images/commercial/banner.jpeg",
       additionalPhotos: [
         { ...crunch[1], caption: "Crunch Fitness" },
         { ...ponceBank[1], caption: "Ponce Bank" },
@@ -62,7 +64,7 @@ export const retail: CommercialBuilding[] = [
     description: "A commercial podium beneath 270 homes, facing the University Heights Bridge. Crunch Fitness, Dyckman Beer Company, Ponce Bank and Golden Era Adult Daycare are open here, and a corner storefront is ready now.",
     transit: "Close to the A and 1 trains.",
     spaces: [
-      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch },
+      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch, cardPhoto: crunchStorefront },
       { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
       { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
       { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "28% 50%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor", photos: dyckmanBeer },
@@ -219,6 +221,7 @@ export function buildingPhoto(building: CommercialBuilding): CommercialPhoto {
   return building.gallery.find(({ src }) => src === building.heroImage.src) ?? { ...building.heroImage, caption: "Exterior" };
 }
 
+/** Card photos: the business's own exterior when there is one (cardPhoto or its first photo), otherwise the building photo. */
 export function spaceCardPhoto(building: CommercialBuilding, space: CommercialSpace): CommercialPhoto {
   return space.cardPhoto ?? space.photos?.[0] ?? buildingPhoto(building);
 }
