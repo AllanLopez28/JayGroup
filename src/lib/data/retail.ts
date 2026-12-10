@@ -21,6 +21,15 @@ const dyckmanBeer = [
 const arwaCoffee = [
   { src: "/images/commercial/arwa.jpg", caption: "Storefront", alt: "Arwa Yemeni Coffee storefront at The Fleet Brooklyn, with a camel out front" },
 ];
+const goldenEra = [
+  { src: "/images/commercial/golden-era-coming-soon.png", caption: "Coming soon", alt: "Golden Era Social Adult Day Care logo with a coming soon sign", contain: { background: "#fbfaf7" } },
+];
+const roundTheClock = [
+  { src: "/images/commercial/round-the-clock-nursery-coming-soon.png", caption: "Coming soon", alt: "Round The Clock Nursery logo with a coming soon sign", contain: { background: "#fbfaf7" } },
+];
+const brooklynMontessori = [
+  { src: "/images/commercial/brooklyn-montessori-coming-soon.png", caption: "Coming soon", alt: "Brooklyn Heights Montessori School logo with a coming soon sign", contain: { background: "#fbfaf7" } },
+];
 const ponceBank = [
   { src: "/images/commercial/ponce-bank-exterior.jpeg", caption: "Exterior", alt: "Street-level entrance of Ponce Bank at Inwood Living" },
   { src: "/images/commercial/ponce-bank-interior.jpeg", caption: "Interior", alt: "Lobby and service area inside the Ponce Bank branch in Inwood" },
@@ -70,7 +79,7 @@ export const retail: CommercialBuilding[] = [
       { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
       { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch, cardPhoto: crunchStorefront },
       { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "28% 50%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor", photos: dyckmanBeer },
-      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", cardPhotoPosition: "70% 85%", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium" },
+      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium", photos: goldenEra },
       { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
     ],
   },
@@ -131,7 +140,7 @@ export const retail: CommercialBuilding[] = [
     summary: "Leased to The Brooklyn Montessori School", summaryNote: "About 600 SF remnant, not listed",
     description: "Ground-floor space beneath a 21-story tower with 294 homes, home to The Brooklyn Montessori School.",
     spaces: [
-      { slug: "the-brooklyn-montessori-school", titleLead: "Brooklyn", titleAccent: "Montessori School", cardPhotoPosition: "50% 90%", name: "The Brooklyn Montessori School", status: "leased", use: "School", sf: 4000, where: "Ground floor" },
+      { slug: "the-brooklyn-montessori-school", titleLead: "Brooklyn", titleAccent: "Montessori School", name: "The Brooklyn Montessori School", status: "leased", use: "School", sf: 4000, where: "Ground floor", photos: brooklynMontessori },
       { slug: "ground-floor-remnant", titleLead: "Ground-floor", titleAccent: "Remnant", cardPhotoPosition: "50% 90%", name: "Ground-floor remnant", status: "inquire", use: "Retail", sf: 600, sfApprox: true, where: "Ground floor", terms: "No active listing" },
     ],
   },
@@ -145,7 +154,7 @@ export const retail: CommercialBuilding[] = [
     description: "Community facility space on the ground floor and lower level of a 28-story tower with 238 homes, fully leased to Round The Clock Nursery.",
     transit: "Close to the 1, A, B, C and D trains.",
     spaces: [
-      { slug: "round-the-clock-nursery", titleLead: "Round The Clock", titleAccent: "Nursery", cardPhotoPosition: "50% 90%", name: "Round The Clock Nursery", status: "leased", use: "Early childhood center", sf: 15512, where: "Ground floor and lower level", terms: "15-year lease" },
+      { slug: "round-the-clock-nursery", titleLead: "Round The Clock", titleAccent: "Nursery", name: "Round The Clock Nursery", status: "leased", use: "Early childhood center", sf: 15512, where: "Ground floor and lower level", terms: "15-year lease", photos: roundTheClock },
     ],
   },
 ];

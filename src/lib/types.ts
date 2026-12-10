@@ -68,7 +68,13 @@ export interface DirectoryEntry {
 
 export type SpaceStatus = "available" | "leased" | "inquire" | "development";
 
-export type CommercialPhoto = { src: string; caption: string; alt: string };
+export type CommercialPhoto = {
+  src: string;
+  caption: string;
+  alt: string;
+  /** Show the whole image (logos, signs) instead of filling the frame, on this background color. */
+  contain?: { background: string };
+};
 
 export type CommercialSpace = {
   /** Unique within its building, e.g. "cold-stone-creamery", "space-a". */

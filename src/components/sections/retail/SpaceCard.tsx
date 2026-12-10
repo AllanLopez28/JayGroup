@@ -15,13 +15,13 @@ export function SpaceCard({ building, space }: { building: CommercialBuilding; s
 
   return (
     <article className={styles.card} aria-labelledby={`space-${building.slug}-${space.slug}`}>
-      <figure className={styles.cardPhoto}>
+      <figure className={styles.cardPhoto} style={photo.contain ? { background: photo.contain.background } : undefined}>
         <Image
           src={photo.src}
           alt={photo.alt}
           fill
           sizes="(max-width: 640px) 84vw, (max-width: 1000px) 340px, 360px"
-          style={space.cardPhotoPosition ? { objectPosition: space.cardPhotoPosition } : undefined}
+          style={photo.contain ? { objectFit: "contain", padding: "16px 16px 48px" } : space.cardPhotoPosition ? { objectPosition: space.cardPhotoPosition } : undefined}
         />
         <figcaption>{caption}</figcaption>
       </figure>
