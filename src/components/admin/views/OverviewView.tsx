@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useAdmin } from "@/components/admin/AdminProvider";
+import { BookingCalendar } from "@/components/admin/BookingCalendar";
 import { Icon } from "@/components/admin/icons";
-import { Card, Empty, Kpi, PageHead, capTitle } from "@/components/admin/ui";
+import { PActivity, PCard, PKpi, PLinkButton } from "@/components/admin/prime";
+import { Card, Empty, PageHead, capTitle } from "@/components/admin/ui";
 import * as sel from "@/lib/admin/selectors";
-import { statusDef } from "@/lib/admin/status";
-import { fmtDate, fmtHour, fmtLongDay, fmtStamp } from "@/lib/admin/time";
+import { fmtLongDay, fmtStamp } from "@/lib/admin/time";
 import type { AdminAuditEntry, AdminState } from "@/lib/admin/types";
 
 export function auditDot(a: AdminAuditEntry) {
@@ -21,25 +22,24 @@ export function OverviewView() {
   const { state, scope, profile, can, act } = useAdmin();
   const k = sel.kpis(state, scope);
   const T = sel.tasks(state, scope);
-  const week = sel.week(state, scope);
   const where = scope.selected === "all" ? "across your buildings" : `at ${sel.building(state, scope.selected)?.name ?? ""}`;
   const feed = state.audit.filter((a) => auditInScope(state, scope, a)).slice(0, 7);
 
   return (
     <>
       <PageHead eyebrow={fmtLongDay(state.todayIso)} title={`Good morning, ${profile.name.split(" ")[0]}.`} lead={`Here is what needs attention ${where} today.`}>
-        {can("publish") ? <Link className="abtn ghost sm" href="/admin/announcements/new">New announcement</Link> : null}
-        <Link className="abtn sm" href="/admin/bookings">Review bookings</Link>
+        {can("publish") ? <PLinkButton outlined href="/admin/announcements/new" label="New announcement" /> : null}
+        <PLinkButton href="/admin/bookings" label="Review bookings" />
       </PageHead>
 
-      <div className="kpis">
-        <Kpi tone="dark" label="Occupancy" value={`${k.occupancy.pct}%`} sub={`${k.occupancy.leased} of ${k.occupancy.units} sample units leased`} href="/admin/buildings" meter={k.occupancy.pct} />
-        <Kpi label="Bookings to approve" value={k.bookings} sub="Holds and free-space requests" href="/admin/bookings?status=needs" />
-        <Kpi tone={k.holds48 ? "alert" : undefined} label="Holds expiring < 48 h" value={k.holds48} sub="Approve or release before expiry" href="/admin/bookings?status=needs" />
-        <Kpi label="Keys to prepare" value={k.keys} sub={`Paid · pickup SLA ${state.policies.keySlaBusinessDays} business days`} href="/admin/extra-keys" />
-        <Kpi label="Renewals need staff" value={k.renew} sub="E-sign, visits, reviews, countersign" href="/admin/renewals?filter=staff" />
-        <Kpi label="Leases ending ≤ 90 days" value={k.ending90} sub={`Create offers ~${state.policies.renewalLeadDays} days out`} href="/admin/renewals" />
-        <Kpi label="Unread feedback" value={k.feedback} sub="New messages" href="/admin/feedback?status=new" />
+      <div className="kpis px">
+        <PKpi tone="dark" label="Occupancy" value={`${k.occupancy.pct}%`} sub={`${k.occupancy.leased} of ${k.occupancy.units} sample units leased`} href="/admin/buildings" meter={k.occupancy.pct} />
+        <PKpi label="Bookings to approve" value={k.bookings} sub="Holds and free-space requests" href="/admin/bookings?status=needs" />
+        <PKpi tone={k.holds48 ? "alert" : undefined} label="Holds expiring < 48 h" value={k.holds48} sub="Approve or release before expiry" href="/admin/bookings?status=needs" />
+        <PKpi label="Keys to prepare" value={k.keys} sub={`Paid · pickup SLA ${state.policies.keySlaBusinessDays} business days`} href="/admin/extra-keys" />
+        <PKpi label="Renewals need staff" value={k.renew} sub="E-sign, visits, reviews, countersign" href="/admin/renewals?filter=staff" />
+        <PKpi label="Leases ending ≤ 90 days" value={k.ending90} sub={`Create offers ~${state.policies.renewalLeadDays} days out`} href="/admin/renewals" />
+        <PKpi label="Unread feedback" value={k.feedback} sub="New messages" href="/admin/feedback?status=new" />
       </div>
 
       <div className="grid2">
@@ -87,46 +87,17 @@ export function OverviewView() {
             )}
           </Card>
         </div>
-        <div className="stack">
-          <Card title="Next 7 days" actions={<Link className="link" href="/admin/bookings?view=calendar">Calendar</Link>}>
-            <div className="days">
-              {week.map((d) => (
-                <div className="day" key={d.iso}>
-                  <div className="dt">
-                    <small>{fmtDate(d.iso, { weekday: "short" })}</small>
-                    <b>{Number(d.iso.slice(8))}</b>
-                  </div>
-                  <div>
-                    {d.items.length ? (
-                      d.items.map((b) => (
-                        <Link key={b.id} className={`ev ${statusDef("booking", b.status).t}`} href={`/admin/bookings?open=${b.id}`} style={{ textDecoration: "none" }}>
-                          <span>
-                            <b>{sel.space(state, b.spaceId)?.name}</b> · {fmtHour(b.startHour)}–{fmtHour(sel.bookingEnd(b))}
-                          </span>
-                          <span className="muted">{sel.residentName(state, b.residentId).split(" ")[0]}</span>
-                        </Link>
-                      ))
-                    ) : (
-                      <span className="muted" style={{ fontSize: 12.5 }}>No bookings</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
-          <Card title="Recent activity" actions={<Link className="link" href="/admin/audit-log">Audit log</Link>}>
-            <ul className="feed">
-              {feed.map((a) => (
-                <li key={a.id}>
-                  <span className={`d ${auditDot(a)}`} />
-                  <span>
-                    {a.action} <span className="muted">· {a.actor}</span>
-                  </span>
-                  <small>{fmtStamp(a.atIso)}</small>
-                </li>
-              ))}
-            </ul>
-          </Card>
+        <div className="stack px">
+          <PCard title="Bookings calendar" actions={<Link className="link" href="/admin/bookings?view=calendar">Full calendar</Link>}>
+            <BookingCalendar />
+          </PCard>
+          <PCard title="Recent activity" actions={<Link className="link" href="/admin/audit-log">Audit log</Link>}>
+            {feed.length ? (
+              <PActivity items={feed.map((a) => ({ id: a.id, action: a.action, actor: a.actor, when: fmtStamp(a.atIso), kind: auditDot(a) }))} />
+            ) : (
+              <Empty>No recent activity.</Empty>
+            )}
+          </PCard>
         </div>
       </div>
     </>

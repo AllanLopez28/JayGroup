@@ -506,6 +506,19 @@ export function tasks(state: AdminState, scope: Scope): StaffTask[] {
   return T.sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.weight - b.weight);
 }
 
+/** Active bookings in scope, grouped by ISO date and sorted by start hour. */
+export function bookingsByDate(state: AdminState, scope: Scope): Map<string, AdminBooking[]> {
+  const out = new Map<string, AdminBooking[]>();
+  for (const b of state.bookings) {
+    if (!inScope(scope, b.buildingId) || !ACTIVE_BOOKING.has(b.status)) continue;
+    const list = out.get(b.dateIso);
+    if (list) list.push(b);
+    else out.set(b.dateIso, [b]);
+  }
+  for (const list of out.values()) list.sort((a, b) => a.startHour - b.startHour);
+  return out;
+}
+
 export function week(state: AdminState, scope: Scope, startIso = state.todayIso) {
   const out: { iso: string; items: AdminBooking[] }[] = [];
   for (let i = 0; i < 7; i += 1) {
