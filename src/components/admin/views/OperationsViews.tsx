@@ -1,13 +1,12 @@
 "use client";
 
 import { useAdmin } from "@/components/admin/AdminProvider";
-import { BookingDrawer, KeyDrawer } from "@/components/admin/drawers";
+import { BookingDrawer } from "@/components/admin/drawers";
 import { useQuery } from "@/components/admin/hooks";
 import { PageHead, Pill, Seg, Who, capTitle } from "@/components/admin/ui";
 import * as sel from "@/lib/admin/selectors";
 import { statusDef } from "@/lib/admin/status";
 import { addDays, fmtDate, fmtHour, fmtShort, nowLocal, weekday } from "@/lib/admin/time";
-import type { AdminKeyStatus } from "@/lib/admin/types";
 
 function sub(state: ReturnType<typeof useAdmin>["state"], residentId: string) {
   const ctx = sel.residentContext(state, residentId);
@@ -152,52 +151,5 @@ export function BookingsView() {
 
 /* ---------------- extra keys ---------------- */
 
-const KEY_COLS: [string, AdminKeyStatus[]][] = [
-  ["Awaiting payment", ["pending_payment"]],
-  ["To prepare", ["paid_pending_pickup"]],
-  ["Ready for pickup", ["ready_for_pickup"]],
-  ["Picked up", ["picked_up"]],
-  ["Not completed / Refunded", ["payment_not_completed", "refunded"]],
-];
-
-export function ExtraKeysView() {
-  const { state, scope } = useAdmin();
-  const q = useQuery();
-  const ks = state.keys.filter((k) => sel.inScope(scope, k.buildingId));
-  return (
-    <>
-      <PageHead eyebrow="Operations" title="Extra keys" lead={`Prepare and hand over keys paid in Extra key. Pickup SLA: ${state.policies.keySlaBusinessDays} business days after payment (weekends skipped, holidays not modelled).`} />
-      <div className="kb">
-        {KEY_COLS.map(([label, sts]) => {
-          const items = ks.filter((k) => sts.includes(k.status));
-          return (
-            <div className="col" key={label}>
-              <h3>{label}<span className="n">{items.length}</span></h3>
-              {items.map((k) => {
-                const urgent = sel.keyUrgent(state, k);
-                const due = sel.keySlaDue(state, k);
-                return (
-                  <button key={k.id} className={`kc${k.status === "paid_pending_pickup" ? " act" : ""}`} type="button" onClick={() => q.set({ open: k.id })}>
-                    <span className="row" style={{ justifyContent: "space-between" }}>
-                      <b>{k.quantity} × {k.keyType}</b>
-                      <Pill kind="key" status={k.status} />
-                    </span>
-                    <small>{sel.residentName(state, k.residentId)} · {sub(state, k.residentId)}</small>
-                    <span className="ft">
-                      <span>{k.id} · {sel.money(k.totalCents)}</span>
-                      <span style={urgent ? { color: "var(--err)", fontWeight: 700 } : undefined}>
-                        {k.status === "picked_up" ? `by ${k.pickedUpBy}` : k.status === "paid_pending_pickup" && due ? `due ${fmtShort(due)}` : sel.daysAgo(state, k.requestedIso)}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-              {!items.length ? <span className="muted" style={{ fontSize: 12.5, padding: 6 }}>Empty</span> : null}
-            </div>
-          );
-        })}
-      </div>
-      <KeyDrawer id={q.get("open") || null} onClose={() => q.set({ open: null })} />
-    </>
-  );
-}
+// PrimeReact redesign lives in its own file.
+export { ExtraKeysView } from "./ExtraKeysView";
