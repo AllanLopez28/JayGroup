@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { residentsContent } from "@/lib/data/residents";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 export function Residents() {
   const { sectionId, ariaLabel, cards } = residentsContent;
@@ -22,16 +23,7 @@ export function Residents() {
             <>
               <span>{card.cta.label}</span>
               {card.cta.hasArrow && (
-                <svg
-                  className="who-ar ar"
-                  viewBox="0 0 16 10"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  aria-hidden="true"
-                >
-                  <path d="M0 5h14M10 1l4 4-4 4" />
-                </svg>
+                <PrimeIcon icon="arrow-right" className="who-ar ar" />
               )}
             </>
           );

@@ -316,7 +316,8 @@
   transition: background .25s ease,border-color .25s ease,color .25s ease,opacity .25s ease,transform .16s var(--ease-out);
 }
 
-.arw svg {
+.arw svg,
+.arw :global(.pi) {
   width: 20px;
   height: 13px;
   stroke: currentColor;
@@ -700,7 +701,8 @@
 
 .hint[hidden] { display: none; }
 
-.hint svg {
+.hint svg,
+.hint :global(.pi) {
   width: 16px;
   height: 16px;
   color: var(--brass);
@@ -942,3 +944,7 @@
     padding-bottom: 8px;
   }
 }
+
+/* PrimeIcons sizing (icon font) */
+.arw :global(.pi) { width: auto; height: auto; font-size: 16px; }
+.hint :global(.pi) { width: auto; height: auto; font-size: 15px; }

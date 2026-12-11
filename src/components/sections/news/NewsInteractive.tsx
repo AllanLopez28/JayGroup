@@ -9,6 +9,7 @@ import type {
   NewsCategory,
   NewsSectionContent,
 } from "@/lib/data/news";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 export interface NewsInteractiveProps {
   content: NewsSectionContent;
@@ -237,16 +238,7 @@ export function NewsInteractive({
               <span className="news-read">
                 {content.readStoryLabel}
                 <i aria-hidden="true">
-                  <svg
-                    width="16"
-                    height="10"
-                    viewBox="0 0 16 10"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                  >
-                    <path d="M1 5h13M10 1l4 4-4 4" />
-                  </svg>
+                  <PrimeIcon icon="arrow-right" />
                 </i>
               </span>
             </div>
@@ -282,13 +274,7 @@ export function NewsInteractive({
 
                 <div className="news-hl">
                   <h3>{article.title}</h3>
-                  <svg
-                    className="news-arr"
-                    viewBox="0 0 38 12"
-                    aria-hidden="true"
-                  >
-                    <path d="M0 6h36M31 1l5 5-5 5" />
-                  </svg>
+                  <PrimeIcon icon="arrow-right" className="news-arr" />
                 </div>
 
                 <p>{article.excerpt}</p>

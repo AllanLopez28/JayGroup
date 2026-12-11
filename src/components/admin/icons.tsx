@@ -1,18 +1,40 @@
-// Icon sprite for the staff panel (line icons from the admin-panel reference).
-// Static, trusted markup rendered once by the admin root.
+// Staff panel icons, rendered with PrimeIcons (https://primereact.org/icons).
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 export type IconName = "home" | "users" | "bld" | "ledger" | "card" | "cal" | "key" | "renew" | "mega" | "doc" | "chat" | "sliders" | "mail" | "shield" | "gear" | "flask" | "search" | "bell" | "close" | "check" | "clock" | "up" | "down" | "eye" | "plus" | "drop" | "therm" | "dollar" | "menu";
 
-const SPRITE = "<symbol id=\"adm-i-home\" viewBox=\"0 0 24 24\"><path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></symbol><symbol id=\"adm-i-users\" viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3\"/></symbol><symbol id=\"adm-i-bld\" viewBox=\"0 0 24 24\"><path d=\"M4 21V4h10v17M14 9h6v12M8 8h2M8 12h2M8 16h2M17 13h1M17 17h1M2 21h20\"/></symbol><symbol id=\"adm-i-ledger\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/></symbol><symbol id=\"adm-i-card\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/></symbol><symbol id=\"adm-i-cal\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 3v4m10-4v4M3 11h18\"/></symbol><symbol id=\"adm-i-key\" viewBox=\"0 0 24 24\"><circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3M15 8l2 2\"/></symbol><symbol id=\"adm-i-renew\" viewBox=\"0 0 24 24\"><path d=\"M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5\"/></symbol><symbol id=\"adm-i-mega\" viewBox=\"0 0 24 24\"><path d=\"M4 10v4h3l7 5V5L7 10zM18 9a4 4 0 0 1 0 6\"/></symbol><symbol id=\"adm-i-doc\" viewBox=\"0 0 24 24\"><path d=\"M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h6\"/></symbol><symbol id=\"adm-i-chat\" viewBox=\"0 0 24 24\"><path d=\"M4 5h16v11H9l-5 4z\"/></symbol><symbol id=\"adm-i-sliders\" viewBox=\"0 0 24 24\"><path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></symbol><symbol id=\"adm-i-mail\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/></symbol><symbol id=\"adm-i-shield\" viewBox=\"0 0 24 24\"><path d=\"M12 3 4 7v5c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V7z\"/><path d=\"m9 12 2 2 4-4\"/></symbol><symbol id=\"adm-i-gear\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/></symbol><symbol id=\"adm-i-flask\" viewBox=\"0 0 24 24\"><path d=\"M9 3h6M10 3v6L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1L14 9V3M7 15h10\"/></symbol><symbol id=\"adm-i-search\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></symbol><symbol id=\"adm-i-bell\" viewBox=\"0 0 24 24\"><path d=\"M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4\"/></symbol><symbol id=\"adm-i-close\" viewBox=\"0 0 24 24\"><path d=\"m6 6 12 12M18 6 6 18\"/></symbol><symbol id=\"adm-i-check\" viewBox=\"0 0 24 24\"><path d=\"m5 12 5 5 9-10\"/></symbol><symbol id=\"adm-i-clock\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></symbol><symbol id=\"adm-i-up\" viewBox=\"0 0 24 24\"><path d=\"M12 16V4M7 9l5-5 5 5M5 20h14\"/></symbol><symbol id=\"adm-i-down\" viewBox=\"0 0 24 24\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/></symbol><symbol id=\"adm-i-eye\" viewBox=\"0 0 24 24\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></symbol><symbol id=\"adm-i-plus\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></symbol><symbol id=\"adm-i-drop\" viewBox=\"0 0 24 24\"><path d=\"M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z\"/></symbol><symbol id=\"adm-i-therm\" viewBox=\"0 0 24 24\"><path d=\"M12 3v10.5a3.5 3.5 0 1 1-2 0V5a2 2 0 0 1 4 0\"/></symbol><symbol id=\"adm-i-dollar\" viewBox=\"0 0 24 24\"><path d=\"M12 2v20m5-16c-1-3-10-3-10 2 0 5 10 3 10 8 0 5-9 5-11 1\"/></symbol><symbol id=\"adm-i-menu\" viewBox=\"0 0 24 24\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></symbol>";
-
-export function IconSprite() {
-  return <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPRITE }} />;
-}
+const PI: Record<IconName, string> = {
+  home: "home",
+  users: "users",
+  bld: "building",
+  ledger: "book",
+  card: "credit-card",
+  cal: "calendar",
+  key: "key",
+  renew: "refresh",
+  mega: "megaphone",
+  doc: "file",
+  chat: "comment",
+  sliders: "sliders-h",
+  mail: "envelope",
+  shield: "shield",
+  gear: "cog",
+  flask: "wrench",
+  search: "search",
+  bell: "bell",
+  close: "times",
+  check: "check",
+  clock: "clock",
+  up: "upload",
+  down: "download",
+  eye: "eye",
+  plus: "plus",
+  drop: "cloud",
+  therm: "sun",
+  dollar: "dollar",
+  menu: "bars",
+};
 
 export function Icon({ name, className = "" }: { name: IconName; className?: string }) {
-  return (
-    <svg className={`i ${className}`} aria-hidden="true" focusable="false">
-      <use href={`#adm-i-${name}`} />
-    </svg>
-  );
+  return <PrimeIcon icon={PI[name]} className={`i${className ? ` ${className}` : ""}`} />;
 }

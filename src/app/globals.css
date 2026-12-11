@@ -727,7 +727,8 @@
     cursor: default;
   }
 
-  .story-arw svg {
+  .story-arw svg,
+.story-arw .pi {
     width: 16px;
     height: 10px;
     stroke: currentColor;
@@ -1299,7 +1300,8 @@
       transform 0.7s var(--ease-expo);
   }
 
-  .story-again svg {
+  .story-again svg,
+.story-again .pi {
     width: 22px;
     height: 22px;
     stroke: currentColor;
@@ -1626,7 +1628,8 @@
       height: 44px;
     }
 
-    .story-foot .story-arw svg {
+    .story-foot .story-arw svg,
+.story-foot .story-arw .pi {
       width: 14px;
       height: 10px;
     }
@@ -2327,7 +2330,8 @@
     color: var(--color-night);
   }
 
-  .rnd svg {
+  .rnd svg,
+.rnd .pi {
     width: 16px;
     height: 16px;
     stroke: currentColor;
@@ -2697,7 +2701,8 @@
   color: #ffffff;
 }
 
-.wel-back svg {
+.wel-back svg,
+.wel-back .pi {
   width: 14px;
   height: 10px;
   stroke: currentColor;
@@ -3343,7 +3348,8 @@
     color 0.3s var(--ease-soft);
 }
 
-.news-article-back svg {
+.news-article-back svg,
+.news-article-back .pi {
   width: 14px;
   height: 9px;
   transition: transform 0.35s var(--ease-expo);
@@ -3355,7 +3361,8 @@
   color: #ffffff;
 }
 
-.news-article-back:hover svg {
+.news-article-back:hover svg,
+.news-article-back:hover .pi {
   transform: translateX(-3px);
 }
 
@@ -3451,7 +3458,8 @@
     color 0.35s var(--ease-soft);
 }
 
-.news-article-cta svg {
+.news-article-cta svg,
+.news-article-cta .pi {
   width: 16px;
   height: 10px;
   transition: transform 0.45s var(--ease-expo);
@@ -3463,7 +3471,8 @@
   color: var(--color-night);
 }
 
-.news-article-cta:hover svg {
+.news-article-cta:hover svg,
+.news-article-cta:hover .pi {
   transform: translateX(4px);
 }
 
@@ -3784,7 +3793,8 @@
   animation-delay: calc(var(--i, 0) * 80ms + 350ms);
 }
 
-.dash-dl-btn:hover:not(:disabled) svg {
+.dash-dl-btn:hover:not(:disabled) svg,
+.dash-dl-btn:hover:not(:disabled) .pi {
   animation: dash-drop 0.6s var(--ease-expo);
 }
 
@@ -3915,7 +3925,8 @@
   .dash-space-card::before,
   .dash-space-card > *,
   .dash-star-btn,
-  .dash-toast {
+  .dash-toast,
+.dash-dl-btn .pi {
     transition: none !important;
     animation: none !important;
   }
@@ -4149,11 +4160,13 @@
   box-shadow: 0 14px 28px -20px rgb(12 17 41 / 0.5);
 }
 
-.login-alt-card svg {
+.login-alt-card svg,
+.login-alt-card .pi {
   transition: transform 0.5s var(--ease-expo);
 }
 
-.login-alt-card:hover svg {
+.login-alt-card:hover svg,
+.login-alt-card:hover .pi {
   transform: translateX(4px);
 }
 
@@ -4193,7 +4206,8 @@
   .login-go .login-go-ar,
   .login-alt-card,
   .login-alt-card svg,
-  .login-veil {
+  .login-veil,
+.login-alt-card .pi {
     transition: none !important;
   }
 }
@@ -5193,7 +5207,8 @@
   margin-bottom: 22px;
 }
 
-.rp-alert svg {
+.rp-alert svg,
+.rp-alert .pi {
   flex: none;
   margin-top: 2px;
 }
@@ -5351,7 +5366,8 @@
   border-color: rgb(255 255 255 / 0.4);
 }
 
-.rp-tile svg {
+.rp-tile svg,
+.rp-tile .pi {
   margin-bottom: 8px;
   color: var(--color-brass-light);
 }
@@ -6051,7 +6067,8 @@
   box-shadow: var(--shadow-portal-ring);
 }
 
-.rp-search svg {
+.rp-search svg,
+.rp-search .pi {
   position: absolute;
   left: 15px;
   top: 50%;
@@ -6390,7 +6407,8 @@
   height: 1px;
 }
 
-.rp-star svg {
+.rp-star svg,
+.rp-star .pi {
   display: block;
   width: 40px;
   height: 40px;
@@ -6399,11 +6417,13 @@
   transition: color 0.1s ease;
 }
 
-.rp-star.is-on svg {
+.rp-star.is-on svg,
+.rp-star.is-on .pi {
   color: var(--color-brass);
 }
 
-.rp-star input:focus-visible + svg {
+.rp-star input:focus-visible + svg,
+.rp-star input:focus-visible + .pi {
   outline: 3px solid var(--color-brass);
   border-radius: 8px;
 }
@@ -6568,7 +6588,8 @@
   align-items: center;
 }
 
-.rp-term-meta svg {
+.rp-term-meta svg,
+.rp-term-meta .pi {
   flex: none;
   color: var(--color-brass-dark);
 }
@@ -7948,4 +7969,52 @@
     translate: none;
     transform: none;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* PrimeIcons (pi pi-*) — icon font, sized with font-size.             */
+/* The rules above that sized SVG icons with width/height also match  */
+/* `.pi`; these reset the box and set the equivalent glyph size.      */
+/* ------------------------------------------------------------------ */
+.pi {
+  line-height: 1;
+}
+.arrow-ic.pi,
+.btn-arrow.pi,
+.who-ar.pi,
+.story-index .a.pi,
+.story-arw .pi,
+.news-article-cta .pi {
+  width: auto;
+  height: auto;
+  font-size: 13px;
+}
+.story-foot .story-arw .pi,
+.wel-back .pi,
+.news-article-back .pi {
+  width: auto;
+  height: auto;
+  font-size: 12px;
+}
+.rnd .pi {
+  width: auto;
+  height: auto;
+  font-size: 14px;
+}
+.story-again .pi {
+  width: auto;
+  height: auto;
+  font-size: 18px;
+}
+.news-arr.pi {
+  width: auto;
+  height: auto;
+  font-size: 18px;
+}
+.rp-star .pi {
+  font-size: 30px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
 }

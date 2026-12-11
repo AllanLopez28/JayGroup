@@ -506,7 +506,8 @@
   line-height: 1.5;
 }
 
-.transit svg {
+.transit svg,
+.transit :global(.pi) {
   flex: 0 0 15px;
   height: 15px;
   margin-top: 3px;
@@ -1072,3 +1073,7 @@
   .cardLink::before { transition: none; }
   .track { scroll-behavior: auto; }
 }
+
+/* PrimeIcons sizing (icon font) */
+.icon:global(.pi) { width: auto; height: auto; font-size: 13px; }
+.transit :global(.pi) { flex: none; height: auto; font-size: 15px; }

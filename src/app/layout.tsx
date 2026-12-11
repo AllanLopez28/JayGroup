@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/lib/data/site";
 import { fontVariables } from "@/lib/fonts";
+import "primeicons/primeicons.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

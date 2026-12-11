@@ -1,6 +1,7 @@
 "use client";
 
 import type { Building } from "@/lib/types";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 export interface HeroLocationProps {
   building: Building;
@@ -86,24 +87,9 @@ export function HeroLocation({
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-full border border-line-dark bg-night/45 text-mist transition-colors hover:border-brass hover:text-brass">
             {isPlaying ? (
-              <svg
-                viewBox="0 0 12 12"
-                fill="currentColor"
-                aria-hidden="true"
-                className="h-2.5 w-2.5"
-              >
-                <rect x="2.5" y="2" width="2.2" height="8" />
-                <rect x="7.3" y="2" width="2.2" height="8" />
-              </svg>
+              <PrimeIcon icon="pause" className="text-[10px]" />
             ) : (
-              <svg
-                viewBox="0 0 12 12"
-                fill="currentColor"
-                //aria-hidden="true"
-                className="h-2.5 w-2.5 translate-x-[0.5px]"
-              >
-                <path d="M3 2l7 4-7 4V2z" />
-              </svg>
+              <PrimeIcon icon="play" className="text-[10px] translate-x-[0.5px]" />
             )}
           </span>
         </button>

@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import { useStoryCarousel } from "@/hooks/useStoryScroll";
 import type { StoryContent } from "@/lib/data/story";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 export interface StoryInteractiveProps {
   content: StoryContent;
@@ -77,16 +78,7 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
                   >
                     <span className="k">{chapter.code}</span>
                     <span className="t">{chapter.desktopLabel}</span>
-                    <svg
-                      className="a"
-                      viewBox="0 0 16 10"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.4}
-                      aria-hidden="true"
-                    >
-                      <path d="M1 5h13M10 1l4 4-4 4" />
-                    </svg>
+                    <PrimeIcon icon="arrow-right" className="a" />
                   </button>
                 </li>
               );
@@ -299,9 +291,7 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
               onClick={() => goToChapter(0)}
             >
               <span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" />
-                </svg>
+                <PrimeIcon icon="refresh" />
               </span>
               {content.resetLabel}
             </button>

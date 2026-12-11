@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { useMobileMenu } from "@/hooks/useMobileMenu";
 import { useScrollState } from "@/hooks/useScrollState";
 import { mainNav, mobileNav, siteConfig } from "@/lib/data/site";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 const MOBILE_MENU_ID = "mobile-menu";
 
@@ -58,16 +59,7 @@ export function Header() {
                     className="inline-flex items-center gap-1.5 rounded-full px-4 py-[9px] font-sans text-[11.5px] font-medium uppercase tracking-[0.14em] text-mist transition-colors duration-350 group-hover:bg-mist group-hover:text-night hover:bg-mist hover:text-night"
                   >
                     <span>{item.label}</span>
-                    <svg
-                      viewBox="0 0 10 6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.35"
-                      aria-hidden="true"
-                      className="h-[6px] w-[10px] transition-transform duration-300 ease-soft group-hover:rotate-180 group-focus-within:rotate-180"
-                    >
-                      <path d="M1 1l4 4 4-4" />
-                    </svg>
+                    <PrimeIcon icon="chevron-down" className="text-[9px] transition-transform duration-300 ease-soft group-hover:rotate-180 group-focus-within:rotate-180" />
                   </Link>
 
                   <div className="pointer-events-none invisible absolute left-0 top-full pt-2.5 opacity-0 translate-y-1 transition-[opacity,transform,visibility] duration-250 ease-soft group-hover:pointer-events-auto group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">

@@ -3,6 +3,7 @@ import { locations } from "@/lib/data/locations";
 import { buildingHeight, floorHeight, mapHeight, mapWidth, routeLength, routePoints } from "./camera";
 import { mapLand } from "./map-land";
 import styles from "./Locations.module.css";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 function BuildingMass({
   width,
@@ -129,9 +130,7 @@ export function LocationMap({ stop, goTo }: { stop: number; goTo: (stop: number)
         </div>
         {/* First view only: says the map responds to clicks before anyone tries. */}
         <p className={styles.hint} hidden={stop !== 0} aria-hidden="true">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-            <path d="M6 8.5V3.2a1.2 1.2 0 0 1 2.4 0v4.3m0-.8a1.2 1.2 0 0 1 2.4 0v1m0-.4a1.2 1.2 0 0 1 2.4 0V11a4 4 0 0 1-4 4H8.6a4 4 0 0 1-3.2-1.6L3 10.2a1.2 1.2 0 0 1 1.9-1.4L6 10" />
-          </svg>
+          <PrimeIcon icon="map-marker" />
           Select a building to explore
         </p>
       </div>

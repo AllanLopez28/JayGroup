@@ -52,6 +52,8 @@ export function BookingCalendar() {
         dateTemplate={dateTemplate}
         showOtherMonths
         selectOtherMonths={false}
+        prevIcon="pi pi-chevron-left"
+        nextIcon="pi pi-chevron-right"
       />
 
       <div className="bcal-day">

@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAdminData, type AdminSnapshot } from "@/components/admin/store";
-import { IconSprite } from "@/components/admin/icons";
 import { can } from "@/lib/admin/demo-profiles";
 import type { Scope } from "@/lib/admin/selectors";
 import { runAdminCommand, type AdminActionResult } from "@/lib/admin/server/actions";
@@ -96,7 +95,6 @@ export function AdminUiProvider({ children }: { children: ReactNode }) {
 
   return (
     <UiContext.Provider value={api}>
-      <IconSprite />
       {children}
       {req ? <Dialog key={req.id} req={req} onClose={() => setReq(null)} /> : null}
       <div className={`toast${toast ? " show" : ""}${toast?.tone === "err" ? " err" : ""}`} role="status" aria-live="polite">

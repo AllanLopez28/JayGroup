@@ -6,6 +6,7 @@ import { lastStop } from "./locations/camera";
 import { LocationMap } from "./locations/LocationMap";
 import styles from "./locations/Locations.module.css";
 import { useLocationJourney } from "./locations/useLocationJourney";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 const total = locations.length;
 const numbered = (stop: number) => String(stop).padStart(2, "0");
@@ -62,9 +63,7 @@ function LocationDetails({ stop, visible }: { stop: number; visible: boolean }) 
 
 function Arrow({ left = false }: { left?: boolean }) {
   return (
-    <svg viewBox="0 0 16 10" aria-hidden="true" focusable="false">
-      <path d={left ? "M15 5H1M5 1L1 5l4 4" : "M1 5h14M11 1l4 4-4 4"} />
-    </svg>
+    <PrimeIcon icon={left ? "arrow-left" : "arrow-right"} />
   );
 }
 

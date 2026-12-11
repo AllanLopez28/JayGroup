@@ -7,6 +7,7 @@ import {
   newsArticles,
   newsSectionContent,
 } from "@/lib/data/news";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 interface NewsArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -50,15 +51,7 @@ export default async function NewsArticlePage({
 
       <div className="news-article-wrap">
         <Link href="/news" className="news-article-back">
-          <svg
-            viewBox="0 0 16 10"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            aria-hidden="true"
-          >
-            <path d="M15 5H2M6 1L2 5l4 4" />
-          </svg>
+          <PrimeIcon icon="arrow-left" />
           <span>{newsSectionContent.backToNewsLabel}</span>
         </Link>
 
@@ -109,15 +102,7 @@ export default async function NewsArticlePage({
               className="news-article-cta"
             >
               <span>{newsSectionContent.readFullArticleLabel}</span>
-              <svg
-                viewBox="0 0 16 10"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                aria-hidden="true"
-              >
-                <path d="M1 5h13M10 1l4 4-4 4" />
-              </svg>
+              <PrimeIcon icon="arrow-right" />
             </a>
           </div>
         </div>
@@ -150,13 +135,7 @@ export default async function NewsArticlePage({
                   </div>
                   <div className="news-hl">
                     <h3>{item.title}</h3>
-                    <svg
-                      className="news-arr"
-                      viewBox="0 0 38 12"
-                      aria-hidden="true"
-                    >
-                      <path d="M0 6h36M31 1l5 5-5 5" />
-                    </svg>
+                    <PrimeIcon icon="arrow-right" className="news-arr" />
                   </div>
                   <p>{item.excerpt}</p>
                 </Link>

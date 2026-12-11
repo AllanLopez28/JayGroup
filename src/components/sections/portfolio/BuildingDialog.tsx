@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { Building } from "@/lib/types";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 export interface BuildingDialogProps {
   buildings: Building[];
@@ -377,9 +378,7 @@ export function BuildingDialog({
                 aria-label="Previous building"
                 onClick={() => handleStep(-1)}
               >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M15 8H2M6 4L2 8l4 4" />
-                </svg>
+                <PrimeIcon icon="arrow-left" />
               </button>
               <button
                 type="button"
@@ -387,9 +386,7 @@ export function BuildingDialog({
                 aria-label="Next building"
                 onClick={() => handleStep(1)}
               >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M1 8h13M10 4l4 4-4 4" />
-                </svg>
+                <PrimeIcon icon="arrow-right" />
               </button>
             </div>
           </div>
@@ -403,9 +400,7 @@ export function BuildingDialog({
         aria-label="Close"
         onClick={handleClose}
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 3l10 10M13 3L3 13" />
-        </svg>
+        <PrimeIcon icon="times" />
       </button>
     </dialog>
   );

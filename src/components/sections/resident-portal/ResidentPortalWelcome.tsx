@@ -7,6 +7,7 @@ import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { ResidentPortalWelcomeContent } from "@/lib/data/residents";
 import { siteConfig } from "@/lib/data/site";
+import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 export interface ResidentPortalWelcomeProps {
   content: ResidentPortalWelcomeContent;
@@ -174,9 +175,7 @@ export function ResidentPortalWelcome({ content }: ResidentPortalWelcomeProps) {
             onClick={cancelRedirect}
             className="wel-back"
           >
-            <svg viewBox="0 0 16 10" aria-hidden="true">
-              <path d="M15 5H2M6 1L2 5l4 4" />
-            </svg>
+            <PrimeIcon icon="arrow-left" />
             <span>{content.backLabel}</span>
           </Link>
         </header>
