@@ -22,7 +22,7 @@ export function LoginPanel({ config, isDemoMode, demoResidents = [], nextPath }:
 
   return (
     <div className="grid min-h-screen w-full place-items-center overflow-hidden bg-portal-bg px-4 py-[clamp(20px,4vw,56px)] font-sans text-portal-night">
-      <main className="login-panel w-full max-w-[520px] rounded-[4px] border border-portal-line-2 bg-white p-[clamp(28px,5vw,52px)] shadow-[0_30px_60px_-40px_rgba(12,17,41,0.35)]">
+      <main className="login-panel w-full max-w-[520px] rounded-[4px] border border-portal-line-2 bg-white p-[clamp(28px,5vw,52px)] shadow-[0_30px_60px_-40px_rgba(28,41,67,0.35)]">
         <div className="w-full">
           <Link
             href="/"

@@ -51,7 +51,7 @@ export function ReservationTermsPanel({
             <strong className="font-display text-[30px] font-normal leading-[1.2]">
               {fact.value}
             </strong>
-            <span className="mt-1.5 max-w-[17ch] text-[9px] uppercase leading-[1.7] tracking-[0.15em] text-[#c9cdd8]">
+            <span className="mt-1.5 max-w-[17ch] text-[9px] uppercase leading-[1.7] tracking-[0.15em] text-[#d3d1ce]">
               {fact.label}
             </span>
           </div>
@@ -68,7 +68,7 @@ export function ReservationTermsPanel({
               <h3 className="m-0 mb-1 text-xs font-semibold text-white">
                 {rule.title}
               </h3>
-              <p className="m-0 text-[11px] leading-[1.6] text-[#c9cdd8]">
+              <p className="m-0 text-[11px] leading-[1.6] text-[#d3d1ce]">
                 {rule.description}
               </p>
             </div>
@@ -77,7 +77,7 @@ export function ReservationTermsPanel({
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-6">
-        <p className="m-0 max-w-[65ch] text-[11px] text-[#c9cdd8]">
+        <p className="m-0 max-w-[65ch] text-[11px] text-[#d3d1ce]">
           Summary of The Fleet Resident Lounge Agreement and Event Rules Rider.
           Reservations require The Fleet&apos;s written approval.
         </p>

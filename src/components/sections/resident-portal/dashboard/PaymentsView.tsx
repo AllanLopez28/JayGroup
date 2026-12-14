@@ -65,7 +65,7 @@ export function PaymentsView({
               target={profile.monthlyRent}
               className="mt-3 font-display text-[44px] leading-none tabular-nums"
             />
-            <div className="mt-2 text-[13px] text-[#c9cdd8]">
+            <div className="mt-2 text-[13px] text-[#d3d1ce]">
               {profile.unit} · {profile.building}
             </div>
           </div>
@@ -131,7 +131,7 @@ export function PaymentsView({
                 <tr
                   key={payment.id}
                   style={{ "--i": idx } as CSSProperties}
-                  className="dash-tr-row border-b border-[#eef0f4] transition-colors duration-300 hover:bg-[#fafbfc]"
+                  className="dash-tr-row border-b border-[#f8f8f8] transition-colors duration-300 hover:bg-[#fdfdfd]"
                 >
                   <td className="py-3 pr-3 tabular-nums">{payment.date}</td>
                   <td className="py-3 pr-3 text-portal-slate">

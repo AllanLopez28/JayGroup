@@ -21,16 +21,16 @@
 
 .locs {
   --header-height: calc(68px + env(safe-area-inset-top, 0px));
-  --night: #070b20;
-  --night-2: #0d1331;
-  --mist: #e3e6eb;
-  --fog: #a9b0c2;
-  --brass: #c7963b;
-  --water: #050817;
-  --panel-ink: #070b20;
-  --panel-muted: #4a5168;
-  --panel-gold: #805a1c;
-  --panel-line: #d9dce4;
+  --night: #21304e;
+  --night-2: #2e2e2e;
+  --mist: #ffffff;
+  --fog: #b8b6b3;
+  --brass: #a08965;
+  --water: #172238;
+  --panel-ink: #21304e;
+  --panel-muted: #5c5a56;
+  --panel-gold: #645239;
+  --panel-line: #efefef;
   --sans: 'Locations Archivo','Helvetica Neue',Arial,sans-serif;
   --serif: 'Locations Instrument Serif',Georgia,serif;
   --mono: 'Locations IBM Plex Mono',ui-monospace,monospace;
@@ -362,7 +362,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 24%;
-  background: linear-gradient(var(--water),rgba(5,8,23,0));
+  background: linear-gradient(var(--water),rgba(23,34,56,0));
   pointer-events: none;
   z-index: 1;
 }
@@ -396,17 +396,17 @@
 }
 
 .boro {
-  stroke: rgba(227,230,235,.11);
+  stroke: rgba(255,255,255,.11);
   stroke-width: .7;
   stroke-linejoin: round;
 }
 
 .boro.main {
-  fill: #16204a;
+  fill: #36476d;
 }
 
 .boro.side {
-  fill: #0e1638;
+  fill: #2b3c60;
 }
 
 .blabel {
@@ -426,7 +426,7 @@
 
 .routeAll {
   fill: none;
-  stroke: rgba(199,150,59,.32);
+  stroke: rgba(160,137,101,.32);
   stroke-width: .8;
   stroke-dasharray: 2 3;
   stroke-linecap: round;
@@ -476,55 +476,55 @@
 }
 
 .bld {
-  --ln: rgba(227,230,235,.07);
+  --ln: rgba(255,255,255,.07);
 }
 
 .ft {
-  --c: #2b3560;
+  --c: #4d5c7d;
 }
 
 .fs {
-  --c: #1c2652;
+  --c: #3d4e73;
 }
 
 .fw {
-  --c: #232e5b;
+  --c: #44557a;
 }
 
 .fe {
-  --c: #131b41;
+  --c: #324266;
 }
 
 .fn {
-  --c: #10173a;
+  --c: #2e3e61;
 }
 
 .bld[data-visited] {
-  --ln: rgba(7,11,32,.22);
+  --ln: rgba(33,48,78,.22);
 }
 
 .bld[data-visited] .ft {
-  --c: #c9cfdc;
+  --c: #d5d3d0;
 }
 
 .bld[data-visited] .fs {
-  --c: #7f88a5;
+  --c: #95938f;
 }
 
 .bld[data-visited] .fw {
-  --c: #6a7392;
+  --c: #827f7a;
 }
 
 .bld[data-visited] .fe {
-  --c: #4a5373;
+  --c: #615f5c;
 }
 
 .bld[data-visited] .fn {
-  --c: #3c4463;
+  --c: #5d687f;
 }
 
 .bld[data-active] {
-  --ln: rgba(22,36,75,.28);
+  --ln: rgba(33,48,78,.28);
 }
 
 .bld[data-active] .ft {
@@ -532,29 +532,29 @@
 }
 
 .bld[data-active] .fs {
-  --c: #e3e6eb;
+  --c: #ffffff;
 }
 
 .bld[data-active] .fw {
-  --c: #cbd0db;
+  --c: #d6d4d0;
 }
 
 .bld[data-active] .fe {
-  --c: #9ea6ba;
+  --c: #aeadaa;
 }
 
 .bld[data-active] .fn {
-  --c: #8a93a8;
+  --c: #9c9a96;
 }
 
 .bld[data-development] .f {
-  --c: rgba(199,150,59,.07);
-  border: 1px dashed rgba(199,150,59,.75);
+  --c: rgba(160,137,101,.07);
+  border: 1px dashed rgba(160,137,101,.75);
   background-image: none;
 }
 
 .bld[data-development][data-active] .f {
-  --c: rgba(199,150,59,.2);
+  --c: rgba(160,137,101,.2);
 }
 
 .bld[data-development][data-active] .ft {
@@ -565,7 +565,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  background: rgba(2,4,14,.55);
+  background: rgba(18,26,44,.55);
   transform-origin: 50% 100%;
   width: var(--footprint);
   height: calc(11px + var(--shadow-length, 0px));
@@ -619,7 +619,7 @@
   height: 24px;
   padding: 0 6px;
   border-radius: 12px;
-  border: 1px solid rgba(227,230,235,.35);
+  border: 1px solid rgba(255,255,255,.35);
   background: var(--night-2);
   color: var(--mist);
   font: 500 10.5px var(--mono);
@@ -630,7 +630,7 @@
 }
 
 .chip[data-visited] {
-  border-color: rgba(199,150,59,.7);
+  border-color: rgba(160,137,101,.7);
 }
 
 .chip[data-active] {
@@ -672,7 +672,7 @@
 }
 
 .labels[data-idle] .chip {
-  border-color: rgba(199,150,59,.7);
+  border-color: rgba(160,137,101,.7);
 }
 
 @keyframes chipPulse {
@@ -689,8 +689,8 @@
   gap: 10px;
   padding: 10px 16px 10px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(227,230,235,.22);
-  background: rgba(13,19,49,.86);
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(46,46,46,.86);
   color: var(--mist);
   font: 400 11px/1 var(--mono);
   letter-spacing: .12em;
@@ -752,7 +752,7 @@
   font-size: 10.5px;
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: #4a5168;
+  color: #5c5a56;
 }
 
 .cn {
@@ -766,7 +766,7 @@
 .cf {
   margin-top: 9px;
   padding-top: 9px;
-  border-top: 1px solid rgba(7,11,32,.12);
+  border-top: 1px solid rgba(33,48,78,.12);
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: .06em;

@@ -40,7 +40,7 @@ export function Pill(props: PillProps) {
 
   const variantClasses =
     variant === "dark"
-      ? "border-0 bg-navy text-white hover:bg-portal-night hover:shadow-[0_10px_24px_-12px_rgba(12,17,41,0.6)]"
+      ? "border-0 bg-navy text-white hover:bg-portal-night hover:shadow-[0_10px_24px_-12px_rgba(28,41,67,0.6)]"
       : variant === "ghost"
         ? "border border-portal-line-2 bg-transparent text-portal-night hover:border-portal-night"
         : "border-0 bg-mist text-portal-night hover:bg-white";

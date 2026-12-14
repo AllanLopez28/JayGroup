@@ -112,7 +112,7 @@ export function PortalSidebar({
               className={`dash-side-item group relative flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-[4px] px-3 text-[14px] whitespace-nowrap transition-colors duration-300 lg:gap-3 lg:text-[14.5px] ${
                 isCurrent
                   ? "font-semibold text-white"
-                  : "text-[#c9cdd8] hover:text-white"
+                  : "text-[#d3d1ce] hover:text-white"
               }`}
             >
               <PortalIcon

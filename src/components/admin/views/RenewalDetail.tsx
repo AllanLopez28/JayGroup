@@ -326,7 +326,7 @@ export function RenewalDetailView({
 
   return (
     <div className="xk px rd">
-      <header className="rd-hero" style={b.photo ? { backgroundImage: `linear-gradient(100deg, rgba(12,17,41,.94) 0%, rgba(12,17,41,.78) 50%, rgba(12,17,41,.35) 100%), url(${b.photo})` } : undefined}>
+      <header className="rd-hero" style={b.photo ? { backgroundImage: `linear-gradient(100deg, rgba(28,41,67,.94) 0%, rgba(28,41,67,.78) 50%, rgba(28,41,67,.35) 100%), url(${b.photo})` } : undefined}>
         <div className="rd-hero-main">
           <span className="rd-eyebrow">
             <PrimeIcon icon="refresh" /> {r.hasOffer ? r.id : "No offer yet"}

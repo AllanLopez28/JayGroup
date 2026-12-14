@@ -172,7 +172,7 @@ export function TermsConsentDialog({
 
         <p
           id={!isLounge ? "rp-terms-modal-desc" : undefined}
-          className="mb-6 border-l-[3px] border-brass bg-portal-brass-soft px-4 py-3 text-xs text-[#62491d]"
+          className="mb-6 border-l-[3px] border-brass bg-portal-brass-soft px-4 py-3 text-xs text-[#4e4231]"
         >
           {isLounge ? agreement.headerNotice : agreement.generalSpaceNotice}
         </p>
@@ -203,7 +203,7 @@ export function TermsConsentDialog({
               </div>
             ))}
 
-            <p className="mb-0 mt-6 border-l-[3px] border-brass bg-portal-brass-soft px-4 py-3 text-xs text-[#62491d]">
+            <p className="mb-0 mt-6 border-l-[3px] border-brass bg-portal-brass-soft px-4 py-3 text-xs text-[#4e4231]">
               {agreement.footerNotice}
             </p>
           </div>

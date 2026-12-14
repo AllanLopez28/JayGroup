@@ -34,7 +34,7 @@ export function DocumentsView({
             <div
               key={doc.id}
               style={{ "--i": idx + 2 } as CSSProperties}
-              className="dash-st flex min-h-[76px] items-center gap-3.5 rounded-[4px] border border-portal-line bg-white py-3 pl-4 pr-3 transition-[border-color,transform,box-shadow] duration-450 ease-expo hover:-translate-y-[2px] hover:border-navy hover:shadow-[0_14px_30px_-20px_rgba(12,17,41,0.5)]"
+              className="dash-st flex min-h-[76px] items-center gap-3.5 rounded-[4px] border border-portal-line bg-white py-3 pl-4 pr-3 transition-[border-color,transform,box-shadow] duration-450 ease-expo hover:-translate-y-[2px] hover:border-navy hover:shadow-[0_14px_30px_-20px_rgba(28,41,67,0.5)]"
             >
               <span
                 aria-hidden="true"

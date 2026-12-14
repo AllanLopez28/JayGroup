@@ -10,7 +10,7 @@ import { getStripeClient } from "@/lib/payments/stripe";
 import type { CheckoutSnapshot, StripeEventLike } from "@/lib/payments/types";
 
 // Brand hex tokens mirrored from src/app/globals.css
-const PORTAL_NAVY_HEX = "#16244b"; // --color-navy
+const PORTAL_NAVY_HEX = "#21304e"; // --color-navy
 const PORTAL_BG_HEX = "#ffffff"; // --color-portal-card
 
 const CHECKOUT_EXPIRY_SECONDS = 31 * 60; // >= 30 minutes required by Stripe

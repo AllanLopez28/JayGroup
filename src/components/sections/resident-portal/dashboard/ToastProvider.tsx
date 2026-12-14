@@ -57,7 +57,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className={`dash-toast fixed bottom-7 left-1/2 z-50 flex items-center gap-3 rounded-[4px] bg-portal-night px-5 py-3.5 text-sm text-white shadow-[0_20px_40px_-18px_rgba(12,17,41,0.6)] ${
+        className={`dash-toast fixed bottom-7 left-1/2 z-50 flex items-center gap-3 rounded-[4px] bg-portal-night px-5 py-3.5 text-sm text-white shadow-[0_20px_40px_-18px_rgba(28,41,67,0.6)] ${
           isVisible ? "is-show" : ""
         }`}
       >

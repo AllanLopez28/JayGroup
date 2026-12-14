@@ -44,7 +44,7 @@ function OccupancyKnob({ value }: { value: number }) {
 
 const STATUS_LABEL: Record<UnitStatus, string> = { occupied: "Occupied", notice: "Notice", vacant: "Vacant" };
 // Buildings accent green (#304b56) and its tints — see --bx-g* in admin.css.
-const STATUS_COLOR: Record<UnitStatus, string> = { occupied: "#304b56", notice: "#8fb0ba", vacant: "#dfe2e9" };
+const STATUS_COLOR: Record<UnitStatus, string> = { occupied: "#304b56", notice: "#8fb0ba", vacant: "#f2f2f2" };
 
 function counts(units: AdminUnit[]) {
   const c = { occupied: 0, notice: 0, vacant: 0 };

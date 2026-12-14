@@ -66,7 +66,7 @@ export function Header() {
                     <div
                       role="menu"
                       aria-label={`${item.label} submenu`}
-                      className="min-w-[164px] rounded-2xl border border-line-dark bg-night/92 p-1.5 shadow-[0_18px_40px_rgba(7,12,24,0.45)] backdrop-blur-[14px]"
+                      className="min-w-[164px] rounded-2xl border border-line-dark bg-night/92 p-1.5 shadow-[0_18px_40px_rgba(34,46,70,0.45)] backdrop-blur-[14px]"
                     >
                       {item.children.map((child) => (
                         <Link
