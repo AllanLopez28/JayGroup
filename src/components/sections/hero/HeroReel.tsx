@@ -33,7 +33,7 @@ export function HeroReel({ clips, children }: HeroReelProps) {
     <section
       ref={sectionRef}
       aria-label="Introduction"
-      className="hero-section relative flex min-h-[max(620px,100svh)] flex-col justify-between overflow-hidden bg-night"
+      className="hero-section relative flex min-h-[max(620px,100svh)] flex-col justify-between overflow-hidden bg-night-2"
     >
       {/* Background video layer */}
       <div className="hero-media absolute inset-0">
