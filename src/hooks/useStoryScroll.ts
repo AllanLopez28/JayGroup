@@ -43,6 +43,7 @@ export function useStoryCarousel(
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const activeIndexRef = useRef(-1);
+  const hasEnteredRef = useRef(false);
   const countedRef = useRef<Record<number, boolean>>({});
   const ghostTimerRef = useRef<number | null>(null);
   const titleTimersRef = useRef<number[]>([]);
@@ -234,6 +235,25 @@ export function useStoryCarousel(
       titleTimersRef.current = [];
     };
   }, [prefersReducedMotion, titleWordCount]);
+
+  useEffect(() => {
+    const deck = deckRef.current;
+    if (!deck || prefersReducedMotion || hasEnteredRef.current || typeof IntersectionObserver === "undefined") return;
+
+    deck.dataset.entrance = "pending";
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      hasEnteredRef.current = true;
+      deck.dataset.entrance = "entered";
+      observer.disconnect();
+    }, { threshold: 0.12 });
+
+    observer.observe(deck);
+    return () => {
+      observer.disconnect();
+      delete deck.dataset.entrance;
+    };
+  }, [prefersReducedMotion]);
 
   // Deck scroll, tail spacing, keyboard navigation, and mouse drag
   useEffect(() => {

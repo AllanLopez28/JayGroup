@@ -53,7 +53,7 @@
   line-height: 1.02;
 }
 
-.section em:not(:where(.listTitle em)),
+.section em:not(:where(.listTitle em, .bannerTitle em)),
 .surface em {
   font-family: var(--commercial-serif);
   font-style: italic;
@@ -240,9 +240,13 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-stretch: normal;
-  font-size: clamp(36px, 4.4vw, 64px);
+  font-size: clamp(32px, 6vw, 86px);
   line-height: 1.06;
   letter-spacing: .005em;
+}
+
+.bannerTitle > span {
+  display: block;
 }
 
 

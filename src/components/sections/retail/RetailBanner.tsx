@@ -7,7 +7,7 @@ import styles from "./Commercial.module.css";
 
 export function RetailBanner() {
   const totals = getRetailTotals();
-  const { image, caption, title, body, ctaLabel } = retailBanner;
+  const { image, caption, body, ctaLabel } = retailBanner;
 
   return (
     <section id="retail" aria-labelledby="retail-heading" className={`${styles.section} ${styles.bannerSection}`}>
@@ -23,7 +23,11 @@ export function RetailBanner() {
         </div>
         <div className={styles.bannerCopy}>
           <p className={`${styles.kicker} ${styles.bannerItem}`}>Retail &amp; Commercial</p>
-          <h2 id="retail-heading" className={`${styles.bannerTitle} ${styles.bannerItem}`}>{title}</h2>
+          <h2 id="retail-heading" className={`${styles.bannerTitle} ${styles.bannerItem}`}>
+            <span>Commercial <em>space</em></span>{" "}
+            <span><em>in</em> BROOKLYN</span>{" "}
+            <span><em>and</em> MANHATTAN.</span>
+          </h2>
           <div className={`${styles.bannerBody} ${styles.bannerItem}`}>
             {body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>

@@ -126,25 +126,27 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
             aria-label={content.chapter1.ariaLabel}
             className="story-card story-c1 live show"
           >
-            <div className="story-ph">
-              <div className="yr" aria-hidden="true">
-                {content.chapter1.year}
+            <div className="story-card-face">
+              <div className="story-ph">
+                <div className="yr" aria-hidden="true">
+                  {content.chapter1.year}
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={content.chapter1.image.src}
+                  alt={content.chapter1.image.alt}
+                  draggable={false}
+                />
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={content.chapter1.image.src}
-                alt={content.chapter1.image.alt}
-                draggable={false}
-              />
-            </div>
 
-            <div className="story-c-body">
-              <div className="story-c-tag in">{content.chapter1.tag}</div>
-              <h3 className="story-c-h in">
-                {content.chapter1.headingPrefix}{" "}
-                <em>{content.chapter1.headingEmphasis}</em>
-              </h3>
-              <p className="story-c-p in">{content.chapter1.body}</p>
+              <div className="story-c-body">
+                <div className="story-c-tag in">{content.chapter1.tag}</div>
+                <h3 className="story-c-h in">
+                  {content.chapter1.headingPrefix}{" "}
+                  <em>{content.chapter1.headingEmphasis}</em>
+                </h3>
+                <p className="story-c-p in">{content.chapter1.body}</p>
+              </div>
             </div>
           </article>
 
@@ -154,89 +156,9 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
             aria-label={content.chapter2.ariaLabel}
             className="story-card story-c2 show"
           >
-            <div className="mosaic">
-              {content.chapter2.mosaic.map((img) => (
-                <div key={img.src} className="story-ph">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img.src}
-                    alt={img.alt}
-                    loading="lazy"
-                    draggable={false}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="story-c-body">
-              <div className="story-c-tag in">{content.chapter2.tag}</div>
-              <p className="story-c-p in">{content.chapter2.body}</p>
-            </div>
-          </article>
-
-          {/* Card 3: Today · 97 West Street */}
-          <article
-            ref={setCardRef(2)}
-            aria-label={content.chapter3.ariaLabel}
-            className="story-card story-c3"
-          >
-            <div className="story-ph">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={content.chapter3.image.src}
-                alt={content.chapter3.image.alt}
-                loading="lazy"
-                draggable={false}
-              />
-            </div>
-            <div className="story-c-body">
-              <div className="story-c-tag in">{content.chapter3.tag}</div>
-              <h3 className="story-c-h in">
-                {content.chapter3.headingPrefix}{" "}
-                <em>{content.chapter3.headingEmphasis}</em>
-              </h3>
-              <div className="story-big in">
-                <b
-                  data-count={content.chapter3.statCount}
-                  data-count-steps={content.chapter3.statSteps?.join(",")}
-                >
-                  {content.chapter3.statCount}
-                </b>
-                <span>
-                  {content.chapter3.statLine1}
-                  <br />
-                  {content.chapter3.statLine2}
-                </span>
-              </div>
-              <p className="story-c-p in">{content.chapter3.body}</p>
-            </div>
-          </article>
-
-          {/* Card 4: What drives us */}
-          <article
-            ref={setCardRef(3)}
-            aria-label={content.chapter4.ariaLabel}
-            className="story-card story-c4"
-          >
-            <div className="story-c-body">
-              <div className="story-c-tag in">{content.chapter4.tag}</div>
-              
-              <p className="quote">
-                {quoteWords.map((word, idx) => (
-                  <Fragment key={`quote-w-${idx}`}>
-                    <span
-                      className="w"
-                      style={{
-                        transitionDelay: `${(0.18 + idx * 0.06).toFixed(2)}s`,
-                      }}
-                    >
-                      {word}
-                    </span>
-                    {idx < quoteWords.length - 1 ? " " : null}
-                  </Fragment>
-                ))}
-              </p>
-              <div className="strip in">
-                {content.chapter4.strip.map((img) => (
+            <div className="story-card-face">
+              <div className="mosaic">
+                {content.chapter2.mosaic.map((img) => (
                   <div key={img.src} className="story-ph">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -248,7 +170,93 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
                   </div>
                 ))}
               </div>
-              <p className="story-c-p in">{content.chapter4.body}</p>
+              <div className="story-c-body">
+                <div className="story-c-tag in">{content.chapter2.tag}</div>
+                <p className="story-c-p in">{content.chapter2.body}</p>
+              </div>
+            </div>
+          </article>
+
+          {/* Card 3: Today · 97 West Street */}
+          <article
+            ref={setCardRef(2)}
+            aria-label={content.chapter3.ariaLabel}
+            className="story-card story-c3"
+          >
+            <div className="story-card-face">
+              <div className="story-ph">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={content.chapter3.image.src}
+                  alt={content.chapter3.image.alt}
+                  loading="lazy"
+                  draggable={false}
+                />
+              </div>
+              <div className="story-c-body">
+                <div className="story-c-tag in">{content.chapter3.tag}</div>
+                <h3 className="story-c-h in">
+                  {content.chapter3.headingPrefix}{" "}
+                  <em>{content.chapter3.headingEmphasis}</em>
+                </h3>
+                <div className="story-big in">
+                  <b
+                    data-count={content.chapter3.statCount}
+                    data-count-steps={content.chapter3.statSteps?.join(",")}
+                  >
+                    {content.chapter3.statCount}
+                  </b>
+                  <span>
+                    {content.chapter3.statLine1}
+                    <br />
+                    {content.chapter3.statLine2}
+                  </span>
+                </div>
+                <p className="story-c-p in">{content.chapter3.body}</p>
+              </div>
+            </div>
+          </article>
+
+          {/* Card 4: What drives us */}
+          <article
+            ref={setCardRef(3)}
+            aria-label={content.chapter4.ariaLabel}
+            className="story-card story-c4"
+          >
+            <div className="story-card-face">
+              <div className="story-c-body">
+                <div className="story-c-tag in">{content.chapter4.tag}</div>
+
+                <p className="quote">
+                  {quoteWords.map((word, idx) => (
+                    <Fragment key={`quote-w-${idx}`}>
+                      <span
+                        className="w"
+                        style={{
+                          transitionDelay: `${(0.18 + idx * 0.06).toFixed(2)}s`,
+                        }}
+                      >
+                        {word}
+                      </span>
+                      {idx < quoteWords.length - 1 ? " " : null}
+                    </Fragment>
+                  ))}
+                </p>
+                <div className="strip in">
+                  {content.chapter4.strip.map((img) => (
+                    <div key={img.src} className="story-ph">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        loading="lazy"
+                        draggable={false}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p className="story-c-p in">{content.chapter4.body}</p>
+              </div>
             </div>
           </article>
 
@@ -258,22 +266,24 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
             aria-label={content.chapter5.ariaLabel}
             className="story-card story-c5"
           >
-            <div className="story-c-body">
-              <div className="story-c-tag in">{content.chapter5.tag}</div>
-              <p className="close in">
-                {content.chapter5.statementBefore}{" "}
-                <em>{content.chapter5.statementEmphasis}</em>{" "}
-              </p>
-            </div>
-            <div className="story-c5-media">
-              <div className="story-ph">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={content.chapter5.image.src}
-                  alt={content.chapter5.image.alt}
-                  loading="lazy"
-                  draggable={false}
-                />
+            <div className="story-card-face">
+              <div className="story-c-body">
+                <div className="story-c-tag in">{content.chapter5.tag}</div>
+                <p className="close in">
+                  {content.chapter5.statementBefore}{" "}
+                  <em>{content.chapter5.statementEmphasis}</em>{" "}
+                </p>
+              </div>
+              <div className="story-c5-media">
+                <div className="story-ph">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={content.chapter5.image.src}
+                    alt={content.chapter5.image.alt}
+                    loading="lazy"
+                    draggable={false}
+                  />
+                </div>
               </div>
             </div>
           </article>

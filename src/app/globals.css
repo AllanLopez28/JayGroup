@@ -780,21 +780,86 @@
 
   .story-card {
     position: relative;
+    display: flex;
     flex: none;
     width: var(--story-card-w);
     min-height: 500px;
     height: clamp(520px, 68vh, 660px);
     scroll-snap-align: start;
     scroll-snap-stop: always;
+  }
+
+  .story-card-face {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
     border-radius: 12px;
     overflow: hidden;
     background: var(--color-night-2);
-    transform: scale(var(--s, 1));
-    opacity: var(--o, 1);
-    transform-origin: 0 50%;
-    will-change: transform, opacity;
-    display: flex;
-    flex-direction: column;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .story-card-face {
+      --story-focus: .94;
+      --story-color: .88;
+      --story-visibility: var(--o, 1);
+      transform: scale(calc(var(--story-scroll-scale, var(--s, 1)) * var(--story-focus)));
+      opacity: var(--story-visibility);
+      transition:
+        transform .55s var(--ease-expo),
+        opacity .4s var(--ease-soft);
+    }
+
+    .story-card.live > .story-card-face {
+      --story-focus: 1;
+      --story-color: 0;
+    }
+
+    .story-deck.drag .story-card-face { transition: none; }
+
+    .story-deck[data-entrance="pending"]:not(:focus-within) .story-card-face { opacity: 0; }
+
+    .story-deck[data-entrance="entered"] .story-card-face {
+      animation: story-card-arrive .8s var(--ease-expo) var(--story-entry-delay, 0ms) backwards;
+    }
+
+    .story-card:nth-child(1) { --story-entry-delay: 240ms; }
+    .story-card:nth-child(2) { --story-entry-delay: 180ms; }
+    .story-card:nth-child(3) { --story-entry-delay: 120ms; }
+    .story-card:nth-child(4) { --story-entry-delay: 60ms; }
+
+    @keyframes story-card-arrive {
+      from {
+        translate: 0 clamp(52px, 12vh, 116px);
+        opacity: 0;
+      }
+      to {
+        translate: 0 0;
+        opacity: var(--story-visibility);
+      }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .story-deck:not(.drag):has(.story-card:hover) .story-card-face {
+      --story-focus: .92;
+      --story-color: .88;
+      --story-visibility: max(.7, var(--o, 1));
+    }
+
+    .story-deck:not(.drag) .story-card:has(+ .story-card:hover) > .story-card-face,
+    .story-deck:not(.drag) .story-card:hover + .story-card > .story-card-face {
+      --story-focus: .98;
+    }
+
+    .story-deck:not(.drag) .story-card:hover > .story-card-face {
+      --story-focus: 1;
+      --story-color: 0;
+      --story-scroll-scale: 1;
+      --story-visibility: 1;
+    }
   }
 
   .story-card .in {
@@ -880,7 +945,10 @@
     height: 100%;
     object-fit: cover;
     transform: scale(1.12);
-    transition: transform 7s var(--ease-soft);
+    filter: grayscale(var(--story-color, 0));
+    transition:
+      transform 7s var(--ease-soft),
+      filter .55s var(--ease-soft);
   }
 
   .story-card.live .story-ph img {
@@ -1034,7 +1102,7 @@
   }
 
   /* Chapter 3 · Today */
-  .story-c3 {
+  .story-c3 > .story-card-face {
     justify-content: flex-end;
   }
 
@@ -1087,7 +1155,7 @@
   }
 
   /* Chapter 4 · Belief */
-  .story-c4 {
+  .story-c4 > .story-card-face {
     background: #ffffff;
     color: var(--color-night);
     border: 1px solid rgb(33 48 78 / 0.08);
@@ -1170,7 +1238,7 @@
   }
 
   /* Chapter 5 · Closing */
-  .story-c5 {
+  .story-c5 > .story-card-face {
     background: #ffffff;
     color: var(--color-night);
     border: 1px solid rgb(33 48 78 / 0.08);
@@ -1437,11 +1505,11 @@
     }
 
     .story-card {
-      border-radius: 10px;
       min-height: 0;
       height: auto;
-      transform-origin: 50% 60%;
     }
+
+    .story-card-face { border-radius: 10px; }
 
     .story-c-body {
       padding: 20px 20px 24px;

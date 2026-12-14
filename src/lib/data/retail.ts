@@ -174,8 +174,7 @@ export const retailBanner = {
     position: "55% 72%",
   },
   caption: "Inwood Living",
-  // TODO(client): confirmar título y texto del banner. Solo nombra inquilinos que ya están en `retail`.
-  title: "Commercial space in Brooklyn and Manhattan",
+  // TODO(client): confirmar el texto del banner. Solo nombra inquilinos que ya están en `retail`.
   body: [
     "Ground-floor storefronts and commercial space in buildings we develop, lease and manage ourselves, home to neighborhood names like Cold Stone Creamery, Crunch Fitness and Ponce Bank.",
   ],
