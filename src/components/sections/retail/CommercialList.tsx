@@ -78,7 +78,7 @@ export function CommercialList({ statuses, children }: { statuses: SpaceStatus[]
       <header className={styles.listHeader}>
         <div>
           <p className={`${styles.kicker} ${styles.enter}`}>Retail &amp; Commercial</p>
-          <h1 className={`${styles.listTitle} ${styles.enter}`}>Space for <em>neighborhood business</em></h1>
+          <h1 className={`h-l ${styles.listTitle} ${styles.enter}`}>Space for <em>neighborhood business</em></h1>
         </div>
         <p className={`${styles.lede} ${styles.enter}`}>
           Ground-floor and lower-level spaces across our buildings, from storefronts on Atlantic Avenue to community facility space in Hamilton Heights.

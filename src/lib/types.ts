@@ -90,6 +90,8 @@ export type CommercialSpace = {
   cardPhoto?: CommercialPhoto;
   /** Optional object-position for the card photo, e.g. "50% 85%". */
   cardPhotoPosition?: string;
+  /** Another space in this building whose published size can be shown as a card reference. */
+  cardSizeReference?: string;
   status: SpaceStatus;
   use: string;
   sf: number | null;

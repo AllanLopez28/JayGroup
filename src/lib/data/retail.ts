@@ -76,10 +76,10 @@ export const retail: CommercialBuilding[] = [
     description: "A commercial podium beneath 270 homes, facing the University Heights Bridge. Crunch Fitness, Dyckman Beer Company, Ponce Bank and Golden Era Adult Daycare are open here, and a corner storefront is ready now.",
     transit: "Close to the A and 1 trains.",
     spaces: [
-      { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, where: "Commercial podium", photos: ponceBank },
+      { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, cardSizeReference: "dyckman-beer-company", where: "Commercial podium", photos: ponceBank },
       { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch, cardPhoto: crunchStorefront },
       { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "28% 50%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor", photos: dyckmanBeer },
-      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, where: "Commercial podium", photos: goldenEra },
+      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, cardSizeReference: "dyckman-beer-company", where: "Commercial podium", photos: goldenEra },
       { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
     ],
   },
@@ -102,19 +102,6 @@ export const retail: CommercialBuilding[] = [
       { slug: "cold-stone-creamery", titleLead: "Cold Stone", titleAccent: "Creamery", name: "Cold Stone Creamery", status: "leased", use: "Ice cream shop", sf: 1850, where: "Ground floor", terms: "10-year lease", photos: coldStone },
       { slug: "space-a", titleLead: "Space A", titleAccent: "Ground floor", cardPhotoPosition: "50% 85%", name: "Ground Floor · Space A", status: "available", use: "Retail", sf: 1450, where: "Ground floor", terms: "Immediate delivery" },
       { slug: "space-b", titleLead: "Space B", titleAccent: "Ground floor", cardPhotoPosition: "70% 85%", name: "Ground Floor · Space B", status: "available", use: "Retail", sf: 2800, where: "Ground floor, corner of McGuinness Blvd", terms: "Immediate delivery · combines with Space A for 4,250 SF" },
-    ],
-  },
-  {
-    ...featured("1889-atlantic"),
-    slug: "1889-atlantic", titleLead: "1889", titleAccent: "Atlantic Avenue",
-    address: "1889 Atlantic Ave (1885–1887 Atlantic Ave), Brooklyn",
-    category: "Retail", state: "inquire",
-    totalSf: { value: 4829 }, availableSf: { value: null, note: "Contact us" }, leasedSf: { value: null, note: "No tenant reported" },
-    summary: "Contact for availability", summaryNote: "4,829 SF on the ground floor",
-    description: "A 4,829 SF ground-floor space beneath 80 homes on Atlantic Avenue. No tenant is reported; ask our team about availability.",
-    transit: "Three-minute walk to the A and C trains at Ralph Avenue.",
-    spaces: [
-      { slug: "ground-floor-retail", titleLead: "Ground-floor", titleAccent: "Retail", cardPhotoPosition: "50% 90%", name: "Ground-floor retail", status: "inquire", use: "Retail", sf: 4829, where: "Ground floor", terms: "No tenant reported · contact The Jay Group directly" },
     ],
   },
   {
@@ -155,6 +142,19 @@ export const retail: CommercialBuilding[] = [
     transit: "Close to the 1, A, B, C and D trains.",
     spaces: [
       { slug: "round-the-clock-nursery", titleLead: "Round The Clock", titleAccent: "Nursery", name: "Round The Clock Nursery", status: "leased", use: "Early childhood center", sf: 15512, where: "Ground floor and lower level", terms: "15-year lease", photos: roundTheClock },
+    ],
+  },
+  {
+    ...featured("1889-atlantic"),
+    slug: "1889-atlantic", titleLead: "1889", titleAccent: "Atlantic Avenue",
+    address: "1889 Atlantic Ave (1885–1887 Atlantic Ave), Brooklyn",
+    category: "Retail", state: "inquire",
+    totalSf: { value: 4829 }, availableSf: { value: null, note: "Contact us" }, leasedSf: { value: null, note: "No tenant reported" },
+    summary: "Contact for availability", summaryNote: "4,829 SF on the ground floor",
+    description: "A 4,829 SF ground-floor space beneath 80 homes on Atlantic Avenue. No tenant is reported; ask our team about availability.",
+    transit: "Three-minute walk to the A and C trains at Ralph Avenue.",
+    spaces: [
+      { slug: "ground-floor-retail", titleLead: "Ground-floor", titleAccent: "Retail", cardPhotoPosition: "50% 90%", name: "Ground-floor retail", status: "inquire", use: "Retail", sf: 4829, where: "Ground floor", terms: "No tenant reported · contact The Jay Group directly" },
     ],
   },
 ];

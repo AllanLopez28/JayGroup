@@ -44,7 +44,7 @@
   outline-offset: 3px;
 }
 
-.section h1, .section h2, .section h3,
+.section h1:not(:where(.listTitle)), .section h2, .section h3,
 .surface h1, .surface h2, .surface h3 {
   font-family: var(--commercial-sans);
   font-weight: 300;
@@ -53,7 +53,7 @@
   line-height: 1.02;
 }
 
-.section em,
+.section em:not(:where(.listTitle em)),
 .surface em {
   font-family: var(--commercial-serif);
   font-style: italic;
@@ -363,10 +363,7 @@
 
 .listTitle {
   margin-top: 20px;
-  font-size: clamp(40px, 5vw, 76px);
 }
-
-.listTitle em { white-space: nowrap; }
 
 .lede {
   max-width: 44ch;
@@ -441,11 +438,14 @@
 
 .neighborhood { display: block; color: var(--muted); }
 
-.buildingTitle {
+.section .buildingTitle {
   margin-top: 10px;
+  font-family: var(--font-sans);
   font-size: clamp(30px, 3vw, 46px);
+  font-weight: 500;
+  font-stretch: normal;
   line-height: 1.05;
-  letter-spacing: -.03em;
+  letter-spacing: -.02em;
 }
 
 .buildingTitle em { color: var(--muted); }
@@ -573,6 +573,18 @@
 .track > li[hidden] { display: none; }
 .track:focus-visible { outline-offset: 4px; }
 
+@media (hover: hover) and (pointer: fine) {
+  .track:not([data-single]) { cursor: grab; }
+}
+
+.track[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.track[data-dragging] * { cursor: grabbing; }
+
 /* ----- card ----- */
 .card {
   display: grid;
@@ -611,7 +623,6 @@
 .track[data-single] .cardCopy { padding: 32px 36px; }
 
 .cardCopy h3 {
-  margin-top: 16px;
   font-size: 22px;
   font-weight: 500;
   font-stretch: 100%;
@@ -626,7 +637,7 @@
 }
 
 .cardSize {
-  margin-top: 18px;
+  margin-block: 18px;
   font-size: 40px;
   font-weight: 300;
   font-stretch: 105%;
@@ -641,13 +652,6 @@
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0;
-}
-
-.cardNote {
-  margin: 12px 0 18px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
 }
 
 /* "Full details": the fill slides up from the bottom */
@@ -1041,7 +1045,6 @@
   .track[data-single] .card { width: 100cqw; }
   .track[data-single] .cardCopy { padding: 24px 24px 22px; }
   .cardSize { font-size: 32px; }
-  .carouselControls .navArrow { display: none; }
   .buildingStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
   .buildingStats > div { padding-inline: 14px; }
   .buildingStats > div:nth-child(odd) { padding-inline-start: 0; border: 0; }

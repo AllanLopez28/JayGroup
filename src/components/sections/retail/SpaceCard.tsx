@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
-import { commercialSpaceHref, spaceCardPhoto, spaceStatusLabel } from "@/lib/data/retail";
+import { commercialSpaceHref, spaceCardPhoto } from "@/lib/data/retail";
 import type { CommercialBuilding, CommercialSpace } from "@/lib/types";
 import { formatSf } from "./formatSf";
 import styles from "./Commercial.module.css";
@@ -11,7 +11,10 @@ export function SpaceCard({ building, space }: { building: CommercialBuilding; s
   const caption = space.cardPhoto || space.photos?.length
     ? space.name
     : `${building.name} · ${photo.caption.toLowerCase()}`;
-  const note = [space.where, space.terms].filter(Boolean).join(" · ");
+  const reference = space.sf === null && space.cardSizeReference
+    ? building.spaces.find((candidate) => candidate.slug === space.cardSizeReference && candidate.sf !== null)
+    : undefined;
+  const size = reference ?? space;
 
   return (
     <article className={styles.card} aria-labelledby={`space-${building.slug}-${space.slug}`}>
@@ -26,14 +29,14 @@ export function SpaceCard({ building, space }: { building: CommercialBuilding; s
         <figcaption>{caption}</figcaption>
       </figure>
       <div className={styles.cardCopy}>
-        <span className={styles.statusPill} data-status={space.status}>{spaceStatusLabel[space.status]}</span>
         <h3 id={`space-${building.slug}-${space.slug}`}>{space.name}</h3>
         <p className={styles.cardUse}>{space.use}</p>
-        <p className={styles.cardSize} data-text={space.sf === null || undefined}>
-          {formatSf({ value: space.sf, approx: space.sfApprox, note: space.sfNote })}
-          {space.sf !== null && <small>SF</small>}
+        <p className={styles.cardSize} data-text={Boolean(reference) || size.sf === null || undefined}>
+          {reference && "Reference: "}
+          {formatSf({ value: size.sf, approx: size.sfApprox, note: size.sfNote })}
+          {size.sf !== null && <small>SF</small>}
+          {reference && ` · ${reference.name}`}
         </p>
-        <p className={styles.cardNote}>{note}</p>
         <Link
           href={commercialSpaceHref(building, space)}
           scroll={false}
