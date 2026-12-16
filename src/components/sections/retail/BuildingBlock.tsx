@@ -26,7 +26,6 @@ export function BuildingBlock({ building }: { building: CommercialBuilding }) {
     <FilteredBlock id={building.slug} statuses={statuses} className={styles.building} aria-labelledby={titleId}>
       <header className={styles.buildingHeader}>
         <div>
-          <p className={styles.neighborhood}>{building.neighborhood}</p>
           <h2 id={titleId} className={styles.buildingTitle}>
             {building.name} <em>· <FilteredCount statuses={statuses} /></em>
           </h2>

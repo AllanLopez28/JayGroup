@@ -76,10 +76,10 @@ export const retail: CommercialBuilding[] = [
     description: "A commercial podium beneath 270 homes, facing the University Heights Bridge. Crunch Fitness, Dyckman Beer Company, Ponce Bank and Golden Era Adult Daycare are open here, and a corner storefront is ready now.",
     transit: "Close to the A and 1 trains.",
     spaces: [
-      { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, cardSizeReference: "dyckman-beer-company", where: "Commercial podium", photos: ponceBank },
-      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", photos: crunch, cardPhoto: crunchStorefront },
-      { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "28% 50%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor", photos: dyckmanBeer },
-      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, cardSizeReference: "dyckman-beer-company", where: "Commercial podium", photos: goldenEra },
+      { slug: "ponce-bank", titleLead: "Ponce", titleAccent: "Bank", name: "Ponce Bank", status: "leased", use: "Bank branch", sf: null, cardSizeReference: "dyckman-beer-company", where: "Commercial podium", description: "Ponce Bank is a bank founded in 1960 in the Bronx, New York, and owned by Ponce Financial Group, Inc. It operates primarily across the New York and New Jersey metropolitan area.", photos: ponceBank },
+      { slug: "crunch-fitness", titleLead: "Crunch", titleAccent: "Fitness", name: "Crunch Fitness", status: "leased", use: "Gym", sf: 20000, where: "Lower level", terms: "20-year lease", description: "Crunch Fitness is an international gym chain founded in 1989 in Greenwich Village, New York, known for blending traditional training with a playful approach and its No Judgments philosophy.", photos: crunch, cardPhoto: crunchStorefront },
+      { slug: "dyckman-beer-company", titleLead: "Dyckman", titleAccent: "Beer Company", cardPhotoPosition: "28% 50%", name: "Dyckman Beer Company", status: "leased", use: "Brewery and events", sf: 6103, where: "Ground floor", description: "Dyckman Beer Co. is a New York City craft beer brand founded in 2012, widely cited as the first Latino owned brewery in NYC, known for beers inspired by Uptown Manhattan with subtle Dominican influences.", photos: dyckmanBeer },
+      { slug: "golden-era-adult-daycare", titleLead: "Golden Era", titleAccent: "Adult Daycare", name: "Golden Era Adult Daycare", status: "leased", use: "Adult day care", sf: null, cardSizeReference: "dyckman-beer-company", where: "Commercial podium", description: "Golden Era Adult Day Care refers to daytime senior care providers, most notably Golden Era Medical Adult Day Care in Edison, New Jersey and Golden Era Social Adult Day Care in New York, that offer structured supervision, socialization, and family respite.", photos: goldenEra },
       { slug: "corner-storefront", titleLead: "Corner", titleAccent: "Storefront", cardPhotoPosition: "50% 85%", name: "Corner storefront", status: "available", use: "Retail", sf: 2500, where: "Ground floor corner", terms: "Immediate delivery · up to about 5,000 SF on the ground floor" },
     ],
   },
@@ -99,7 +99,7 @@ export const retail: CommercialBuilding[] = [
     description: "Ground-floor retail beneath 70 homes at McGuinness Boulevard and Greenpoint Avenue. Two spaces are ready now and can be combined into 4,250 SF.",
     transit: "Two blocks from the G train.",
     spaces: [
-      { slug: "cold-stone-creamery", titleLead: "Cold Stone", titleAccent: "Creamery", name: "Cold Stone Creamery", status: "leased", use: "Ice cream shop", sf: 1850, where: "Ground floor", terms: "10-year lease", photos: coldStone },
+      { slug: "cold-stone-creamery", titleLead: "Cold Stone", titleAccent: "Creamery", name: "Cold Stone Creamery", status: "leased", use: "Ice cream shop", sf: 1850, where: "Ground floor", terms: "10-year lease", description: "Cold Stone Creamery is an international ice cream parlor chain best known for mixing fresh, in house ice cream with custom toppings on a frozen granite slab right in front of you. Founded in 1988.", photos: coldStone },
       { slug: "space-a", titleLead: "Space A", titleAccent: "Ground floor", cardPhotoPosition: "50% 85%", name: "Ground Floor · Space A", status: "available", use: "Retail", sf: 1450, where: "Ground floor", terms: "Immediate delivery" },
       { slug: "space-b", titleLead: "Space B", titleAccent: "Ground floor", cardPhotoPosition: "70% 85%", name: "Ground Floor · Space B", status: "available", use: "Retail", sf: 2800, where: "Ground floor, corner of McGuinness Blvd", terms: "Immediate delivery · combines with Space A for 4,250 SF" },
     ],
@@ -114,7 +114,7 @@ export const retail: CommercialBuilding[] = [
     description: "Ground-floor retail at the base of a 30-story tower with 495 homes, a block from LIU and Trader Joe's.",
     transit: "Less than 500 feet from the DeKalb Avenue subway station.",
     spaces: [
-      { slug: "arwa-coffee", titleLead: "Arwa", titleAccent: "Coffee", cardPhotoPosition: "60% 40%", name: "Arwa Coffee", status: "leased", use: "Café", sf: 1600, where: "Ground floor, 275 Flatbush Ave Ext", photos: arwaCoffee },
+      { slug: "arwa-coffee", titleLead: "Arwa", titleAccent: "Coffee", cardPhotoPosition: "60% 40%", name: "Arwa Coffee", status: "leased", use: "Café", sf: 1600, where: "Ground floor, 275 Flatbush Ave Ext", description: "Arwa Coffee, also known as Arwa Yemeni Coffee, is a specialty Yemeni coffee shop chain known for freshly roasted beans from Yemen, including the Haraz region and Sana'a Province, spiced traditional brews, signature lattes, and desserts. Founded in Richardson, Texas in 2023 as Texas's first Yemeni coffee shop, it has expanded to multiple U.S. locations.", photos: arwaCoffee },
       { slug: "remaining-ground-floor-retail", titleLead: "Ground-floor", titleAccent: "Retail", cardPhotoPosition: "50% 90%", name: "Remaining ground-floor retail", status: "available", use: "Retail", sf: 2100, sfApprox: true, where: "102–104 Fleet Pl / 287 Flatbush Ave Ext", terms: "In lease-up" },
     ],
   },
@@ -127,7 +127,7 @@ export const retail: CommercialBuilding[] = [
     summary: "Leased to The Brooklyn Montessori School", summaryNote: "About 600 SF remnant, not listed",
     description: "Ground-floor space beneath a 21-story tower with 294 homes, home to The Brooklyn Montessori School.",
     spaces: [
-      { slug: "the-brooklyn-montessori-school", titleLead: "Brooklyn", titleAccent: "Montessori School", name: "The Brooklyn Montessori School", status: "leased", use: "School", sf: 4000, where: "Ground floor", photos: brooklynMontessori },
+      { slug: "the-brooklyn-montessori-school", titleLead: "Brooklyn", titleAccent: "Montessori School", name: "The Brooklyn Montessori School", status: "leased", use: "School", sf: 4000, where: "Ground floor", description: "Brooklyn Heights Montessori School (BHMS) is a private, nonprofit Montessori school in Cobble Hill, Brooklyn, serving children from age 2 through 8th grade (roughly ages 2 to 14). Founded in 1965, it combines traditional three year Montessori learning cycles with an integrated curriculum and dual accreditation.", photos: brooklynMontessori },
       { slug: "ground-floor-remnant", titleLead: "Ground-floor", titleAccent: "Remnant", cardPhotoPosition: "50% 90%", name: "Ground-floor remnant", status: "inquire", use: "Retail", sf: 600, sfApprox: true, where: "Ground floor", terms: "No active listing" },
     ],
   },
@@ -141,7 +141,7 @@ export const retail: CommercialBuilding[] = [
     description: "Community facility space on the ground floor and lower level of a 28-story tower with 238 homes, fully leased to Round The Clock Nursery.",
     transit: "Close to the 1, A, B, C and D trains.",
     spaces: [
-      { slug: "round-the-clock-nursery", titleLead: "Round The Clock", titleAccent: "Nursery", name: "Round The Clock Nursery", status: "leased", use: "Early childhood center", sf: 15512, where: "Ground floor and lower level", terms: "15-year lease", photos: roundTheClock },
+      { slug: "round-the-clock-nursery", titleLead: "Round The Clock", titleAccent: "Nursery", name: "Round The Clock Nursery", status: "leased", use: "Early childhood center", sf: 15512, where: "Ground floor and lower level", terms: "15-year lease", description: "Round The Clock Nursery is a nonprofit early childhood education and childcare organization in Harlem and the Bronx, New York, founded in 1996. It focuses on flexible, educationally driven care, including support for nontraditional work schedules, with a philosophy centered on diversity, individual student needs, and independent child led learning.", photos: roundTheClock },
     ],
   },
   {

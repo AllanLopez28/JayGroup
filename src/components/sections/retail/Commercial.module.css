@@ -238,7 +238,7 @@
 .banner .kicker::before { content: none; }
 
 .section .bannerTitle {
-  margin-top: 16px;
+  margin-top: 0;
   color: #fff;
   font-family: var(--font-display);
   font-weight: 400;
@@ -456,7 +456,7 @@
 .neighborhood { display: block; color: var(--muted); }
 
 .section .buildingTitle {
-  margin-top: 10px;
+  margin-top: 0;
   font-family: var(--font-sans);
   font-size: clamp(30px, 3vw, 46px);
   font-weight: 500;
@@ -801,7 +801,7 @@
 .detailText > :nth-child(7) { --step: 6; }
 .detailText > :nth-child(8) { --step: 7; }
 
-.detailStatus { margin-top: 22px; }
+.detailStatus { margin-top: 0; }
 
 .detailTitle {
   margin-top: 18px;

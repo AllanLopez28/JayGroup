@@ -22,7 +22,6 @@ export function RetailBanner() {
           />
         </div>
         <div className={styles.bannerCopy}>
-          <p className={`${styles.kicker} ${styles.bannerItem}`}>Retail &amp; Commercial</p>
           <h2 id="retail-heading" className={`${styles.bannerTitle} ${styles.bannerItem}`}>
             <span>Commercial <em>space</em></span>{" "}
             <span><em>in</em> BROOKLYN</span>{" "}

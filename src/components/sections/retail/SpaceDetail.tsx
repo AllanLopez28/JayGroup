@@ -49,7 +49,6 @@ export function SpaceDetail({ building, space, overlay = false }: {
       <div className={styles.detailBody} key={`${building.slug}/${space.slug}`}>
         <div className={styles.detailGrid}>
           <div className={styles.detailText}>
-            <p className={styles.kicker}>Retail &amp; Commercial · {building.name}</p>
             <p className={styles.detailStatus}>
               <span className={styles.statusPill} data-status={space.status}>{spaceStatusLabel[space.status]} · {space.use}</span>
             </p>
