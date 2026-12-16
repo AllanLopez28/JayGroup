@@ -1,12 +1,11 @@
 .hero {
-  --frame: 14px;
   --pad: clamp(22px, 3.2vw, 52px);
   line-height: normal;
   background: #141d31;
   color: var(--color-mist);
   position: relative;
   height: 100svh;
-  min-height: 560px;
+  height: 100dvh;
   overflow: hidden;
   overflow: clip;
   isolation: isolate;
@@ -19,7 +18,7 @@
   cursor: none;
 }
 
-/* Blurred copy of the current photo, seen around the frame and when the card recedes */
+/* Visible during the opening animation. */
 .backdrop {
   position: absolute;
   inset: 0;
@@ -53,15 +52,12 @@ canvas.stage {
   display: block;
 }
 
-.bottom {
+.copy {
   position: absolute;
   z-index: 5;
-  inset: auto var(--frame) var(--frame) var(--frame);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: end;
-  gap: 24px;
-  padding: 0 var(--pad) 28px;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: calc(42px + env(safe-area-inset-bottom, 0px));
 }
 .copy :global(.hero-h1) {
   font-weight: 400;
@@ -89,110 +85,17 @@ canvas.stage {
   line-height: 1.6;
 }
 
-.segs {
-  display: flex;
-  gap: 10px;
-  padding-bottom: 4px;
-}
-.seg {
-  appearance: none;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  color: rgb(255 255 255 / 0.6);
-  display: grid;
-  gap: 8px;
-  width: min(64px, calc((100vw - 190px) / 4));
-  text-align: left;
-  padding: 6px 0;
-  border-radius: 4px;
-  font: 600 10px/1 var(--font-sans);
-  letter-spacing: 0.15em;
-}
-.seg i {
-  display: block;
-  height: 2px;
-  background: rgb(255 255 255 / 0.25);
-  position: relative;
-  overflow: hidden;
-  border-radius: 2px;
-}
-.seg i b {
-  position: absolute;
-  inset: 0;
-  background: var(--color-mist);
-  transform-origin: left;
-  transform: scaleX(0);
-}
-.seg[aria-selected="true"] {
-  color: var(--color-mist);
-}
-
-.side {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding-bottom: 4px;
-}
-.hint {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.75);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.hint .line {
-  width: 28px;
-  height: 1px;
-  background: rgb(255 255 255 / 0.5);
-}
-.count {
-  white-space: nowrap;
-  font-family: var(--font-serif);
-  font-size: 17px;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.count .sep {
-  color: rgb(255 255 255 / 0.55);
-  margin: 0 6px;
-}
-.roll {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-}
-.roll > span {
-  display: inline-block;
-}
-.roll > span[data-out] {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
-/* Intro */
-.ui {
+.copy {
   opacity: 0;
   transform: translateY(14px);
   transition:
     opacity 0.9s var(--ease-expo),
     transform 0.9s var(--ease-expo);
 }
-.hero[data-ready] .ui {
+.hero[data-ready] .copy {
   opacity: 1;
   transform: none;
-}
-.hero[data-ready] .copy {
   transition-delay: 0.2s;
-}
-.hero[data-ready] :is(.segs, .side) {
-  transition-delay: 0.35s;
 }
 
 /* Custom cursor */
@@ -230,10 +133,9 @@ canvas.stage {
 
 .fallback {
   position: absolute;
-  inset: var(--frame);
+  inset: 0;
   z-index: 0;
   overflow: hidden;
-  border-radius: 18px;
   display: none;
 }
 .fallback img {
@@ -253,21 +155,10 @@ canvas.stage {
 }
 
 @media (max-width: 900px) {
-  .hero {
-    --frame: 10px;
-  }
-  .bottom {
-    grid-template-columns: 1fr auto;
-    gap: 18px;
-    padding-bottom: 22px;
-  }
   .copy {
-    grid-column: 1 / -1;
+    bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   }
   .copy :global(.hero-lead) {
-    display: none;
-  }
-  .hint {
     display: none;
   }
 }
@@ -280,7 +171,6 @@ canvas.stage {
   }
 }
 
-.seg:focus-visible,
 .hero:focus-visible {
   outline: 2px solid var(--color-brass);
   outline-offset: 2px;
@@ -291,7 +181,7 @@ canvas.stage {
   margin-block: -0.08em;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero .ui,
+  .hero .copy,
   .hero .fallback img,
   .hero .cursor {
     transition: none;

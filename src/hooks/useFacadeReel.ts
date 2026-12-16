@@ -31,63 +31,8 @@ function mount(hero: HTMLElement) {
   const canvas = hero.querySelector("canvas")!;
   const fallback = hero.querySelector<HTMLElement>("[data-fallback]")!;
   const bds = hero.querySelectorAll<HTMLElement>("[data-backdrop] div");
-  const segs = Array.from(hero.querySelectorAll("button"), (b, i) => {
-    b.addEventListener(
-      "click",
-      () => {
-        goTo(i);
-        restartAutoplay();
-      },
-      { signal },
-    );
-    return { b, bar: b.querySelector("b")! };
-  });
-  function roll(el: HTMLElement, text: string, dir: number) {
-    const cur = el.lastElementChild;
-    if (cur && cur.textContent === text) return;
-    const next = document.createElement("span");
-    next.textContent = text;
-    el.append(next);
-    if (!cur || reduce) {
-      if (cur) cur.remove();
-      return;
-    }
-    cur.setAttribute("data-out", "");
-    const d = dir >= 0 ? 1 : -1;
-    const opt: KeyframeAnimationOptions = {
-      duration: 750,
-      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-      fill: "both",
-    };
-    cur.animate(
-      [
-        { transform: "translateY(0)", opacity: 1 },
-        { transform: `translateY(${-105 * d}%)`, opacity: 0 },
-      ],
-      opt,
-    ).onfinish = () => cur.remove();
-    next.animate(
-      [
-        { transform: `translateY(${105 * d}%)`, opacity: 0 },
-        { transform: "translateY(0)", opacity: 1 },
-      ],
-      { ...opt, delay: 60 },
-    );
-  }
-
-  const cntEl = hero.querySelector<HTMLElement>("[data-counter]")!,
-    liveEl = hero.querySelector<HTMLElement>("[aria-live]")!;
-  let shown = -1;
-  function showActive(i: number, dir: number) {
-    if (i === shown) return;
-    shown = i;
-    roll(cntEl, String(i + 1).padStart(2, "0"), dir);
-    liveEl.textContent = SLIDES[i].full;
-    segs.forEach((g, k) => {
-      g.b.setAttribute("aria-selected", String(k === i));
-      if (k !== i) g.bar.style.transform = "scaleX(0)";
-    });
-  }
+  const liveEl = hero.querySelector<HTMLElement>("[aria-live]")!;
+  let shown = 0;
 
   /* ── Motion state & input ─────────────────────────────────── */
   let target = 0,
@@ -96,13 +41,6 @@ function mount(hero: HTMLElement) {
     vel = 0;
   let introStart = performance.now();
 
-  function goTo(i: number) {
-    const cur = wrap(Math.round(target), N);
-    let d = i - cur;
-    if (d > N / 2) d -= N;
-    if (d < -N / 2) d += N;
-    target = Math.round(target) + d;
-  }
   function step(d: number) {
     target = Math.round(target) + d;
   }
@@ -212,7 +150,6 @@ function mount(hero: HTMLElement) {
   const stage = createFacadeStage(canvas);
   let W = 0,
     H = 0,
-    FRAME = 14,
     resizeTimer = 0,
     loaded = 0,
     fontsReady = false;
@@ -222,7 +159,6 @@ function mount(hero: HTMLElement) {
   function resize() {
     W = hero.clientWidth;
     H = hero.clientHeight;
-    FRAME = parseFloat(getComputedStyle(hero).getPropertyValue("--frame"));
     const header = document.querySelector<HTMLElement>(
       "header.header-safe-top",
     );
@@ -230,7 +166,6 @@ function mount(hero: HTMLElement) {
       W,
       H,
       Math.min(window.devicePixelRatio || 1, 2),
-      FRAME,
       header ? header.offsetHeight + header.offsetTop : 0,
     );
     clearTimeout(resizeTimer);
@@ -268,13 +203,11 @@ function mount(hero: HTMLElement) {
   });
   canvas.addEventListener("webglcontextlost", showFallback, { signal });
   if (!stage) showFallback();
-  function cardRect(speed: number, intro: number) {
-    const hw = (W - 2 * FRAME) / 2,
-      hh = (H - 2 * FRAME) / 2;
-    const k = 1 - 0.06 * Math.min(1, speed); // the card recedes while moving
+  function cardRect(intro: number) {
+    const hw = W / 2, hh = H / 2;
     const iw = 0.01 + 0.99 * easeExpo(clamp((intro - 0.05) / 0.75, 0, 1)); // opens from a slit of light
     const ih = 0.6 + 0.4 * easeExpo(clamp(intro / 0.6, 0, 1));
-    return { cx: W / 2, cy: H / 2, hw: hw * k * iw, hh: hh * k * ih };
+    return { cx: W / 2, cy: H / 2, hw: hw * iw, hh: hh * ih };
   }
 
   /* ── Frame loop ───────────────────────────────────────────── */
@@ -294,10 +227,7 @@ function mount(hero: HTMLElement) {
       allLoaded &&
       document.visibilityState === "visible"
     ) {
-      const t = (now - autoT0) / AUTOPLAY_MS;
-      segs[wrap(Math.round(target), N)].bar.style.transform =
-        `scaleX(${clamp(t, 0, 1)})`;
-      if (t >= 1) {
+      if (now - autoT0 >= AUTOPLAY_MS) {
         step(1);
         autoT0 = now;
       }
@@ -313,9 +243,12 @@ function mount(hero: HTMLElement) {
     if (pos === target && Math.abs(vel) < 0.004) vel = 0; // settle completely at rest
     const speed = Math.abs(vel);
 
-    rect = cardRect(speed, intro);
+    rect = cardRect(intro);
     const active = wrap(Math.round(pos), N);
-    if (intro > 0.3) showActive(active, Math.sign(target - pos) || 1);
+    if (active !== shown) {
+      shown = active;
+      liveEl.textContent = SLIDES[active].full;
+    }
     bds.forEach((d, i) => {
       d.style.opacity = Math.max(0, 1 - Math.abs(wrapOffset(i - pos))).toFixed(
         3,

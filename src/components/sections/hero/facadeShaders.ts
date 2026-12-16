@@ -4,7 +4,6 @@ precision highp float;
 varying vec2 vUv;
 uniform vec2 uRes;
 uniform vec4 uRect;      // cx, cy, halfW, halfH (device px, y down)
-uniform float uRadius;
 uniform float uPos;
 uniform float uVel;
 uniform float uReveal;   // 0..1 intro
@@ -15,7 +14,6 @@ uniform sampler2D l0; uniform sampler2D l1; uniform sampler2D l2; uniform sample
 
 vec3 night = vec3(0.078, 0.114, 0.192);
 
-float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q,0.)) + min(max(q.x,q.y),0.) - r; }
 float aspOf(int i){ if(i==0) return uAsp.x; if(i==1) return uAsp.y; if(i==2) return uAsp.z; return uAsp.w; }
 float readyOf(int i){ if(i==0) return uReady.x; if(i==1) return uReady.y; if(i==2) return uReady.z; return uReady.w; }
 vec3 photo(int i, vec2 uv){ if(i==0) return texture2D(p0,uv).rgb; if(i==1) return texture2D(p1,uv).rgb; if(i==2) return texture2D(p2,uv).rgb; return texture2D(p3,uv).rgb; }
@@ -50,7 +48,7 @@ vec3 strip(float x, float y, float winAsp){
 
   c = mix(night, c, readyOf(i));
   float edge = min(lx, 1.0 - lx);                          // thin night mullion between buildings
-  c = mix(night, c, smoothstep(0.0, 0.004, edge));
+  if (abs(par) > 0.004) c = mix(night, c, smoothstep(0.0, 0.004, edge));
   return c;
 }
 
@@ -65,10 +63,6 @@ void main(){
   vec2 q = p / hw;
   vec2 pp = p;
   pp.y /= (1.0 - av * 0.09 * (1.0 - q.x * q.x));
-  float d = sdBox(pp, hw, uRadius);
-
-  float sd = sdBox(p - vec2(0.0, hw.y * 0.05), hw * vec2(0.95, 0.96), uRadius);
-  float shadow = (1.0 - smoothstep(-hw.y*0.08, hw.y*0.3, sd)) * 0.5;
 
   vec2 uv = pp / (2.0 * hw) + 0.5;
   float winAsp = hw.x / hw.y;
@@ -106,6 +100,7 @@ void main(){
   col3 *= 1.0 - smoothstep(0.6, 1.0, uv.y) * 0.55;
   col3 += vec3(0.06) * smoothstep(0.08, 0.0, abs(uv.x - 0.5 - v * 0.35)) * av;
 
-  float inside = 1.0 - smoothstep(-0.75, 0.75, d);
-  gl_FragColor = vec4(col3 * inside, inside + shadow * (1.0 - inside) * uReveal);
+  // Clip only the opening reveal. The lens never exposes the background.
+  float inside = step(abs(p.x), hw.x) * step(abs(p.y), hw.y);
+  gl_FragColor = vec4(col3 * inside, inside);
 }`;

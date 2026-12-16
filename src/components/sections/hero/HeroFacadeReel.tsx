@@ -26,43 +26,7 @@ export function HeroFacadeReel({ children }: { children: ReactNode }) {
       </div>
       <canvas className={styles.stage} aria-hidden="true" />
       <div className={styles.fallback} data-fallback aria-hidden="true" />
-      <div className={styles.bottom}>
-        <div className={`${styles.copy} ${styles.ui}`}>{children}</div>
-        <div
-          className={`${styles.segs} ${styles.ui}`}
-          role="tablist"
-          aria-label="Choose a building"
-        >
-          {facadeSlides.map((s, i) => (
-            <button
-              key={s.buildingId}
-              type="button"
-              role="tab"
-              aria-selected={i === 0}
-              aria-label={s.full}
-              className={styles.seg}
-            >
-              <span>{String(i + 1).padStart(2, "0")}</span>
-              <i>
-                <b />
-              </i>
-            </button>
-          ))}
-        </div>
-        <div className={`${styles.side} ${styles.ui}`} aria-hidden="true">
-          <span className={styles.hint}>
-            <span className={styles.line} />
-            Drag to explore
-          </span>
-          <span className={styles.count}>
-            <span className={styles.roll} data-counter>
-              <span>01</span>
-            </span>
-            <span className={styles.sep}>/</span>
-            {String(facadeSlides.length).padStart(2, "0")}
-          </span>
-        </div>
-      </div>
+      <div className={styles.copy}>{children}</div>
       <div className={styles.cursor} data-cursor aria-hidden="true">
         <span className={styles.arrows}>
           <span>←</span>

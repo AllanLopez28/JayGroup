@@ -174,7 +174,6 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     [
       "uRes",
       "uRect",
-      "uRadius",
       "uPos",
       "uVel",
       "uReveal",
@@ -205,7 +204,6 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
   let W = 0,
     H = 0,
     DPR = 1,
-    FRAME = 14,
     headerHeight = 0;
   const state = SLIDES.map(() => ({
     mask: null as HTMLCanvasElement | null,
@@ -217,13 +215,11 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     width: number,
     height: number,
     dpr: number,
-    frame: number,
     header: number,
   ) {
     W = width;
     H = height;
     DPR = dpr;
-    FRAME = frame;
     headerHeight = header;
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
@@ -232,8 +228,8 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
   function buildLayer(i: number) {
     const mask = state[i].mask;
     if (!mask || !W) return;
-    const cardW = (W - 2 * FRAME) * DPR,
-      cardH = (H - 2 * FRAME) * DPR;
+    const cardW = W * DPR,
+      cardH = H * DPR;
     const sc = Math.min(1, 2048 / Math.max(cardW, cardH));
     const w = Math.max(2, Math.round(cardW * sc)),
       h = Math.max(2, Math.round(cardH * sc));
@@ -269,7 +265,7 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     const asc = m.actualBoundingBoxAscent || size * 0.72;
     const topY = Math.max(
       h * 0.1,
-      Math.max(92, headerHeight + 2 - FRAME) * DPR * sc,
+      Math.max(92, headerHeight + 2) * DPR * sc,
     ); // clear of the header
     t.textBaseline = "alphabetic";
     t.fillText(label, (w - m.width) / 2, topY + asc);
@@ -334,7 +330,6 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
       rect.hw * DPR,
       rect.hh * DPR,
     );
-    gl.uniform1f(uni.uRadius, 18 * DPR);
     gl.uniform1f(uni.uPos, pos);
     gl.uniform1f(uni.uVel, vel);
     gl.uniform1f(uni.uReveal, reveal);
