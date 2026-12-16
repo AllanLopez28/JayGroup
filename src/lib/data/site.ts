@@ -52,7 +52,6 @@ export const mainNav: NavItem[] = [
   { label: "Properties", href: "/#figures" },
   { label: "Locations", href: "/#locations" },
   { label: "Commercial", href: "/#retail" },
-  { label: "In-Development", href: "/#next" },
 ];
 
 export const headerCta: NavItem = {
@@ -67,7 +66,6 @@ export const mobileNav: NavItem[] = [
     children: [{ label: "News", href: "/news" }],
   },
   { label: "Properties", href: "/#figures" },
-  // { label: "In Development", href: "/#next" },
   // { label: "Brokers", href: "/#find" },
   { label: "Commercial", href: "/#retail" },
   { label: "Locations", href: "/#locations" },

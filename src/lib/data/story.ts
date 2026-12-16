@@ -70,7 +70,7 @@ export interface StoryContent {
 }
 
 export const storyContent: StoryContent = {
-  kicker: "Since 2012",
+  kicker: "Our Story",
   headlinePrefix: "From a single brownstone to a full city block on the",
   headlineItalicWord: "single",
   headlineEmphasis: "waterfront.",
