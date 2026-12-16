@@ -76,7 +76,6 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
                     onClick={() => goToChapter(idx)}
                     className={isCurrent ? "on" : ""}
                   >
-                    <span className="k">{chapter.code}</span>
                     <span className="t">{chapter.desktopLabel}</span>
                     <PrimeIcon icon="arrow-right" className="a" />
                   </button>
@@ -103,7 +102,6 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
                 onClick={() => goToChapter(idx)}
                 className={isCurrent ? "on" : ""}
               >
-                <b>{chapter.code}</b>
                 <span>{chapter.mobileLabel}</span>
               </button>
             );

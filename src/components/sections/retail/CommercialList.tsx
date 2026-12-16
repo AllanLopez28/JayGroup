@@ -77,7 +77,6 @@ export function CommercialList({ statuses, children }: { statuses: SpaceStatus[]
     <FilterContext.Provider value={{ key: active, matches }}>
       <header className={styles.listHeader}>
         <div>
-          <p className={`${styles.kicker} ${styles.enter}`}>Retail &amp; Commercial</p>
           <h1 className={`h-l ${styles.listTitle} ${styles.enter}`}>Space for <em>neighborhood business</em></h1>
         </div>
         <p className={`${styles.lede} ${styles.enter}`}>

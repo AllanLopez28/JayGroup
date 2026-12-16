@@ -31,16 +31,6 @@ export function BuildingBlock({ building }: { building: CommercialBuilding }) {
             {building.name} <em>· <FilteredCount statuses={statuses} /></em>
           </h2>
         </div>
-        <dl className={styles.buildingStats}>
-          <AreaStat label="Commercial" area={building.totalSf} />
-          <AreaStat label="Available now" area={building.availableSf} />
-          {(building.developmentNote || above) && (
-            <div>
-              <dt>{building.developmentNote ? "Status" : "Above"}</dt>
-              <dd data-text>{building.developmentNote ?? above}</dd>
-            </div>
-          )}
-        </dl>
       </header>
       <SpaceCarousel
         label={`Spaces in ${building.name}`}
@@ -57,6 +47,16 @@ export function BuildingBlock({ building }: { building: CommercialBuilding }) {
           card: <SpaceCard building={building} space={space} />,
         }))}
       />
+      <dl className={styles.buildingStats}>
+        <AreaStat label="Commercial" area={building.totalSf} />
+        <AreaStat label="Available now" area={building.availableSf} />
+        {(building.developmentNote || above) && (
+          <div>
+            <dt>{building.developmentNote ? "Status" : "Above"}</dt>
+            <dd data-text>{building.developmentNote ?? above}</dd>
+          </div>
+        )}
+      </dl>
     </FilteredBlock>
   );
 }

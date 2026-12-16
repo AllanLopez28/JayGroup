@@ -234,19 +234,35 @@
   color: var(--color-brass);
 }
 
+/* no rule before the eyebrow in the banner */
+.banner .kicker::before { content: none; }
+
 .section .bannerTitle {
   margin-top: 16px;
   color: #fff;
   font-family: var(--font-display);
   font-weight: 400;
   font-stretch: normal;
-  font-size: clamp(32px, 6vw, 86px);
-  line-height: 1.06;
-  letter-spacing: .005em;
+  font-size: clamp(30px, 5.2vw, 74px);
+  line-height: 1.1;
+  letter-spacing: .01em;
+  word-spacing: .12em;
 }
 
+/* three fixed lines: "Commercial space" / "in BROOKLYN" / "and MANHATTAN." */
 .bannerTitle > span {
   display: block;
+  white-space: nowrap;
+}
+
+/* serif italic accents ("space", "in", "and"), a touch larger than the condensed caps */
+.section .bannerTitle em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.14em;
+  line-height: 0;
+  letter-spacing: -.01em;
 }
 
 
@@ -366,7 +382,7 @@
 }
 
 .listTitle {
-  margin-top: 20px;
+  margin-top: 0;
 }
 
 .lede {
@@ -434,10 +450,7 @@
 .building[hidden] { display: none; }
 
 .buildingHeader {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 18px 40px;
-  align-items: end;
+  display: block;
 }
 
 .neighborhood { display: block; color: var(--muted); }
@@ -454,7 +467,13 @@
 
 .buildingTitle em { color: var(--muted); }
 
-.buildingStats { display: flex; flex-wrap: wrap; }
+.buildingStats {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
 
 .buildingStats > div {
   padding-inline: 22px;
