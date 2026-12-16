@@ -126,7 +126,7 @@ export function TermsConsentDialog({
           </div>
           <div>
             <small className="mb-0.5 block text-[10px] text-portal-slate">
-              Guests
+              {space.id === "move-in-elevator" ? "Service" : "Guests"}
             </small>
             <b className="block text-xs">{guests}</b>
           </div>
@@ -141,7 +141,7 @@ export function TermsConsentDialog({
               Estimated total
             </small>
             <b className="block text-xs">
-              {isLounge ? formatMoneyCents(totalCents) : "No fee shown"}
+              {totalCents > 0 ? formatMoneyCents(totalCents) : "No charge"}
             </b>
           </div>
         </div>
@@ -175,6 +175,7 @@ export function TermsConsentDialog({
           className="mb-6 border-l-[3px] border-brass bg-portal-brass-soft px-4 py-3 text-xs text-[#4e4231]"
         >
           {isLounge ? agreement.headerNotice : agreement.generalSpaceNotice}
+          {space.guestFee && " You can cancel online before the start time for a full refund of any guest fees."}
         </p>
 
         {isLounge && (
@@ -243,7 +244,7 @@ export function TermsConsentDialog({
           </p>
         )}
 
-        {isLounge && (
+        {totalCents > 0 && (
           <p className="m-0 mt-3 rounded-[8px] border border-portal-line bg-portal-tint px-3.5 py-2.5 text-xs leading-[1.5] text-portal-slate">
             We&apos;ll place a hold of {formatMoneyCents(totalCents)} on your
             card. You&apos;re only charged if The Fleet approves your
@@ -268,10 +269,10 @@ export function TermsConsentDialog({
             onClick={handleConfirmClick}
           >
             {isSubmitting
-              ? isLounge
+              ? totalCents > 0
                 ? "Opening secure checkout…"
                 : "Confirming..."
-              : "Confirm reservation"}
+              : totalCents > 0 ? "Continue to Stripe" : "Confirm reservation"}
           </button>
         </div>
       </footer>

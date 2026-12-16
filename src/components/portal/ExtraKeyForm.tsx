@@ -22,6 +22,7 @@ export interface ExtraKeyCheckoutBanner {
 }
 
 export interface ExtraKeyFormProps {
+  initialType?: PortalKeyType["id"];
   keyTypes: readonly PortalKeyType[];
   feePerKeyCents: number;
   minQty: number;
@@ -118,6 +119,7 @@ function KeyRequestSummary({
 const initialState: ExtraKeyActionState = { status: "idle", seq: 0 };
 
 export function ExtraKeyForm({
+  initialType,
   keyTypes,
   feePerKeyCents,
   minQty,
@@ -127,7 +129,7 @@ export function ExtraKeyForm({
 }: ExtraKeyFormProps) {
   const router = useRouter();
   const [selectedType, setSelectedType] = useState<PortalKeyType["id"]>(
-    keyTypes[0].id
+    initialType ?? keyTypes[0].id
   );
   const [quantity, setQuantity] = useState(minQty);
   const [reason, setReason] = useState("");
@@ -299,7 +301,7 @@ export function ExtraKeyForm({
                 disabled={isPending}
                 aria-busy={isPending}
               >
-                {isPending ? "Opening secure checkout…" : "Send request"}
+                {isPending ? "Opening secure checkout…" : "Continue to Stripe"}
               </Button>
             </div>
             <p
@@ -315,7 +317,7 @@ export function ExtraKeyForm({
           <KeyRequestSummary
             keyLabel={activeKeyType.label}
             quantity={quantity}
-            feePerKeyCents={feePerKeyCents}
+            feePerKeyCents={activeKeyType.unitPriceCents ?? feePerKeyCents}
           />
           <Card>
             <p className="rp-lbl">Your key requests</p>

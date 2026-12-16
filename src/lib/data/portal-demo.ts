@@ -4,6 +4,7 @@ export type PortalNavId =
   | "overview"
   | "payments"
   | "documents"
+  | "guide"
   | "renewal"
   | "keys"
   | "spaces"
@@ -17,6 +18,7 @@ export interface PortalNavEntry {
     | "home"
     | "card"
     | "doc"
+    | "book"
     | "renew"
     | "key"
     | "calendar"
@@ -51,6 +53,7 @@ export interface PortalDocumentItem {
 }
 
 export interface PortalKeyType {
+  readonly unitPriceCents?: number;
   readonly id: "apartment" | "mailbox" | "fob";
   readonly label: string;
   readonly icon: "key" | "mail" | "fob";
@@ -74,13 +77,17 @@ export interface PortalSpace {
     | "rooftop-terrace"
     | "resident-lounge"
     | "game-room"
-    | "fitness-center";
+    | "fitness-center"
+    | "move-in-elevator"
+    | "sauna"
+    | "theater";
   readonly category: string;
   readonly name: string;
   readonly hoursLabel: string;
   readonly openHour: number;
   readonly closeHour: number;
-  readonly icon: "roof" | "lounge" | "game" | "fitness";
+  readonly icon: "roof" | "lounge" | "game" | "fitness" | "truck" | "sparkles" | "video";
+  readonly guestFee?: { cents: number; included: number };
   readonly pricing?: PortalSpacePricing;
 }
 
@@ -111,6 +118,9 @@ export interface LoungeRule {
   readonly description: string;
 }
 
+export const GUIDE_PATH = "/resident-portal/dashboard/building-guide";
+export const GUIDE_BUILDING = "the-fleet";
+
 export const PORTAL_NAV_ITEMS: readonly PortalNavEntry[] = [
   {
     id: "overview",
@@ -129,6 +139,12 @@ export const PORTAL_NAV_ITEMS: readonly PortalNavEntry[] = [
     label: "Documents",
     href: "/resident-portal/dashboard/documents",
     icon: "doc",
+  },
+  {
+    id: "guide",
+    label: "Building guide",
+    href: GUIDE_PATH,
+    icon: "book",
   },
   {
     id: "renewal",

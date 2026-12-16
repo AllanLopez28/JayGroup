@@ -221,6 +221,7 @@ export function PortalShell({
                       >
                         <PortalIcon name={item.icon} size={17} />
                         <span>{item.label}</span>
+                        {item.id === "guide" && <span className="rp-nav-new">New</span>}
                         {showRenewalBadge && (
                           <span className="rp-nav-badge">
                             <span className="sr-only">needs attention </span>1

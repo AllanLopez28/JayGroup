@@ -1,9 +1,11 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import {
   AmenityForm,
   type BookingCheckoutBanner,
 } from "@/components/portal/amenities/AmenityForm";
 
+import { getNow } from "@/lib/demo-clock";
 import { loungeAgreementData } from "@/lib/data/lounge-agreement";
 import { requirePortalPage } from "@/lib/portal/data";
 import { getBookingApprovalDays } from "@/lib/env";
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 
 interface AmenitiesPageProps {
   searchParams: Promise<{
+    space?: string;
     checkout?: string;
     session_id?: string;
     payment?: string;
@@ -82,20 +85,30 @@ export default async function ResidentDashboardAmenitiesPage({
     residentId
   );
 
+  const selected = data.spaces.items.find((space) => space.id === (params.space ?? data.spaces.defaultSpaceId));
+  if (!selected) {
+    return (
+      <section className="rp-card">
+        <h1>{params.space ? "This space is unavailable" : "No bookable spaces in your building"}</h1>
+        {params.space && <Link href="/resident-portal/dashboard/amenities">View available spaces</Link>}
+      </section>
+    );
+  }
+
   return (
     <AmenityForm
+      key={selected.id}
+      nowIso={(await getNow()).toISOString()}
       buildingName={data.building.name}
       unitLabel={data.building.unit}
       residentName={data.primaryResident.fullName}
       todayDateIso={data.todayIso}
       spaces={data.spaces.items}
-      defaultSpaceId={data.spaces.defaultSpaceId}
+      defaultSpaceId={selected.id}
       defaultDateIso={data.spaces.defaultDateIso}
       defaultDurationHours={data.spaces.defaultDurationHours}
       defaultStartHour={data.spaces.defaultStartHour}
       defaultGuests={data.spaces.defaultGuests}
-      startHours={data.spaces.startHours}
-      durations={data.spaces.durations}
       guestRanges={data.spaces.guestRanges}
       loungeFacts={data.spaces.loungeFacts}
       loungeRules={data.spaces.loungeRules}

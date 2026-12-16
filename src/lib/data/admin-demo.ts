@@ -10,6 +10,7 @@
 //   (Sunrose Tower is Hamilton Heights). Unit counts here are a reduced SAMPLE inventory.
 
 import { buildings as portfolio, nextProjectSkyline } from "@/lib/data/buildings";
+import { guideSpaces } from "@/lib/portal/guide-bookings";
 import { siteConfig } from "@/lib/data/site";
 import { buildRenewalOffer } from "@/lib/admin/adapters";
 import { DEMO_PROFILES } from "@/lib/admin/demo-profiles";
@@ -293,6 +294,9 @@ function seedSpaces(): AdminSpace[] {
     },
     { id: "game-room", buildingId: "the-fleet", category: "Indoor", name: "Game room", openHour: 9, closeHour: 22, active: true, ...free },
     { id: "fitness-center", buildingId: "the-fleet", category: "Wellness", name: "Fitness center", openHour: 0, closeHour: 24, active: true, ...free },
+    ...guideSpaces.map(({ id, category, name, openHour, closeHour }) => ({
+      id, buildingId: "the-fleet", category, name, openHour, closeHour, active: true, ...free,
+    })),
   ];
 }
 

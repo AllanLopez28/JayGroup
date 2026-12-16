@@ -7,12 +7,14 @@ import { PortalIcon } from "@/components/portal/icons/PortalIcons";
 import { Alert, Card, Dialog, StatusPill } from "@/components/portal/ui";
 import { formatMoneyCents } from "@/lib/clock";
 import { refundForCancellation } from "@/lib/payments/refund";
+import { guideBookingStarted } from "@/lib/portal/guide-bookings";
 import { cancelResidentBookingAction } from "@/lib/portal/actions";
 import type { PortalRequestRecord } from "@/lib/portal/repository";
 
 export interface YourBookingsSectionProps {
   bookings: readonly PortalRequestRecord[];
   /** Business date (demo clock), used for the refund preview. */
+  nowIso: string;
   todayDateIso: string;
 }
 
@@ -47,7 +49,7 @@ function needsPayment(booking: PortalRequestRecord): boolean {
   );
 }
 
-export function YourBookingsSection({ bookings, todayDateIso }: YourBookingsSectionProps) {
+export function YourBookingsSection({ bookings, todayDateIso, nowIso }: YourBookingsSectionProps) {
   const router = useRouter();
   const [cancelTarget, setCancelTarget] = useState<PortalRequestRecord | null>(
     null
@@ -91,11 +93,12 @@ export function YourBookingsSection({ bookings, todayDateIso }: YourBookingsSect
           todayDateIso
         );
         if (calc.isFullRefund) {
+          if (!calc.freeCancellationDays) return `You will receive a full refund of ${formatMoneyCents(calc.refundCents)}.`;
           return `You are cancelling at least ${calc.freeCancellationDays} days before your event. You will receive a full refund of ${formatMoneyCents(calc.refundCents)}.`;
         }
         return `Because your event is fewer than ${calc.freeCancellationDays} days away, a ${formatMoneyCents(calc.retainedFeeCents)} late cancellation fee applies. You will be refunded ${formatMoneyCents(calc.refundCents)}.`;
       } catch {
-        return `Cancelling will refund according to the lounge cancellation policy.`;
+        return `Cancelling will refund according to the reservation’s cancellation policy.`;
       }
     }
     return "Are you sure you want to cancel this reservation?";
@@ -136,12 +139,7 @@ export function YourBookingsSection({ bookings, todayDateIso }: YourBookingsSect
           Your bookings
         </h2>
 
-        {feedback && (
-          <Alert
-            kind={feedback.kind === "ok" ? "ok" : "err"}
-            title={feedback.text}
-          />
-        )}
+        {feedback && <Alert kind={feedback.kind === "ok" ? "ok" : "err"} title={feedback.text} />}
 
         <ul className="rp-reqs">
           {bookings.map((booking) => (
@@ -150,35 +148,31 @@ export function YourBookingsSection({ bookings, todayDateIso }: YourBookingsSect
                 <b>{booking.title}</b>
                 <small>{booking.meta}</small>
                 {booking.declineReason && (
-                  <small style={{ color: "var(--color-danger)" }}>
-                    {booking.declineReason}
-                  </small>
+                  <small style={{ color: "var(--color-danger)" }}>{booking.declineReason}</small>
                 )}
               </span>
 
               <div className="rp-req-right">
-                <StatusPill tone={bookingPillTone(booking)}>
-                  {booking.status}
-                </StatusPill>
+                <StatusPill tone={bookingPillTone(booking)}>{booking.status}</StatusPill>
 
-                <div className="rp-row" style={{ gap: 8 }}>
-                  {needsPayment(booking) && (
-                    <PayNowButton requestId={booking.id} label="Pay now" />
-                  )}
-                  {isCancellable(booking) && (
-                    <button
-                      type="button"
-                      className="rp-link is-quiet"
-                      style={{ fontSize: 13 }}
-                      onClick={() => {
-                        setFeedback(null);
-                        setCancelTarget(booking);
-                      }}
-                    >
-                      Cancel reservation
-                    </button>
-                  )}
-                </div>
+                {!guideBookingStarted(booking, new Date(nowIso)) && (
+                  <div className="rp-row" style={{ gap: 8 }}>
+                    {needsPayment(booking) && <PayNowButton requestId={booking.id} label="Pay now" />}
+                    {isCancellable(booking) && (
+                      <button
+                        type="button"
+                        className="rp-link is-quiet"
+                        style={{ fontSize: 13 }}
+                        onClick={() => {
+                          setFeedback(null);
+                          setCancelTarget(booking);
+                        }}
+                      >
+                        Cancel reservation
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </li>
           ))}
@@ -212,13 +206,8 @@ export function YourBookingsSection({ bookings, todayDateIso }: YourBookingsSect
 
           {cancelTarget && (
             <>
-              <p style={{ margin: "0 0 8px", fontWeight: 700, fontSize: 14.5 }}>
-                {cancelTarget.title}
-              </p>
-              <p
-                className="rp-muted"
-                style={{ margin: "0 0 20px", fontSize: 14 }}
-              >
+              <p style={{ margin: "0 0 8px", fontWeight: 700, fontSize: 14.5 }}>{cancelTarget.title}</p>
+              <p className="rp-muted" style={{ margin: "0 0 20px", fontSize: 14 }}>
                 {computeCancelSummary(cancelTarget)}
               </p>
             </>

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { StaffPreviewStrip } from "@/components/portal/StaffPreviewStrip";
-import { PORTAL_NAV_ITEMS } from "@/lib/data/portal-demo";
+import { GUIDE_BUILDING, PORTAL_NAV_ITEMS } from "@/lib/data/portal-demo";
 import { siteConfig } from "@/lib/data/site";
+import { getNow } from "@/lib/demo-clock";
 import { getPaymentsMode } from "@/lib/env";
 import { logError } from "@/lib/log";
 import { releaseExpiredAuthorizations } from "@/lib/payments/actions";
@@ -34,7 +35,8 @@ export default async function ResidentDashboardLayout({
 
   // Lazily release any booking card holds whose approval window has passed.
   try {
-    await releaseExpiredAuthorizations();
+    // Use the same business clock as the booking and its approval deadline.
+    await releaseExpiredAuthorizations({ nowDate: await getNow() });
   } catch (err) {
     logError("payments:release-expired-holds", err);
   }
@@ -67,7 +69,9 @@ export default async function ResidentDashboardLayout({
           height: siteConfig.logo.height,
           alt: siteConfig.logo.alt,
         }}
-        navItems={PORTAL_NAV_ITEMS}
+        navItems={PORTAL_NAV_ITEMS.filter(
+          (item) => item.id !== "guide" || data.building.id === GUIDE_BUILDING
+        )}
         renewalNeedsAttention={requiresAction(offer)}
         readyKeysCount={readyKeysCount}
         renewalStage={offer.stage}

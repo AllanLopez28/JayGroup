@@ -207,12 +207,14 @@ export function holdHoursLeft(state: AdminState, deadline: string | null): numbe
 
 const ACTIVE_BOOKING = new Set(["requested", "pending_approval", "approved"]);
 
-export function bookingEnd(b: AdminBooking): number {
+type BookingSlot = Pick<AdminBooking, "buildingId" | "spaceId" | "dateIso" | "startHour" | "durationHours">;
+
+export function bookingEnd(b: Pick<BookingSlot, "startHour" | "durationHours">): number {
   return b.startHour + b.durationHours;
 }
 
 /** Approved bookings overlapping `b` (same building, space and day). */
-export function bookingConflicts(state: AdminState, b: AdminBooking): AdminBooking[] {
+export function bookingConflicts(state: AdminState, b: BookingSlot & { id?: string }): AdminBooking[] {
   return state.bookings.filter(
     (x) =>
       x.id !== b.id &&
@@ -225,7 +227,7 @@ export function bookingConflicts(state: AdminState, b: AdminBooking): AdminBooki
   );
 }
 
-export function blockedFor(state: AdminState, b: AdminBooking): { dateIso: string; reason: string } | undefined {
+export function blockedFor(state: AdminState, b: Pick<BookingSlot, "spaceId" | "dateIso">): { dateIso: string; reason: string } | undefined {
   return space(state, b.spaceId)?.blocked.find((d) => d.dateIso === b.dateIso);
 }
 

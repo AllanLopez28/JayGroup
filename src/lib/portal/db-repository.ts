@@ -11,6 +11,7 @@ import { KEY_TYPE_LABEL, type KeyTypeId } from "@/lib/db/mappers/labels";
 import * as t from "@/lib/db/schema";
 import { withWriteLock, type Tx } from "@/lib/db/tx";
 import { dateToNyDate } from "@/lib/db/tz";
+import { guideSpace, guideSpaces } from "@/lib/portal/guide-bookings";
 import { describeBooking, describeKey } from "@/lib/portal/describe";
 import type {
   BookingLifecycleStatus,
@@ -237,18 +238,47 @@ export const dbPortalRepository: PortalRepository = {
         });
       } else {
         const spaceRef = record.spaceId!;
+        // Add the guide's room on first use in an existing database, in the booking transaction.
+        const guide = guideSpace(record.buildingId!, spaceRef);
+        if (guide) {
+          await tx
+            .insert(t.spaces)
+            .values({
+              id: uid("space", spaceRef),
+              ref: spaceRef,
+              buildingId: uid("building", record.buildingId!),
+              name: guide.name,
+              category: guide.category,
+              icon: guide.icon,
+              hoursLabel: guide.hoursLabel,
+              openHour: guide.openHour,
+              closeHour: guide.closeHour,
+              position: 4 + guideSpaces.indexOf(guide),
+            })
+            .onConflictDoNothing();
+        }
         const q = record.quote;
         const [agreement] = record.agreementVersion
           ? await tx
               .select({ id: t.spaceAgreements.id })
               .from(t.spaceAgreements)
-              .where(and(eq(t.spaceAgreements.spaceId, uid("space", spaceRef)), eq(t.spaceAgreements.version, record.agreementVersion)))
+              .where(
+                and(
+                  eq(t.spaceAgreements.spaceId, uid("space", spaceRef)),
+                  eq(t.spaceAgreements.version, record.agreementVersion),
+                ),
+              )
           : [];
         const [price] = q
           ? await tx
               .select({ id: t.spacePriceVersions.id })
               .from(t.spacePriceVersions)
-              .where(and(eq(t.spacePriceVersions.spaceId, uid("space", spaceRef)), eq(t.spacePriceVersions.version, q.pricingVersion)))
+              .where(
+                and(
+                  eq(t.spacePriceVersions.spaceId, uid("space", spaceRef)),
+                  eq(t.spacePriceVersions.version, q.pricingVersion),
+                ),
+              )
           : [];
         await tx.insert(t.bookings).values({
           id: uid("booking", record.id),
@@ -272,7 +302,10 @@ export const dbPortalRepository: PortalRepository = {
           freeCancellationDays: q?.freeCancellationDays ?? null,
           agreementId: agreement?.id ?? null,
           agreementVersion: record.agreementVersion ?? null,
-          agreementAcceptedAt: record.agreementVersion && record.agreementAcceptedAtIso ? new Date(record.agreementAcceptedAtIso) : null,
+          agreementAcceptedAt:
+            record.agreementVersion && record.agreementAcceptedAtIso
+              ? new Date(record.agreementAcceptedAtIso)
+              : null,
           approvalDeadline: record.approvalDeadlineIso ? new Date(record.approvalDeadlineIso) : null,
           createdAt,
         });

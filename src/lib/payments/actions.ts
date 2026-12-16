@@ -1,3 +1,4 @@
+import { guideBookingStarted } from "@/lib/portal/guide-bookings";
 import { formatMoneyCents } from "@/lib/clock";
 import {
   bookingStatusLabel,
@@ -163,6 +164,9 @@ export async function cancelBookingByResident(
   }
   if (booking.residentId && booking.residentId !== residentId) {
     throw new Error("You do not have permission to cancel this reservation.");
+  }
+  if (guideBookingStarted(booking, nowDate)) {
+    throw new Error("This reservation has already started.");
   }
   if (
     booking.lifecycleStatus === "cancelled" ||

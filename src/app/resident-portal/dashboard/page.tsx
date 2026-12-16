@@ -6,6 +6,7 @@ import { RequestList } from "@/components/portal/RequestList";
 import { PortalIcon } from "@/components/portal/icons/PortalIcons";
 import { Alert, Card, LinkButton, StatusPill } from "@/components/portal/ui";
 import { formatDateNY, formatMoneyCents } from "@/lib/clock";
+import { GUIDE_BUILDING, GUIDE_PATH } from "@/lib/data/portal-demo";
 import { requirePortalPage } from "@/lib/portal/data";
 import { getPortalRepository } from "@/lib/portal/repository";
 import { getRenewalRepository } from "@/lib/renewals";
@@ -100,7 +101,7 @@ export default async function ResidentDashboardOverviewPage() {
               <span>
                 {readyKeys.length > 0
                   ? "Ready for pickup at the front desk"
-                  : `${keyFeeFormatted} per key · ${data.keys.pickupWindowLabel}`}
+                  : `${keyFeeFormatted} per key${data.keys.types.some((k) => k.unitPriceCents) ? " · Fobs priced separately" : " · " + data.keys.pickupWindowLabel}`}
               </span>
             </Link>
 
@@ -234,7 +235,7 @@ export default async function ResidentDashboardOverviewPage() {
 
         <div className="rp-support-actions">
           <LinkButton
-            href="/resident-portal/dashboard/documents"
+            href={data.building.id === GUIDE_BUILDING ? GUIDE_PATH : "/resident-portal/dashboard/documents"}
             variant="ghost"
             size="sm"
           >

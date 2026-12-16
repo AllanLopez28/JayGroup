@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { blockedFor, bookingConflicts } from "@/lib/admin/selectors";
 import { formatDateNY, formatHour24, formatMoneyCents } from "@/lib/clock";
 import { loungeAgreementData } from "@/lib/data/lounge-agreement";
 import { portalUiContent } from "@/lib/data/portal-demo";
+import { bookingOptions, describeGuests, fitsHours, guestQuote, guideBookingStarted, hasBookingNotice } from "@/lib/portal/guide-bookings";
 import { cancelBookingByResident } from "@/lib/payments/actions";
 import { getPaymentGateway } from "@/lib/payments/gateway";
 import { priceBooking, priceExtraKey } from "@/lib/payments/pricing";
@@ -115,7 +117,7 @@ export async function requestExtraKey(
         existingReq.lifecycleStatus === "payment_not_completed")
     ) {
       const existingPayment = await paymentRepo.get(existingReq.paymentId);
-      if (existingPayment && isCheckoutReusable(existingPayment)) {
+      if (existingPayment && existingPayment.amountCents === pricing.totalCents && isCheckoutReusable(existingPayment)) {
         redirect(existingPayment.checkoutUrl!);
       }
     }
@@ -247,7 +249,7 @@ export async function requestAmenityBooking(
 
   const spaceId = String(formData.get("spaceId") ?? "");
   const dateIso = String(formData.get("date") ?? "");
-  const guests = String(formData.get("guests") ?? "");
+  const guestInput = String(formData.get("guests") ?? "");
   const duration = Number(formData.get("duration") ?? 0);
   const startHour = Number(formData.get("startHour") ?? NaN);
   const agreedToTerms = formData.get("agreedToTerms") === "true";
@@ -258,7 +260,12 @@ export async function requestAmenityBooking(
   }
 
   const today = ctx.today;
-  if (!ISO_DATE_RE.test(dateIso) || dateIso < today) {
+  if (
+    !ISO_DATE_RE.test(dateIso) ||
+    dateIso < today ||
+    !Number.isFinite(Date.parse(dateIso)) ||
+    new Date(dateIso).toISOString().slice(0, 10) !== dateIso
+  ) {
     return {
       status: "error",
       fieldError: "date",
@@ -271,17 +278,16 @@ export async function requestAmenityBooking(
     };
   }
 
-  const validDurations: readonly number[] = portalUiContent.spaces.durations;
-  if (!validDurations.includes(duration)) {
+  const options = bookingOptions(space);
+  if (!options.durations.includes(duration) || duration < (space.pricing?.minHours ?? 1)) {
     return { status: "error", error: "Choose a valid duration.", seq };
   }
 
-  const validStarts: readonly number[] = portalUiContent.spaces.startHours;
+  const validStarts = options.startHours;
   if (
     !Number.isInteger(startHour) ||
     !validStarts.includes(startHour) ||
-    startHour < space.openHour ||
-    startHour + duration > space.closeHour
+    !fitsHours(space, startHour, duration)
   ) {
     return {
       status: "error",
@@ -291,8 +297,29 @@ export async function requestAmenityBooking(
     };
   }
 
+  if (options.guided && !hasBookingNotice(space, dateIso, startHour, ctx.now)) {
+    return {
+      status: "error",
+      fieldError: "date",
+      error: options.elevator
+        ? "Reserve the elevator at least 48 hours in advance."
+        : "Choose a future time.",
+      seq,
+    };
+  }
+  if (options.guided) {
+    const slot = { buildingId: ctx.buildingRef, spaceId, dateIso, startHour, durationHours: duration };
+    if (blockedFor(ctx.state, slot) || bookingConflicts(ctx.state, slot).length) {
+      return { status: "error", error: "This time is unavailable. Choose another date or time.", seq };
+    }
+  }
+  const guestCount = Number(guestInput);
   const validGuests: readonly string[] = portalUiContent.spaces.guestRanges;
-  if (!validGuests.includes(guests)) {
+  if (
+    space.guestFee
+      ? !/^\d+$/.test(guestInput) || !guestQuote(space, guestCount)
+      : !options.elevator && !validGuests.includes(guestInput)
+  ) {
     return { status: "error", error: "Choose a valid guest count.", seq };
   }
 
@@ -305,6 +332,11 @@ export async function requestAmenityBooking(
     };
   }
 
+  const guests = describeGuests(space, space.guestFee ? String(guestCount) : guestInput);
+  const pricing =
+    space.pricing || space.guestFee
+      ? priceBooking(space.id, duration, ctx.catalog, { dateIso, startHour, guestCount })
+      : null;
   const timeRange = `${formatHour24(startHour)}–${formatHour24(startHour + duration)}`;
   const shortDate = formatDateNY(dateIso, {
     weekday: "short",
@@ -316,7 +348,7 @@ export async function requestAmenityBooking(
   const portalRepo = getPortalRepository();
 
   // Free spaces: bypass Stripe and keep the existing reservation request flow.
-  if (!space.pricing) {
+  if (!pricing || pricing.totalCents === 0) {
     const meta = `Requested ${formatDateNY(today)} · ${guests}`;
     await portalRepo.addRequest({
       id: await allocateRef("BK"),
@@ -352,8 +384,7 @@ export async function requestAmenityBooking(
     return { status: "ok", summaryTitle: title, seq };
   }
 
-  // Paid spaces (Resident Lounge): compute total server-side and open Stripe Checkout with manual capture hold.
-  const pricing = priceBooking(space.id, duration, ctx.catalog, { dateIso, startHour });
+  // Guest passes use the same approval hold as rentals, without lounge-specific fees or terms.
   const terms = space.pricing;
   const paymentRepo = getPaymentRepository();
 
@@ -383,25 +414,24 @@ export async function requestAmenityBooking(
     durationHours: duration,
     guests,
     createdAtIso: acceptedAtIso,
-    agreementVersion: loungeAgreementData.version,
-    agreementAcceptedAtIso: acceptedAtIso,
+    ...(terms ? { agreementVersion: loungeAgreementData.version, agreementAcceptedAtIso: acceptedAtIso } : {}),
     // Price and cancellation terms in force today, copied into the booking.
     quote: {
-      pricingVersion: terms.version ?? 1,
-      hourlyRateCents: terms.hourlyRateCents,
+      pricingVersion: terms?.version ?? 1,
+      hourlyRateCents: terms?.hourlyRateCents ?? 0,
       hours: duration,
       rentalCents: pricing.rentalCents,
       cleaningCents: pricing.cleaningCents,
       totalCents: pricing.totalCents,
-      lateCancellationFeeCents: terms.lateCancellationFeeCents,
-      freeCancellationDays: terms.freeCancellationDays,
+      lateCancellationFeeCents: terms?.lateCancellationFeeCents ?? 0,
+      freeCancellationDays: terms?.freeCancellationDays ?? 0,
     },
     audit: [
       {
         at: acceptedAtIso,
         type: "booking.created_pending_hold",
         actor: `resident:${residentId}`,
-        note: `Agreement ${loungeAgreementData.version} accepted`,
+        note: terms ? `Agreement ${loungeAgreementData.version} accepted` : "Guest terms accepted",
       },
     ],
   });
@@ -495,6 +525,10 @@ export async function resumeCheckoutForRequest(
   const reqRecord = await portalRepo.getRequest(requestId);
   if (!reqRecord || reqRecord.residentId !== residentId) {
     return { error: "Request not found." };
+  }
+
+  if (guideBookingStarted(reqRecord, auth.ctx.now)) {
+    return { error: "This reservation has already started." };
   }
 
   const payment = reqRecord.paymentId
@@ -596,7 +630,7 @@ export async function cancelResidentBookingAction(
       bookingId,
       error: err instanceof Error ? err.name : "unknown",
     });
-    const known = err instanceof Error && /^(Booking not found|This reservation is already closed|You do not have permission)/.test(err.message);
+    const known = err instanceof Error && /^(Booking not found|This reservation is already closed|This reservation has already started|You do not have permission)/.test(err.message);
     return {
       ok: false,
       error: known ? (err as Error).message : "We couldn't cancel this reservation. Please try again.",

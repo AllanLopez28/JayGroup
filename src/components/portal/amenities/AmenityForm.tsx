@@ -48,8 +48,7 @@ export interface AmenityFormProps {
   defaultDurationHours: number;
   defaultStartHour: number;
   defaultGuests: string;
-  startHours: readonly number[];
-  durations: readonly number[];
+  nowIso: string;
   guestRanges: readonly string[];
   loungeFacts: readonly LoungeFact[];
   loungeRules: readonly LoungeRule[];
@@ -74,8 +73,7 @@ export function AmenityForm({
   defaultDurationHours,
   defaultStartHour,
   defaultGuests,
-  startHours,
-  durations,
+  nowIso,
   guestRanges,
   loungeFacts,
   loungeRules,
@@ -88,6 +86,7 @@ export function AmenityForm({
 }: AmenityFormProps) {
   const router = useRouter();
   const form = useBookingForm({
+    nowIso,
     spaces,
     defaultSpaceId,
     defaultDateIso,
@@ -96,6 +95,8 @@ export function AmenityForm({
     defaultGuests,
   });
 
+  const { elevator, startHours, durations } = form.options;
+  const guestFee = form.selectedSpace.guestFee;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isTransitionPending, startTransition] = useTransition();
   const retryCountRef = useRef(0);
@@ -145,6 +146,7 @@ export function AmenityForm({
     event.preventDefault();
     let firstBad: HTMLElement | null = null;
 
+    const notice = form.startHour === null ? "" : form.noticeError(form.dateIso, form.startHour);
     if (!form.dateIso || form.dateIso < todayDateIso) {
       form.setDateError(
         `Choose ${formatDateNY(todayDateIso, {
@@ -153,6 +155,9 @@ export function AmenityForm({
           year: "numeric",
         })} or a later date.`
       );
+      firstBad = dateRef.current;
+    } else if (notice) {
+      form.setDateError(notice);
       firstBad = dateRef.current;
     } else {
       form.setDateError("");
@@ -207,9 +212,9 @@ export function AmenityForm({
       <header className="rp-amen-head">
         <div>
           <p className="rp-eyebrow">Amenities · {buildingName}</p>
-          <h1 tabIndex={-1}>Book a common space</h1>
+          <h1 tabIndex={-1}>Book a space</h1>
           <p className="m-0 text-portal-slate">
-            A little more room for the moments that matter.
+            Choose a space or service to review availability and fees.
           </p>
         </div>
         <span className="rp-amen-unit">
@@ -225,8 +230,7 @@ export function AmenityForm({
 
       {checkoutBanner?.kind === "pending" && (
         <Alert kind="info" title={checkoutBanner.title}>
-          We&apos;re confirming your card authorization with Stripe. This page
-          will update shortly.
+          We&apos;re confirming your card authorization with Stripe. This page will update shortly.
         </Alert>
       )}
 
@@ -234,10 +238,7 @@ export function AmenityForm({
         <Alert kind="warn" title={checkoutBanner.title}>
           {checkoutBanner.requestId && (
             <div style={{ marginTop: 10 }}>
-              <PayNowButton
-                requestId={checkoutBanner.requestId}
-                label="Pay now"
-              />
+              <PayNowButton requestId={checkoutBanner.requestId} label="Pay now" />
             </div>
           )}
         </Alert>
@@ -252,18 +253,15 @@ export function AmenityForm({
         >
           <strong className="block">Reservation requested</strong>
           <p className="m-0 mt-1 text-xs">
-            {form.successTitle}. A real reservation requires The Fleet&apos;s
-            written approval. The building team will confirm by email.
+            {form.successTitle}. A real reservation requires The Fleet&apos;s written approval. The
+            building team will confirm by email.
           </p>
         </div>
       )}
 
       <form onSubmit={handleOpenDialog} noValidate>
         <div className="rp-amen-grid">
-          <section
-            className="rp-amen-card grid gap-[26px]"
-            aria-label="Book a common space"
-          >
+          <section className="rp-amen-card grid gap-[26px]" aria-label="Book a common space">
             <fieldset className="m-0 border-0 p-0">
               <legend className="mb-3 p-0 text-sm font-semibold">
                 <span className="rp-amen-step">1</span>Choose a space
@@ -286,16 +284,22 @@ export function AmenityForm({
                         <small className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brass-dark">
                           {s.category}
                         </small>
-                        <strong className="text-sm leading-[1.4]">
-                          {s.name}
-                        </strong>
-                        <span className="text-[11px] text-portal-slate">
-                          {s.hoursLabel}
-                        </span>
+                        <strong className="text-sm leading-[1.4]">{s.name}</strong>
+                        <span className="text-[11px] text-portal-slate">{s.hoursLabel}</span>
+                        {s.guestFee && (
+                          <span className="text-[11px] font-semibold">
+                            {formatMoneyCents(s.guestFee.cents)} per guest
+                            {s.guestFee.included
+                              ? " after the first " + s.guestFee.included + " free"
+                              : ""}
+                          </span>
+                        )}
+                        {s.id === "move-in-elevator" && (
+                          <span className="text-[11px] font-semibold">No charge</span>
+                        )}
                         {s.pricing && (
                           <span className="mt-0.5 text-[11px] font-semibold text-brass-dark">
-                            {formatMoneyCents(s.pricing.hourlyRateCents)}/hr ·
-                            terms apply
+                            {formatMoneyCents(s.pricing.hourlyRateCents)}/hr · terms apply
                           </span>
                         )}
                       </span>
@@ -308,15 +312,13 @@ export function AmenityForm({
 
             <fieldset className="m-0 border-0 p-0">
               <legend className="mb-3 p-0 text-sm font-semibold">
-                <span className="rp-amen-step">2</span>Date and guests
+                <span className="rp-amen-step">2</span>
+                {elevator ? "Move-in date" : "Date and guests"}
               </legend>
               <div className="rp-amen-two">
                 <div className="grid gap-1.5">
-                  <label
-                    htmlFor="rp-amen-date"
-                    className="text-xs text-portal-slate"
-                  >
-                    Event date
+                  <label htmlFor="rp-amen-date" className="text-xs text-portal-slate">
+                    {elevator ? "Moving date" : "Event date"}
                   </label>
                   <input
                     ref={dateRef}
@@ -330,36 +332,40 @@ export function AmenityForm({
                     className="min-h-[48px] w-full rounded-[8px] border border-portal-line-2 bg-white px-3 py-2.5 text-base"
                   />
                   {form.dateError && (
-                    <p
-                      id="rp-amen-date-err"
-                      role="alert"
-                      className="m-0 mt-1 text-xs text-danger"
-                    >
+                    <p id="rp-amen-date-err" role="alert" className="m-0 mt-1 text-xs text-danger">
                       {form.dateError}
                     </p>
                   )}
                 </div>
 
-                <div className="grid gap-1.5">
-                  <label
-                    htmlFor="rp-amen-guests"
-                    className="text-xs text-portal-slate"
-                  >
-                    Guests
-                  </label>
-                  <select
-                    id="rp-amen-guests"
-                    value={form.guests}
-                    onChange={(e) => form.updateGuests(e.target.value)}
-                    className="min-h-[48px] w-full rounded-[8px] border border-portal-line-2 bg-white px-3 py-2.5 text-base"
-                  >
-                    {guestRanges.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {!elevator && (
+                  <div className="grid gap-1.5">
+                    <label htmlFor="rp-amen-guests" className="text-xs text-portal-slate">
+                      {guestFee ? "Number of guests" : "Guests"}
+                    </label>
+                    <select
+                      id="rp-amen-guests"
+                      value={form.guests}
+                      onChange={(e) => form.updateGuests(e.target.value)}
+                      className="min-h-[48px] w-full rounded-[8px] border border-portal-line-2 bg-white px-3 py-2.5 text-base"
+                    >
+                      {guestFee
+                        ? Array.from({ length: guestFee.included ? 31 : 30 }, (_, i) => {
+                            const count = guestFee.included ? i : i + 1;
+                            return (
+                              <option key={count} value={count}>
+                                {count} {count === 1 ? "guest" : "guests"}
+                              </option>
+                            );
+                          })
+                        : guestRanges.map((g) => (
+                            <option key={g} value={g}>
+                              {g}
+                            </option>
+                          ))}
+                    </select>
+                  </div>
+                )}
               </div>
             </fieldset>
 
@@ -377,7 +383,9 @@ export function AmenityForm({
                       checked={form.duration === dur}
                       onChange={() => form.updateDuration(dur)}
                     />
-                    <span>{dur} hours</span>
+                    <span>
+                      {dur} {dur === 1 ? "hour" : "hours"}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -387,10 +395,7 @@ export function AmenityForm({
               <legend className="mb-3 p-0 text-sm font-semibold">
                 <span className="rp-amen-step">4</span>Start time
               </legend>
-              <div
-                ref={startContainerRef}
-                className="flex flex-wrap gap-2"
-              >
+              <div ref={startContainerRef} className="flex flex-wrap gap-2">
                 {startHours.map((hour) => {
                   const bad = form.isStartBad(hour);
                   return (
@@ -405,11 +410,7 @@ export function AmenityForm({
                       />
                       <span>
                         {formatHour24(hour)}
-                        {bad && (
-                          <small>
-                            Ends past {formatHour24(form.selectedSpace.closeHour)}
-                          </small>
-                        )}
+                        {bad && <small>Outside hours</small>}
                       </span>
                     </label>
                   );
@@ -420,10 +421,7 @@ export function AmenityForm({
                   {form.timeError}
                 </p>
               )}
-              <p
-                className="m-0 mt-2.5 text-xs text-portal-slate"
-                aria-live="polite"
-              >
+              <p className="m-0 mt-2.5 text-xs text-portal-slate" aria-live="polite">
                 {form.timeNote}
               </p>
             </fieldset>
@@ -435,7 +433,8 @@ export function AmenityForm({
             unitLabel={unitLabel}
             formattedDate={form.formattedDate}
             formattedTime={form.formattedTime}
-            guests={form.guests}
+            guests={form.guestLabel}
+            paidGuests={form.guestPricing?.quantity}
             duration={form.duration}
             rentalCents={form.rentalCents}
             cleaningCents={form.cleaningCents}
@@ -447,7 +446,7 @@ export function AmenityForm({
         </div>
       </form>
 
-      <YourBookingsSection bookings={bookings} todayDateIso={todayDateIso} />
+      <YourBookingsSection nowIso={nowIso} bookings={bookings} todayDateIso={todayDateIso} />
 
       {form.selectedSpace.pricing && (
         <ReservationTermsPanel
@@ -461,19 +460,18 @@ export function AmenityForm({
       )}
 
       <TermsConsentDialog
+        key={String(dialogOpen)}
         open={dialogOpen}
         space={form.selectedSpace}
         unitLabel={unitLabel}
         formattedDate={form.formattedDate}
         formattedTime={form.formattedTime}
-        guests={form.guests}
+        guests={form.guestLabel}
         totalCents={form.totalCents}
         approvalDays={approvalDays}
         agreement={agreement}
         isSubmitting={isSubmitting}
-        serverError={
-          actionState.status === "error" ? actionState.error : undefined
-        }
+        serverError={actionState.status === "error" ? actionState.error : undefined}
         onClose={() => setDialogOpen(false)}
         onConfirm={handleConfirm}
       />

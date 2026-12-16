@@ -133,6 +133,44 @@ test("portal requests, payments, webhooks claims and mock sessions live in the d
     const liam = state.residents.find((r) => r.id === "lw")!;
     const none = await dbRenewalRepository.getOffer(liam.leaseId);
     assert.equal(none.leaseId, liam.leaseId);
+
+    // A database created before the guide can accept the first guest booking without reseeding.
+    await db.delete(t.spaces).where(eq(t.spaces.ref, "sauna"));
+    const legacy = pricingCatalogFromState((await readWorld(db)).state, "the-fleet");
+    const passes = priceBooking("sauna", 1, legacy, { guestCount: 2 });
+    const guestRef = await allocateRef("BK");
+    await dbPortalRepository.addRequest({
+      id: guestRef,
+      kind: "booking",
+      residentId: "dr",
+      buildingId: "the-fleet",
+      title: "",
+      meta: "",
+      status: "",
+      lifecycleStatus: "pending_payment",
+      feeCents: passes.totalCents,
+      spaceId: "sauna",
+      eventDateIso: "2026-12-11",
+      startHour: 18,
+      durationHours: 1,
+      guests: "2 guests",
+      createdAtIso: now,
+      quote: {
+        pricingVersion: 1,
+        hourlyRateCents: 0,
+        hours: 1,
+        rentalCents: passes.rentalCents,
+        cleaningCents: 0,
+        totalCents: passes.totalCents,
+        freeCancellationDays: 0,
+        lateCancellationFeeCents: 0,
+      },
+    });
+    const guestBooking = await dbPortalRepository.getRequest(guestRef);
+    assert.equal(guestBooking?.feeCents, 7000);
+    assert.equal(guestBooking?.guests, "2 guests");
+    assert.equal(guestBooking?.quote?.lateCancellationFeeCents, 0);
+    assert.ok((await readWorld(db)).state.bookings.some((b) => b.id === guestRef));
   } finally {
     setDbOverride(null);
     setObjectStore(null);

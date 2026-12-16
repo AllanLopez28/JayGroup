@@ -1,5 +1,6 @@
 "use client";
 
+import { guideSpace } from "@/lib/portal/guide-bookings";
 import { useRef, useState } from "react";
 import { Button } from "primereact/button";
 import { InputNumber } from "primereact/inputnumber";
@@ -17,7 +18,7 @@ import { addDays, fmtHour, fmtShort } from "@/lib/admin/time";
 import type { AdminSpace } from "@/lib/admin/types";
 
 const CAT_ICON: Record<string, string> = { Outdoor: "sun", "Private events": "star", Indoor: "th-large", Wellness: "heart" };
-const hours = (s: AdminSpace) => (s.openHour === 0 && s.closeHour === 24 ? "Open 24 hours" : `${fmtHour(s.openHour)} – ${fmtHour(s.closeHour)}`);
+const hours = (s: AdminSpace) => guideSpace(s.buildingId, s.id)?.hoursLabel ?? (s.openHour === 0 && s.closeHour === 24 ? "Open 24 hours" : `${fmtHour(s.openHour)} – ${fmtHour(s.closeHour)}`);
 
 export function SpacesView() {
   const { state, scope, can, act, ask, toast } = useAdmin();
@@ -67,6 +68,7 @@ export function SpacesView() {
             <ul>
               {spaces.map((x) => {
                 const p = sel.currentPricing(state, x);
+                const fee = guideSpace(x.buildingId, x.id)?.guestFee;
                 return (
                   <li key={x.id}>
                     <button type="button" className={`sp-item${x.id === s.id ? " is-on" : ""}${x.active ? "" : " is-off"}`} aria-current={x.id === s.id ? "true" : undefined} onClick={() => q.set({ space: x.id === spaces[0]?.id ? null : x.id })}>
@@ -77,7 +79,7 @@ export function SpacesView() {
                         <b>{x.name}</b>
                         <small>{x.active ? hours(x) : "Not bookable"}</small>
                       </span>
-                      <span className="sp-item-p">{p ? `${sel.money(p.hourlyRateCents, false)}/hr` : "Free"}</span>
+                      <span className="sp-item-p">{fee ? `${sel.money(fee.cents, false)}/guest` : p ? `${sel.money(p.hourlyRateCents, false)}/hr` : "Free"}</span>
                     </button>
                   </li>
                 );
@@ -136,6 +138,8 @@ function SpaceDetail({
 }) {
   const { state, act } = useAdmin();
   const p = sel.currentPricing(state, s);
+  const guide = guideSpace(s.buildingId, s.id);
+  const fee = guide?.guestFee;
   const next = sel.scheduledPricing(state, s);
   const ag = sel.currentAgreement(s);
   const draft = s.agreements.find((a) => a.status === "draft");
@@ -183,7 +187,7 @@ function SpaceDetail({
       <div className="sp-bar">
         <Button className="an-btn ghost" label="Block a date" icon="pi pi-ban" rounded disabled={!sys} {...tip(capTip)} onClick={onBlock} />
         <Button className="an-btn ghost" label="New agreement (PDF)" icon="pi pi-file-pdf" rounded disabled={!sys || !!draft} {...tip(draft ? "Publish the current draft first" : capTip)} onClick={onAgreement} />
-        <Button className="an-btn" label="New pricing version" icon="pi pi-plus" rounded disabled={!sys} {...tip(capTip)} onClick={onPricing} />
+        {!guide && <Button className="an-btn" label="New pricing version" icon="pi pi-plus" rounded disabled={!sys} {...tip(capTip)} onClick={onPricing} />}
       </div>
 
       {p ? (
@@ -200,8 +204,11 @@ function SpaceDetail({
         <div className="sp-free">
           <PrimeIcon icon="check-circle" />
           <span>
-            <b>Free to book</b>
-            <small>No fees. Each request is approved by staff.</small>
+            <b>{fee ? `${sel.money(fee.cents, false)} per guest` : "Free to book"}</b>
+            <small>
+              {fee?.included ? `The first ${fee.included} guests are free. ` : ""}
+              {fee ? "Guest fees are charged on approval." : "No fees. Each request is approved by staff."}
+            </small>
           </span>
         </div>
       )}

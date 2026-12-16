@@ -7,7 +7,7 @@ import "server-only";
 import { cache } from "react";
 import { and, eq, inArray } from "drizzle-orm";
 import { createAdminSeed } from "@/lib/data/admin-demo";
-import { portalUiContent, type LoungeFact, type LoungeRule, type PortalDocumentItem, type PortalSpace, type PortalSpacePricing } from "@/lib/data/portal-demo";
+import { portalUiContent, type LoungeFact, type LoungeRule, type PortalDocumentItem, type PortalSpace } from "@/lib/data/portal-demo";
 import { residentPortalConfig } from "@/lib/data/residents";
 import * as sel from "@/lib/admin/selectors";
 import { addDays, addMonths, periodOf } from "@/lib/admin/time";
@@ -20,6 +20,8 @@ import { getDb } from "@/lib/db/client";
 import { uid } from "@/lib/db/ids";
 import { readWorld } from "@/lib/db/mappers/world";
 import * as t from "@/lib/db/schema";
+import { pricingCatalogFromState } from "@/lib/payments/pricing";
+import { guideSpace } from "@/lib/portal/guide-bookings";
 import { getDataMode } from "@/lib/env";
 import type { PortalIconId } from "@/components/portal/icons/PortalIcons";
 import type { AnnouncementItem, FeaturedAnnouncement } from "@/components/portal/AnnouncementsCard";
@@ -137,33 +139,15 @@ async function buildPortalData(session: ResidentSession) {
   }
 
   /* spaces */
-  const buildingSpaces = state.spaces.filter((s) => s.buildingId === building.id && s.active);
-  const extras = await spaceExtras(buildingSpaces.map((s) => s.id));
-  const items: PortalSpace[] = buildingSpaces.map((s) => {
-    const p = sel.currentPricing(state, s);
-    const x = extras.get(s.id);
-    const pricing: PortalSpacePricing | undefined = p
-      ? {
-          hourlyRateCents: p.hourlyRateCents,
-          minHours: p.minHours,
-          cleaningFeeCents: p.cleaningFeeCents,
-          maxGuests: p.maxGuests,
-          overtimeIncrementMinutes: p.overtimeMinutes,
-          overtimeIncrementCents: p.overtimeCents,
-          lateCancellationFeeCents: p.lateCancellationFeeCents,
-          freeCancellationDays: p.freeCancellationDays,
-          version: p.version,
-        }
-      : undefined;
+  const catalog = pricingCatalogFromState(state, building.id);
+  const extras = await spaceExtras(catalog.spaces.map((s) => s.id));
+  const items: PortalSpace[] = catalog.spaces.map((space) => {
+    if (guideSpace(building.id, space.id)) return space;
+    const x = extras.get(space.id);
     return {
-      id: s.id as PortalSpace["id"],
-      category: s.category,
-      name: s.name,
-      hoursLabel: x?.hoursLabel || `${formatHour24(s.openHour)} – ${formatHour24(s.closeHour)}`,
-      openHour: s.openHour,
-      closeHour: s.closeHour,
-      icon: (x?.icon ?? "lounge") as PortalSpace["icon"],
-      ...(pricing ? { pricing } : {}),
+      ...space,
+      hoursLabel: x?.hoursLabel || `${formatHour24(space.openHour)} – ${formatHour24(space.closeHour)}`,
+      icon: (x?.icon ?? space.icon) as PortalSpace["icon"],
     };
   });
   const paid = items.find((s) => s.pricing);
@@ -254,9 +238,7 @@ async function buildPortalData(session: ResidentSession) {
     paymentHistory,
     documents,
     keys: {
-      ...portalUiContent.keys,
-      feePerKeyCents: policies.keyPriceCents,
-      maxQty: policies.maxKeysPerRequest,
+      ...catalog.keys,
       pickupWindowLabel: `ready in ${policies.keySlaBusinessDays} business days`,
     },
     spaces: {

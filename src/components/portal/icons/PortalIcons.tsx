@@ -6,6 +6,9 @@ export type PortalIconId =
   | "home"
   | "card"
   | "doc"
+  | "book"
+  | "truck"
+  | "video"
   | "renew"
   | "key"
   | "calendar"
@@ -50,6 +53,9 @@ const PI: Record<PortalIconId, string> = {
   home: "home",
   card: "credit-card",
   doc: "file",
+  book: "book",
+  truck: "truck",
+  video: "video",
   renew: "refresh",
   key: "key",
   calendar: "calendar",

@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 
 interface ExtraKeyPageProps {
   searchParams: Promise<{
+    type?: string;
     checkout?: string;
     session_id?: string;
     payment?: string;
@@ -73,6 +74,8 @@ export default async function ResidentDashboardExtraKeyPage({
 
   return (
     <ExtraKeyForm
+      key={params.type}
+      initialType={data.keys.types.find((type) => type.id === params.type)?.id}
       keyTypes={data.keys.types}
       feePerKeyCents={data.keys.feePerKeyCents}
       minQty={data.keys.minQty}

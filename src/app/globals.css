@@ -4698,6 +4698,18 @@
     color 0.15s ease;
 }
 
+.rp-nav-new {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--color-portal-night);
+  background: var(--color-brass);
+}
+
 .rp-nav a:hover {
   background: var(--color-portal-night-2);
   color: #ffffff;

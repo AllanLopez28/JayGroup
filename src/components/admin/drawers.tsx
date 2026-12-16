@@ -2,6 +2,7 @@
 
 // Detail drawers for bookings and key requests (opened with ?open=<id>).
 
+import { guideSpace } from "@/lib/portal/guide-bookings";
 import Link from "next/link";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
@@ -42,6 +43,7 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
   const open = !!b;
   if (!b) return <Drawer open={false} onClose={onClose} title="Booking"><span /></Drawer>;
   const sp = sel.space(state, b.spaceId);
+  const guestFee = guideSpace(b.buildingId, b.spaceId)?.guestFee;
   const p = sel.payment(state, b.paymentId);
   const v = sel.bookingVars(state, b);
   const h = sel.holdHoursLeft(state, b.approvalDeadline);
@@ -109,15 +111,15 @@ export function BookingDrawer({ id, onClose }: { id: string | null; onClose: () 
       {b.declineReason ? <Alert tone="err" title={b.status === "cancelled" ? "Cancellation reason" : "Decline reason"}>{b.declineReason}</Alert> : null}
       <Kv
         rows={[
-          ["Guests", b.guests],
-          ["Duration", `${b.durationHours} h${b.quote ? ` · ${sel.money(b.quote.hourlyRateCents, false)}/h (pricing v${b.quote.pricingVersion})` : ""}`],
-          ...(b.quote ? ([["Rental", sel.money(b.quote.rentalCents)], ["Cleaning fee", sel.money(b.quote.cleaningCents)]] as [string, string][]) : []),
-          ["Total", total ? sel.money(total) : "Free"],
-          ...(b.quote ? ([["Cancellation policy", `Free up to ${b.quote.freeCancellationDays} days · then ${sel.money(b.quote.lateCancellationFeeCents, false)} fee`]] as [string, string][]) : []),
+          [b.spaceId === "move-in-elevator" ? "Service" : "Guests", b.guests],
+          ["Duration", `${b.durationHours} h${b.quote && !guestFee ? ` · ${sel.money(b.quote.hourlyRateCents, false)}/h (pricing v${b.quote.pricingVersion})` : ""}`],
+          ...(b.quote && !guestFee ? ([["Rental", sel.money(b.quote.rentalCents)], ["Cleaning fee", sel.money(b.quote.cleaningCents)]] as [string, string][]) : []),
+          [guestFee ? "Guest fees" : "Total", total ? sel.money(total) : "Free"],
+          ...(b.quote && !guestFee ? ([["Cancellation policy", `Free up to ${b.quote.freeCancellationDays} days · then ${sel.money(b.quote.lateCancellationFeeCents, false)} fee`]] as [string, string][]) : []),
           ...(b.agreement ? ([["Agreement", `${sp?.name} ${b.agreement.version} · accepted ${fmtDate(b.agreement.acceptedIso)}`]] as [string, string][]) : []),
         ]}
       />
-      {b.quote && b.status !== "declined" && b.status !== "cancelled" ? (
+      {b.quote && !guestFee && b.status !== "declined" && b.status !== "cancelled" ? (
         <div>
           <p className="lbl">Event checklist</p>
           <div className="checks">
