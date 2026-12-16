@@ -253,20 +253,17 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     const widest = Math.max(
       ...SLIDES.map((sl) => t.measureText(sl.name.toUpperCase()).width),
     );
-    const sidePad = w * 0.05;
+    const sidePad = w * 0.095;
     const size = Math.min(
       (100 * (w - sidePad * 2)) / widest,
-      h * (w < h ? 0.12 : 0.2),
+      h * (w < h ? 0.108 : 0.18),
     );
     t.font = `900 ${size}px ${TITLE_FONT}, "Arial Black", sans-serif`;
     if ("letterSpacing" in t)
       t.letterSpacing = `${(-0.01 * size).toFixed(2)}px`;
     const m = t.measureText(label);
     const asc = m.actualBoundingBoxAscent || size * 0.72;
-    const topY = Math.max(
-      h * 0.1,
-      Math.max(92, headerHeight + 2) * DPR * sc,
-    ); // clear of the header
+    const topY = Math.max(h * 0.17, (headerHeight + 32) * DPR * sc);
     t.textBaseline = "alphabetic";
     t.fillText(label, (w - m.width) / 2, topY + asc);
     // Outline in the blue channel: shown where the building passes in front of the letters
