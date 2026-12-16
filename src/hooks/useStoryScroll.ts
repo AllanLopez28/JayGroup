@@ -100,7 +100,7 @@ export function useStoryCarousel(
       }
 
       let startTime: number | null = null;
-      const duration = 1800;
+      const duration = 1900;
 
       const step = (timestamp: number) => {
         if (startTime === null) {
@@ -219,7 +219,7 @@ export function useStoryCarousel(
         titleWordRefs.current.forEach((wordEl, idx) => {
           const timerId = window.setTimeout(() => {
             wordEl?.classList.add("on");
-          }, 90 * idx);
+          }, 180 * idx);
           titleTimersRef.current.push(timerId);
         });
         observer.disconnect();
@@ -246,11 +246,22 @@ export function useStoryCarousel(
       hasEnteredRef.current = true;
       deck.dataset.entrance = "entered";
       observer.disconnect();
-    }, { threshold: 0.12 });
+      // Once the slow entrance has played, hand back to the normal, snappier
+      // timings used when the visitor switches chapters.
+      const speed =
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--reveal-speed")
+        ) || 1;
+      settleTimer = window.setTimeout(() => {
+        deck.dataset.entrance = "done";
+      }, 5600 * speed);
+    }, { threshold: 0.3 });
 
+    let settleTimer: number | undefined;
     observer.observe(deck);
     return () => {
       observer.disconnect();
+      window.clearTimeout(settleTimer);
       delete deck.dataset.entrance;
     };
   }, [prefersReducedMotion]);

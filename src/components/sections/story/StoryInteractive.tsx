@@ -69,7 +69,11 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
             {content.chapters.map((chapter, idx) => {
               const isCurrent = idx === activeIndex;
               return (
-                <li key={chapter.id}>
+                <li
+                  key={chapter.id}
+                  data-reveal
+                  style={{ "--i": idx } as React.CSSProperties}
+                >
                   <button
                     type="button"
                     aria-current={isCurrent ? "step" : undefined}
