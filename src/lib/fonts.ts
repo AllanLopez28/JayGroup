@@ -1,4 +1,11 @@
-import { Anton, Libre_Bodoni, Plus_Jakarta_Sans } from "next/font/google";
+import { Anton, Archivo, Libre_Bodoni, Plus_Jakarta_Sans } from "next/font/google";
+
+export const archivo = Archivo({
+  subsets: ["latin"],
+  weight: "900",
+  variable: "--font-archivo",
+  display: "swap",
+});
 
 export const anton = Anton({
   subsets: ["latin"],
@@ -23,4 +30,4 @@ export const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export const fontVariables = `${anton.variable} ${libreBodoni.variable} ${plusJakartaSans.variable}`;
+export const fontVariables = `${anton.variable} ${libreBodoni.variable} ${plusJakartaSans.variable} ${archivo.variable}`;
