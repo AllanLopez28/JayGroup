@@ -60,6 +60,7 @@ canvas.stage {
   bottom: calc(42px + env(safe-area-inset-bottom, 0px));
 }
 .copy :global(.hero-h1) {
+  color: var(--color-mist);
   font-weight: 400;
   font-size: clamp(42px, 4.6vw, 72px);
   line-height: 0.95;
@@ -75,7 +76,7 @@ canvas.stage {
   letter-spacing: normal;
   font-family: var(--font-serif);
   font-style: italic;
-  color: #c9b38e;
+  color: inherit;
 }
 .copy :global(.hero-lead) {
   margin-top: 12px;
