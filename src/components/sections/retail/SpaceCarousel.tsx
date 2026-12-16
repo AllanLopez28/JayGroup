@@ -15,10 +15,9 @@ const offsetOf = (list: HTMLElement, item: HTMLElement) =>
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-export function SpaceCarousel({ label, buildingName, meta, slides }: {
+export function SpaceCarousel({ label, buildingName, slides }: {
   label: string;
   buildingName: string;
-  meta?: ReactNode;
   slides: Slide[];
 }) {
   const { key, matches } = useSpaceFilter();
@@ -129,20 +128,17 @@ export function SpaceCarousel({ label, buildingName, meta, slides }: {
 
   return (
     <div className={styles.carousel}>
-      <div className={styles.buildingMeta} data-single={single || undefined}>
-        {meta}
-        {!single && (
-          <div className={styles.carouselControls}>
-            <span className={styles.position} aria-hidden="true"><b>{pad(position.index + 1)}</b> / {pad(count)}</span>
-            <button type="button" className={`${styles.navArrow} ${styles.reverse}`} disabled={position.start} aria-label={`Previous space in ${buildingName}`} onClick={() => step(-1)}>
-              <ArrowIcon className={styles.icon} />
-            </button>
-            <button type="button" className={styles.navArrow} disabled={position.end} aria-label={`Next space in ${buildingName}`} onClick={() => step(1)}>
-              <ArrowIcon className={styles.icon} />
-            </button>
-          </div>
-        )}
-      </div>
+      {!single && (
+        <div className={styles.carouselControls}>
+          <span className={styles.position} aria-hidden="true"><b>{pad(position.index + 1)}</b> / {pad(count)}</span>
+          <button type="button" className={`${styles.navArrow} ${styles.reverse}`} disabled={position.start} aria-label={`Previous space in ${buildingName}`} onClick={() => step(-1)}>
+            <ArrowIcon className={styles.icon} />
+          </button>
+          <button type="button" className={styles.navArrow} disabled={position.end} aria-label={`Next space in ${buildingName}`} onClick={() => step(1)}>
+            <ArrowIcon className={styles.icon} />
+          </button>
+        </div>
+      )}
       <ul
         ref={track}
         className={styles.track}

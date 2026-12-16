@@ -304,7 +304,7 @@ export function PortfolioInteractive({
                   >
                     <span className="nx-tag">
                       <small>{nextProject.tagLabel}</small>
-                      <em>{nextProject.year}</em>
+                      <span>{nextProject.year}</span>
                     </span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img

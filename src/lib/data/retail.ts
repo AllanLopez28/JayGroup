@@ -173,7 +173,6 @@ export const retailBanner = {
     alt: "Inwood Living, a mixed-use tower with ground-floor commercial space, in Inwood, Manhattan",
     position: "55% 72%",
   },
-  caption: "Inwood Living",
   // TODO(client): confirmar el texto del banner. Solo nombra inquilinos que ya están en `retail`.
   body: [
     "Ground-floor storefronts and commercial space in buildings we develop, lease and manage ourselves, home to neighborhood names like Cold Stone Creamery, Crunch Fitness and Ponce Bank.",

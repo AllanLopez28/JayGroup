@@ -7,7 +7,7 @@ import styles from "./Commercial.module.css";
 
 export function RetailBanner() {
   const totals = getRetailTotals();
-  const { image, caption, body, ctaLabel } = retailBanner;
+  const { image, body, ctaLabel } = retailBanner;
 
   return (
     <section id="retail" aria-labelledby="retail-heading" className={`${styles.section} ${styles.bannerSection}`}>
@@ -39,7 +39,6 @@ export function RetailBanner() {
             {ctaLabel} <ArrowIcon className={styles.icon} />
           </Link>
         </div>
-        <span className={styles.bannerCaption} aria-hidden="true">{caption}</span>
       </InView>
     </section>
   );

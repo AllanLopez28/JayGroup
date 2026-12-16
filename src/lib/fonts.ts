@@ -24,7 +24,7 @@ export const libreBodoni = Libre_Bodoni({
 
 export const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-jakarta",
   display: "swap",

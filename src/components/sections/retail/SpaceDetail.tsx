@@ -68,9 +68,6 @@ export function SpaceDetail({ building, space, overlay = false }: {
             {building.transit && <p className={styles.transit}><PinIcon />{building.transit}</p>}
             <div className={styles.actions}>
               <a className={styles.primaryAction} href={action.href}>{action.label} <ArrowIcon className={styles.icon} /></a>
-              {building.website && (
-                <a className={styles.secondaryAction} href={building.website} target="_blank" rel="noopener">Building website</a>
-              )}
             </div>
           </div>
           <SpaceMosaic photos={spaceMosaicPhotos(building, space)} title={space.name} preload={!overlay} position={space.photos?.length ? undefined : space.cardPhotoPosition} />

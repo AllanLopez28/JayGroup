@@ -1961,8 +1961,8 @@
     align-items: flex-start;
     justify-content: center;
     min-height: 2.5em;
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-weight: 700;
     font-size: clamp(12px, 1.1vw, 15px);
     line-height: 1.25;
   }
@@ -2029,9 +2029,9 @@
     color: var(--color-brass);
   }
 
-  .nx-tag em {
-    font-family: var(--font-serif);
-    font-style: italic;
+  .nx-tag span {
+    font-family: var(--font-sans);
+    font-weight: 600;
     font-size: 22px;
     line-height: 1;
     color: #9e8866;

@@ -1,7 +1,6 @@
 import type { CommercialBuilding } from "@/lib/types";
 import { FilteredBlock, FilteredCount } from "./CommercialList";
 import { formatSf } from "./formatSf";
-import { PinIcon } from "./PinIcon";
 import { SpaceCard } from "./SpaceCard";
 import { SpaceCarousel } from "./SpaceCarousel";
 import styles from "./Commercial.module.css";
@@ -25,21 +24,13 @@ export function BuildingBlock({ building }: { building: CommercialBuilding }) {
   return (
     <FilteredBlock id={building.slug} statuses={statuses} className={styles.building} aria-labelledby={titleId}>
       <header className={styles.buildingHeader}>
-        <div>
-          <h2 id={titleId} className={styles.buildingTitle}>
-            {building.name} <em>· <FilteredCount statuses={statuses} /></em>
-          </h2>
-        </div>
+        <h2 id={titleId} className={styles.buildingTitle}>
+          {building.name} <span>· <FilteredCount statuses={statuses} /></span>
+        </h2>
       </header>
       <SpaceCarousel
         label={`Spaces in ${building.name}`}
         buildingName={building.name}
-        meta={(building.transit || building.website) && (
-          <div className={styles.buildingLinks}>
-            {building.transit && <p className={styles.transit}><PinIcon />{building.transit}</p>}
-            {building.website && <a href={building.website} target="_blank" rel="noopener">Building website</a>}
-          </div>
-        )}
         slides={building.spaces.map((space) => ({
           key: space.slug,
           status: space.status,

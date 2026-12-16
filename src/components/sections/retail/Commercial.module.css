@@ -95,7 +95,6 @@
 .moreHeader p,
 .cardPhoto figcaption,
 .tileCaption,
-.bannerCaption,
 .photoControls > span {
   font-family: var(--commercial-mono);
   font-size: 10.5px;
@@ -105,8 +104,7 @@
 
 /* pill-shaped labels over photos */
 .cardPhoto figcaption,
-.tileCaption,
-.bannerCaption {
+.tileCaption {
   position: absolute;
   max-width: calc(100% - 24px);
   padding: 6px 11px;
@@ -172,7 +170,6 @@
 .bannerLink:active,
 .cardLink:active,
 .primaryAction:active,
-.secondaryAction:active,
 .mini:active,
 .closePhoto:active {
   transform: scale(.97);
@@ -329,12 +326,6 @@
 
 .bannerLink .icon { transition: transform .3s var(--motion); }
 
-.bannerCaption {
-  right: max(clamp(20px, 4.5vw, 72px), env(safe-area-inset-right, 0px));
-  bottom: clamp(20px, 3vw, 40px);
-  font-size: 9.5px;
-}
-
 /* entrance: the photo settles, the copy rises in steps of 80 ms */
 @media (scripting: enabled) {
   .banner:not([data-in]) .bannerMedia { transform: scale(1.08); }
@@ -465,7 +456,7 @@
   letter-spacing: -.02em;
 }
 
-.buildingTitle em { color: var(--muted); }
+.buildingTitle span { color: var(--muted); }
 
 .buildingStats {
   display: flex;
@@ -510,35 +501,6 @@
   letter-spacing: .08em;
 }
 
-.buildingMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  min-height: 44px;
-  margin: 16px 0 24px;
-}
-
-.buildingMeta:empty { display: none; }
-
-.buildingLinks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 24px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.buildingLinks .transit { margin: 0; font-size: 14px; }
-
-.buildingLinks a {
-  padding-bottom: 1px;
-  border-bottom: 1px solid currentColor;
-  color: var(--ink);
-}
-
 .transit {
   display: flex;
   align-items: flex-start;
@@ -558,13 +520,14 @@
 }
 
 /* ----- carousel ----- */
-.carousel { container-type: inline-size; }
+.carousel { container-type: inline-size; margin-top: 24px; }
 
 .carouselControls {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-inline-start: auto;
+  justify-content: flex-end;
+  margin-bottom: 24px;
 }
 
 .position {
@@ -868,8 +831,7 @@
   margin-top: 30px;
 }
 
-.primaryAction,
-.secondaryAction {
+.primaryAction {
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -1015,20 +977,17 @@
   .filters button:not([aria-pressed="true"]):hover { border-color: var(--ink); }
   .navArrow:hover:not(:disabled) { border-color: var(--ink); background: var(--ink); color: #fff; }
   .photoControls .navArrow:hover { background: #fff; color: var(--color-night); }
-  .buildingLinks a:hover { color: var(--color-brass-dark); }
   .card:hover .cardPhoto img { transform: scale(1.04); }
   .cardLink:hover { color: #fff; }
   .cardLink:hover::before { transform: translateY(0); }
   .back:hover { background: var(--color-paper); }
   .primaryAction:hover { background: var(--color-night); }
-  .secondaryAction:hover { background: var(--ink); color: #fff; }
   .mini:hover { background: #f6f6f6; }
 }
 
 /* ===== responsive ===== */
 @media (max-width: 1000px) {
   .buildingHeader { grid-template-columns: minmax(0, 1fr); }
-  .buildingMeta { flex-direction: column; align-items: flex-start; }
   .carouselControls { width: 100%; margin-inline-start: 0; }
   .carouselControls .position { margin-inline-end: auto; }
 }
@@ -1054,7 +1013,6 @@
   .bannerStats dt { font-size: 9px; letter-spacing: .08em; white-space: nowrap; }
   .bannerStats dd { font-size: 26px; }
   .bannerLink { width: 100%; justify-content: center; padding-inline: 18px; font-size: 11px; white-space: nowrap; }
-  .bannerCaption { top: 16px; bottom: auto; }
 }
 
 @media (max-width: 640px) {
@@ -1112,7 +1070,6 @@
   .bannerLink:active,
   .cardLink:active,
   .primaryAction:active,
-  .secondaryAction:active,
   .mini:active,
   .closePhoto:active { transform: none; }
 
