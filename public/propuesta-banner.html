@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Jay Group — Hero proposal: Facade reel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,100..900&family=Libre+Bodoni:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --night: #21304e;
+    --night-deep: #141d31;
+    --brass: #a08965;
+    --fog: #cccac6;
+    --mist: #ffffff;
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --font-display: "Anton", "Arial Narrow", Impact, sans-serif;
+    --font-serif: "Libre Bodoni", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+    --frame: 14px;
+    --pad: clamp(22px, 3.2vw, 52px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--night-deep); color: var(--mist); font-family: var(--font-sans); }
+  body { overflow-x: hidden; }
+
+  .hero {
+    position: relative; height: 100svh; min-height: 560px;
+    overflow: hidden; overflow: clip; isolation: isolate;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    outline: none;
+  }
+  .hero.is-grab { cursor: none; }
+
+  /* Blurred copy of the current photo, seen around the frame and when the card recedes */
+  .backdrop { position: absolute; inset: 0; z-index: -3; overflow: hidden; }
+  .backdrop div {
+    position: absolute; inset: -10%;
+    background-size: cover; background-position: center;
+    filter: blur(48px) saturate(0.8) brightness(0.42);
+    transform: scale(1.15); opacity: 0;
+  }
+  .grain {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  canvas.stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+
+  /* ── Header, sitting on the photo like the reference ─────── */
+  .top {
+    position: absolute; z-index: 5; inset: var(--frame) var(--frame) auto var(--frame);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px var(--pad);
+  }
+  .top img { height: 34px; width: auto; display: block; }
+  .nav { display: flex; align-items: center; gap: 30px; }
+  .nav a {
+    color: rgb(255 255 255 / 0.82); text-decoration: none;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    text-shadow: 0 1px 12px rgb(20 29 49 / 0.35);
+    transition: color 0.25s var(--ease-soft);
+  }
+  .nav a:hover, .nav a[aria-current] { color: var(--mist); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 40px; padding: 0 20px; border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.55); color: var(--mist) !important;
+    background: rgb(20 29 49 / 0.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none;
+    transition: background 0.3s var(--ease-soft), border-color 0.3s var(--ease-soft), color 0.3s var(--ease-soft);
+  }
+  .pill:hover { background: var(--mist); color: var(--night) !important; border-color: var(--mist); }
+  .pill:focus-visible, .seg:focus-visible, .nav a:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(160 137 101 / 0.55); }
+
+  /* ── Bottom bar ─────────────────────────────────────────── */
+  .bottom {
+    position: absolute; z-index: 5; inset: auto var(--frame) var(--frame) var(--frame);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px;
+    padding: 0 var(--pad) 28px;
+  }
+  h1 { font-weight: 400; font-size: clamp(30px, 3.3vw, 52px); line-height: 0.95; text-shadow: 0 2px 24px rgb(20 29 49 / 0.35); }
+  h1 .anton { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; }
+  h1 em { font-family: var(--font-serif); font-style: italic; color: #c9b38e; }
+  .lead { margin-top: 12px; max-width: 360px; color: rgb(255 255 255 / 0.82); font-size: 13px; line-height: 1.6; }
+
+  .segs { display: flex; gap: 10px; padding-bottom: 4px; }
+  .seg {
+    appearance: none; border: 0; background: none; cursor: pointer; color: rgb(255 255 255 / 0.6);
+    display: grid; gap: 8px; width: 64px; text-align: left; padding: 6px 0; border-radius: 4px;
+    font: 600 10px/1 var(--font-sans); letter-spacing: 0.15em;
+  }
+  .seg i { display: block; height: 2px; background: rgb(255 255 255 / 0.25); position: relative; overflow: hidden; border-radius: 2px; }
+  .seg i b { position: absolute; inset: 0; background: var(--mist); transform-origin: left; transform: scaleX(0); }
+  .seg.on { color: var(--mist); }
+
+  .side { justify-self: end; display: flex; align-items: center; gap: 18px; padding-bottom: 4px; }
+  .hint { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: rgb(255 255 255 / 0.75); display: flex; align-items: center; gap: 10px; }
+  .hint .line { width: 28px; height: 1px; background: rgb(255 255 255 / 0.5); }
+  .count { white-space: nowrap; font-family: var(--font-serif); font-size: 17px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+  .count .sep { color: rgb(255 255 255 / 0.55); margin: 0 6px; }
+  .roll { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .roll > span { display: inline-block; }
+  .roll > span.out { position: absolute; left: 0; top: 0; }
+
+  /* Intro */
+  .ui { opacity: 0; transform: translateY(14px); transition: opacity 0.9s var(--ease-expo), transform 0.9s var(--ease-expo); }
+  .ready .ui { opacity: 1; transform: none; }
+  .ready .ui.d1 { transition-delay: 0.2s; }
+  .ready .ui.d2 { transition-delay: 0.35s; }
+
+  /* Custom cursor */
+  .cursor {
+    position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none;
+    width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgb(255 255 255 / 0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(255 255 255 / 0.5);
+    font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    opacity: 0; transition: opacity 0.3s var(--ease-soft);
+  }
+  .cursor.show { opacity: 1; }
+  .cursor .arrows { display: flex; align-items: center; gap: 8px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Fallback when WebGL is unavailable */
+  .fallback { position: absolute; inset: var(--frame); z-index: 0; overflow: hidden; border-radius: 18px; display: none; }
+  .fallback img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s var(--ease-soft); }
+  .fallback img.on { opacity: 1; }
+  .no-gl .fallback { display: block; }
+
+  @media (max-width: 900px) {
+    :root { --frame: 10px; }
+    .nav a:not(.pill) { display: none; }
+    .bottom { grid-template-columns: 1fr auto; gap: 18px; padding-bottom: 22px; }
+    .hero-copy { grid-column: 1 / -1; }
+    .lead { display: none; }
+    .hint { display: none; }
+  }
+  @media (hover: none) { .cursor { display: none; } .hero.is-grab { cursor: auto; } }
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured buildings">
+  <div class="backdrop" id="backdrop"></div>
+  <canvas class="stage" id="stage" aria-hidden="true"></canvas>
+  <div class="fallback" id="fallback"></div>
+
+  <header class="top ui">
+    <img src="/brand/blanco-12.png" alt="The Jay Group" />
+    <nav class="nav" aria-label="Main">
+      <a href="#" aria-current="page">Home</a>
+      <a href="#">Portfolio</a>
+      <a href="#">Residents</a>
+      <a href="#">Retail</a>
+      <a href="#">Brokers</a>
+      <a class="pill" href="#">Find a home</a>
+    </nav>
+  </header>
+
+  <div class="bottom">
+    <div class="hero-copy ui d1">
+      <h1><span class="anton">Built</span> <em>for</em><br /><em>New</em> <span class="anton">York.</span></h1>
+      <p class="lead">Residential and mixed-use buildings across Brooklyn and Manhattan, developed and managed by The Jay Group.</p>
+    </div>
+    <div class="segs ui d2" id="segs" role="tablist" aria-label="Choose a building"></div>
+    <div class="side ui d2">
+      <span class="hint"><span class="line"></span>Drag to explore</span>
+      <span class="count"><span class="roll" id="cnt"><span>01</span></span><span class="sep">/</span><span id="tot">04</span></span>
+    </div>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="arrows"><span>←</span><span>Drag</span><span>→</span></span></div>
+  <div class="grain"></div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</section>
+
+<script>
+(() => {
+  /* ── Slides (photos in /public/images/hero) ───────────────── */
+  const SLIDES = [
+    { name: "Inwood",        full: "Inwood Living",        src: "/images/hero/inwood.jpeg" },
+    { name: "1889 Atlantic", full: "1889 Atlantic Avenue", src: "/images/hero/1889-atlantic.jpeg" },
+    { name: "The Fleet",     full: "The Fleet Brooklyn",   src: "/images/hero/thefleet.jpeg" },
+    { name: "99 Fleet",      full: "99 Fleet Place",       src: "/images/hero/99fleet.jpeg" },
+  ];
+  const N = SLIDES.length;
+  const AUTOPLAY_MS = 6500;
+  const TITLE_FONT = '"Archivo"';
+
+  const hero = document.getElementById("hero");
+  const canvas = document.getElementById("stage");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wrap = (x, n) => ((x % n) + n) % n;
+  const wrapOffset = (x) => wrap(x + N / 2, N) - N / 2;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const easeExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
+  /* ── DOM ──────────────────────────────────────────────────── */
+  const backdrop = document.getElementById("backdrop");
+  const bds = SLIDES.map((s) => { const d = document.createElement("div"); d.style.backgroundImage = `url("${s.src}")`; backdrop.append(d); return d; });
+
+  const segsEl = document.getElementById("segs");
+  const segs = SLIDES.map((s, i) => {
+    const b = document.createElement("button");
+    b.className = "seg"; b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-label", s.full);
+    b.innerHTML = `<span>${String(i + 1).padStart(2, "0")}</span><i><b></b></i>`;
+    b.addEventListener("click", () => { goTo(i); restartAutoplay(); });
+    segsEl.append(b);
+    return { b, bar: b.querySelector("b") };
+  });
+  document.getElementById("tot").textContent = String(N).padStart(2, "0");
+
+  function roll(el, text, dir) {
+    const cur = el.lastElementChild;
+    if (cur && cur.textContent === text) return;
+    const next = document.createElement("span");
+    next.textContent = text; el.append(next);
+    if (!cur || reduce) { if (cur) cur.remove(); return; }
+    cur.classList.add("out");
+    const d = dir >= 0 ? 1 : -1;
+    const opt = { duration: 750, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" };
+    cur.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: `translateY(${-105 * d}%)`, opacity: 0 }], opt).onfinish = () => cur.remove();
+    next.animate([{ transform: `translateY(${105 * d}%)`, opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { ...opt, delay: 60 });
+  }
+  const cntEl = document.getElementById("cnt"), liveEl = document.getElementById("live");
+  let shown = -1;
+  function showActive(i, dir) {
+    if (i === shown) return;
+    shown = i;
+    roll(cntEl, String(i + 1).padStart(2, "0"), dir);
+    liveEl.textContent = SLIDES[i].full;
+    segs.forEach((g, k) => { g.b.classList.toggle("on", k === i); g.b.setAttribute("aria-selected", k === i); if (k !== i) g.bar.style.transform = "scaleX(0)"; });
+  }
+
+  /* ── Motion state & input ─────────────────────────────────── */
+  let target = 0, pos = 0, prevPos = 0, vel = 0;
+  const introStart = performance.now();
+  const INTRO_MS = reduce ? 1 : 1900;
+
+  function goTo(i) {
+    const cur = wrap(Math.round(target), N);
+    let d = i - cur;
+    if (d > N / 2) d -= N;
+    if (d < -N / 2) d += N;
+    target = Math.round(target) + d;
+  }
+  function step(d) { target = Math.round(target) + d; }
+
+  let autoT0 = performance.now();
+  function restartAutoplay() { autoT0 = performance.now(); }
+
+  let rect = { cx: 0, cy: 0, hw: 200, hh: 200 };
+  let dragging = false, dragX = 0, dragTarget0 = 0, lastMoveX = 0, lastMoveT = 0, flick = 0;
+  hero.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a,button")) return;
+    dragging = true;
+    dragX = lastMoveX = e.clientX; dragTarget0 = target; lastMoveT = performance.now(); flick = 0;
+    hero.setPointerCapture(e.pointerId);
+  });
+  hero.addEventListener("pointermove", (e) => {
+    cursorTarget.x = e.clientX; cursorTarget.y = e.clientY;
+    if (!dragging) return;
+    target = dragTarget0 - (e.clientX - dragX) / Math.max(320, rect.hw * 1.4);
+    const now = performance.now();
+    flick = (e.clientX - lastMoveX) / Math.max(1, now - lastMoveT);
+    lastMoveX = e.clientX; lastMoveT = now;
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    // A quick flick always advances one building in its direction; a slow release snaps to the nearest
+    if (Math.abs(flick) > 0.45) target = flick < 0 ? Math.floor(target) + 1 : Math.ceil(target) - 1;
+    else target = Math.round(target);
+    restartAutoplay();
+  };
+  hero.addEventListener("pointerup", endDrag);
+  hero.addEventListener("pointercancel", endDrag);
+
+  let wheelTimer = 0;
+  hero.addEventListener("wheel", (e) => {
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+    if (!d) return;
+    e.preventDefault();
+    target += d / 900;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { target = Math.round(target); restartAutoplay(); }, 140);
+  }, { passive: false });
+
+  hero.tabIndex = 0;
+  hero.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { step(1); restartAutoplay(); }
+    if (e.key === "ArrowLeft") { step(-1); restartAutoplay(); }
+  });
+
+  const cursor = document.getElementById("cursor");
+  const cursorTarget = { x: -200, y: -200 }, cursorPos = { x: -200, y: -200 };
+  let pointerInside = false;
+  hero.addEventListener("pointerenter", () => (pointerInside = true));
+  hero.addEventListener("pointerleave", () => (pointerInside = false));
+
+  /* ── Sky mask: which pixels of each photo are open sky ───────
+     Flood-fills from the top edge through sky-coloured pixels, so the
+     building (and the windows inside it) stays in front of the title. */
+  function skyMask(img) {
+    const w = 360, h = Math.round(360 * img.naturalHeight / img.naturalWidth);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data;
+    const skyLike = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const r = d[i * 4] / 255, g = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255;
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const blue = b - r;
+      // blue sky, pale haze near the horizon, or bright white cloud
+      skyLike[i] = (blue > 0.12 && b > 0.42) || (blue > 0.05 && lum > 0.62) || (lum > 0.86 && blue > -0.02) ? 1 : 0;
+    }
+    const sky = new Uint8Array(w * h);
+    const stack = [];
+    for (let px = 0; px < w; px++) if (skyLike[px]) { sky[px] = 1; stack.push(px); }
+    const diff = (a, b) => Math.abs(d[a * 4] - d[b * 4]) + Math.abs(d[a * 4 + 1] - d[b * 4 + 1]) + Math.abs(d[a * 4 + 2] - d[b * 4 + 2]);
+    while (stack.length) {
+      const p = stack.pop(), px = p % w, py = (p / w) | 0;
+      const ns = [px > 0 ? p - 1 : -1, px < w - 1 ? p + 1 : -1, py > 0 ? p - w : -1, py < h - 1 ? p + w : -1];
+      for (const n of ns) if (n >= 0 && !sky[n] && skyLike[n] && diff(p, n) < 42) { sky[n] = 1; stack.push(n); }
+    }
+    // Soften the edge by one pixel
+    const out = x.createImageData(w, h);
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+      let s = 0, n = 0;
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+        const qx = px + ox, qy = py + oy;
+        if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
+        s += sky[qy * w + qx]; n++;
+      }
+      const v = Math.round((s / n) * 255), o = (py * w + px) * 4;
+      out.data[o] = out.data[o + 1] = out.data[o + 2] = v; out.data[o + 3] = 255;
+    }
+    x.putImageData(out, 0, 0);
+    return c;
+  }
+
+  /* ── WebGL stage ──────────────────────────────────────────── */
+  const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: true, alpha: true });
+  const uni = {};
+  const photoTex = [], layerTex = [];
+  const state = SLIDES.map(() => ({ img: null, mask: null, loadedAt: 0, layerKey: "" }));
+
+  const VERT = `attribute vec2 p; varying vec2 vUv; void main(){ vUv = p*0.5+0.5; gl_Position = vec4(p,0.,1.); }`;
+  const FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform vec2 uRes;
+uniform vec4 uRect;      // cx, cy, halfW, halfH (device px, y down)
+uniform float uRadius;
+uniform float uPos;
+uniform float uVel;
+uniform float uReveal;   // 0..1 intro
+uniform vec4 uAsp;
+uniform vec4 uReady;
+uniform sampler2D p0; uniform sampler2D p1; uniform sampler2D p2; uniform sampler2D p3;   // photos
+uniform sampler2D l0; uniform sampler2D l1; uniform sampler2D l2; uniform sampler2D l3;   // R: title fill, B: title outline (card space)  G: sky mask (photo space)
+
+vec3 night = vec3(0.078, 0.114, 0.192);
+
+float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q,0.)) + min(max(q.x,q.y),0.) - r; }
+float aspOf(int i){ if(i==0) return uAsp.x; if(i==1) return uAsp.y; if(i==2) return uAsp.z; return uAsp.w; }
+float readyOf(int i){ if(i==0) return uReady.x; if(i==1) return uReady.y; if(i==2) return uReady.z; return uReady.w; }
+vec3 photo(int i, vec2 uv){ if(i==0) return texture2D(p0,uv).rgb; if(i==1) return texture2D(p1,uv).rgb; if(i==2) return texture2D(p2,uv).rgb; return texture2D(p3,uv).rgb; }
+vec4 layer(int i, vec2 uv){ if(i==0) return texture2D(l0,uv); if(i==1) return texture2D(l1,uv); if(i==2) return texture2D(l2,uv); return texture2D(l3,uv); }
+
+// Strip coordinate x: 1 unit = one card width. y: 0..1 down the card.
+vec3 strip(float x, float y, float winAsp){
+  float fi = floor(x);
+  int i = int(mod(fi, 4.0));
+  float lx = x - fi;
+  float par = fi - uPos;                  // -1..1 while a building passes through
+  float s = 1.12;                         // overscan for the inner parallax
+  float ia = aspOf(i);
+  vec2 range = (ia > winAsp ? vec2(winAsp/ia, 1.0) : vec2(1.0, ia/winAsp)) / s;
+  vec2 uv = vec2(0.5 + (lx - 0.5) * range.x + par * 0.05 * range.x * s,
+                 0.5 + (y - 0.5) * range.y);
+  uv = clamp(uv, 0.001, 0.999);
+  vec3 c = photo(i, uv);
+
+  // Title sits "behind" the building: solid white over open sky; where the building
+  // passes in front it turns into a frosted outline, so the name always stays readable.
+  // It rides with the card (not the photo), so the rooftops slide across the letters.
+  float sky = layer(i, uv).g;
+  float rise = abs(par) * 0.28 + (1.0 - uReveal) * 0.32;   // letters sink behind the roofs as a building leaves
+  vec2 tuv = vec2(lx, y + rise);
+  vec4 tl = tuv.y < 1.0 ? layer(i, tuv) : vec4(0.0);
+  float fill = tl.r, outline = tl.b;
+  float shade = tl.a;
+  c *= 1.0 - shade * mix(0.34, 0.16, sky);                           // soft shadow: lifts the letters off the photo
+  float behind = clamp(outline * 0.9 + fill * 0.42, 0.0, 1.0);       // frosted letter over the facade
+  c = mix(c, vec3(1.0), mix(behind, fill * 0.98, sky));
+
+  c = mix(night, c, readyOf(i));
+  float edge = min(lx, 1.0 - lx);                          // thin night mullion between buildings
+  c = mix(night, c, smoothstep(0.0, 0.004, edge));
+  return c;
+}
+
+void main(){
+  vec2 frag = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
+  vec2 hw = uRect.zw;
+  vec2 p = frag - uRect.xy;
+  float v = clamp(uVel, -1.0, 1.0);
+  float av = abs(v);
+
+  // The card bends like a lens while moving
+  vec2 q = p / hw;
+  vec2 pp = p;
+  pp.y /= (1.0 - av * 0.09 * (1.0 - q.x * q.x));
+  float d = sdBox(pp, hw, uRadius);
+
+  float sd = sdBox(p - vec2(0.0, hw.y * 0.05), hw * vec2(0.95, 0.96), uRadius);
+  float shadow = (1.0 - smoothstep(-hw.y*0.08, hw.y*0.3, sd)) * 0.5;
+
+  vec2 uv = pp / (2.0 * hw) + 0.5;
+  float winAsp = hw.x / hw.y;
+
+  // Facade bays: vertical columns that drift apart with speed
+  float COLS = 6.0;
+  float col = floor(clamp(uv.x, 0.0, 0.9999) * COLS);
+  float cc = (col - (COLS - 1.0) * 0.5) / COLS;
+  float lag = (v * 0.42 * cc * cc * sign(cc) + v * 0.06 * cc) * smoothstep(0.0, 0.05, av);
+  float sy = uv.y + av * 0.025 * sin(col * 2.1 + 0.7);
+
+  // Intro: bays rise into place one after another
+  float colT = clamp(uReveal * 1.9 - col / COLS * 0.9, 0.0, 1.0);
+  sy += (1.0 - (1.0 - pow(2.0, -10.0 * colT))) * 0.35;
+  float colVisible = smoothstep(0.0, 0.25, colT);
+
+  vec2 c = vec2(uv.x, sy) - 0.5;
+  c *= 1.0 - av * 0.2 * dot(c, c);
+  vec2 suv = c + 0.5;
+
+  float x = suv.x + uPos + lag;
+  float split = v * 0.007;
+  vec3 col3;
+  col3.r = strip(x + split, suv.y, winAsp).r;
+  col3.g = strip(x, suv.y, winAsp).g;
+  col3.b = strip(x - split, suv.y, winAsp).b;
+
+  float fx = fract(uv.x * COLS);
+  float gap = smoothstep(0.0, 0.004 + av * 0.02, min(fx, 1.0 - fx));
+  col3 = mix(night, col3, mix(1.0, gap, smoothstep(0.06, 0.4, av)));
+  col3 = mix(night, col3, colVisible);
+
+  // Legibility for the header and the bottom copy
+  col3 *= 1.0 - smoothstep(0.14, 0.0, uv.y) * 0.22;
+  col3 *= 1.0 - smoothstep(0.6, 1.0, uv.y) * 0.55;
+  col3 += vec3(0.06) * smoothstep(0.08, 0.0, abs(uv.x - 0.5 - v * 0.35)) * av;
+
+  float inside = 1.0 - smoothstep(-0.75, 0.75, d);
+  gl_FragColor = vec4(col3 * inside, inside + shadow * (1.0 - inside) * uReveal);
+}`;
+
+  function newTex(unit) {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 29, 49, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  function upload(unit, tex, source) {
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  }
+
+  function initGL() {
+    if (!gl || gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) < 8) return false;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; };
+    const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return false;
+    const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return false; }
+    gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ["uRes", "uRect", "uRadius", "uPos", "uVel", "uReveal", "uAsp", "uReady"].forEach((n) => (uni[n] = gl.getUniformLocation(prog, n)));
+    SLIDES.forEach((s, i) => {
+      photoTex[i] = newTex(i);       gl.uniform1i(gl.getUniformLocation(prog, "p" + i), i);
+      layerTex[i] = newTex(4 + i);   gl.uniform1i(gl.getUniformLocation(prog, "l" + i), 4 + i);
+      // empty layer = no title, no sky
+      upload(4 + i, layerTex[i], new ImageData(new Uint8ClampedArray([0, 0, 0, 0]), 1, 1));
+    });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
+  }
+  const hasGL = initGL();
+
+  // Load photos
+  SLIDES.forEach((s, i) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      s.aspect = img.naturalWidth / img.naturalHeight;
+      state[i].img = img;
+      state[i].mask = skyMask(img);
+      if (hasGL) upload(i, photoTex[i], img);
+      state[i].loadedAt = performance.now();
+      buildLayer(i);
+    };
+    img.src = s.src;
+  });
+  if (!hasGL) {
+    hero.classList.add("no-gl");
+    const fb = document.getElementById("fallback");
+    SLIDES.forEach((s) => { const im = new Image(); im.src = s.src; im.alt = ""; fb.append(im); });
+  }
+
+  /* Title + sky layer per building: R = title in card space, G = sky mask in photo space */
+  let fontsReady = false;
+  (document.fonts ? Promise.all([document.fonts.load(`900 100px ${TITLE_FONT}`), document.fonts.ready]) : Promise.resolve())
+    .then(() => { fontsReady = true; SLIDES.forEach((_, i) => buildLayer(i)); });
+
+  function buildLayer(i) {
+    if (!hasGL || !fontsReady || !state[i].mask || !W) return;
+    const cardW = (W - 2 * FRAME) * DPR, cardH = (H - 2 * FRAME) * DPR;
+    const sc = Math.min(1, 2048 / Math.max(cardW, cardH));
+    const w = Math.max(2, Math.round(cardW * sc)), h = Math.max(2, Math.round(cardH * sc));
+    const key = `${w}x${h}`;
+    if (state[i].layerKey === key) return;
+    state[i].layerKey = key;
+
+    // Title
+    const tc = document.createElement("canvas"); tc.width = w; tc.height = h;
+    const t = tc.getContext("2d", { willReadFrequently: true });
+    t.fillStyle = "#000"; t.fillRect(0, 0, w, h);
+    t.fillStyle = "#f00";
+    if ("fontStretch" in t) t.fontStretch = "ultra-expanded";
+    const label = SLIDES[i].name.toUpperCase();
+    // One size for every building: the one that fits the longest name ("1889 ATLANTIC")
+    t.font = `900 100px ${TITLE_FONT}, "Arial Black", sans-serif`;
+    if ("letterSpacing" in t) t.letterSpacing = "-1px";
+    const widest = Math.max(...SLIDES.map((sl) => t.measureText(sl.name.toUpperCase()).width));
+    const sidePad = w * (w < h ? 0.05 : 0.05);
+    const size = Math.min(100 * (w - sidePad * 2) / widest, h * (w < h ? 0.12 : 0.2));
+    t.font = `900 ${size}px ${TITLE_FONT}, "Arial Black", sans-serif`;
+    if ("letterSpacing" in t) t.letterSpacing = `${(-0.01 * size).toFixed(2)}px`;
+    const m = t.measureText(label);
+    const asc = m.actualBoundingBoxAscent || size * 0.72;
+    const topY = Math.max(h * 0.1, 92 * DPR * sc);          // clear of the header
+    t.textBaseline = "alphabetic";
+    t.fillText(label, (w - m.width) / 2, topY + asc);
+    // Outline in the blue channel: shown where the building passes in front of the letters
+    t.globalCompositeOperation = "lighter";
+    t.strokeStyle = "#00f";
+    t.lineJoin = "round";
+    t.lineWidth = Math.max(1.5, size * 0.011);
+    t.strokeText(label, (w - m.width) / 2, topY + asc);
+    t.globalCompositeOperation = "source-over";
+    const td = t.getImageData(0, 0, w, h);
+
+    // Soft shadow under the letters, so they never dissolve into a pale sky or a bright facade
+    const sc2 = document.createElement("canvas"); sc2.width = w; sc2.height = h;
+    const sx = sc2.getContext("2d", { willReadFrequently: true });
+    sx.fillStyle = "#000"; sx.fillRect(0, 0, w, h);
+    sx.filter = `blur(${Math.round(size * 0.09)}px)`;
+    sx.font = t.font;
+    if ("fontStretch" in sx) sx.fontStretch = t.fontStretch;   // match the title exactly
+    if ("letterSpacing" in sx) sx.letterSpacing = t.letterSpacing;
+    sx.fillStyle = "#fff";
+    sx.fillText(label, (w - m.width) / 2, topY + asc + size * 0.04);
+    const sd = sx.getImageData(0, 0, w, h).data;
+
+    // Sky mask stretched to the same canvas (sampled with photo UVs in the shader)
+    const mc = document.createElement("canvas"); mc.width = w; mc.height = h;
+    const mx = mc.getContext("2d", { willReadFrequently: true });
+    mx.imageSmoothingQuality = "high";
+    mx.drawImage(state[i].mask, 0, 0, w, h);
+    const md = mx.getImageData(0, 0, w, h).data;
+
+    const out = new ImageData(w, h);
+    for (let k = 0; k < w * h; k++) {
+      out.data[k * 4] = td.data[k * 4];
+      out.data[k * 4 + 1] = md[k * 4];
+      out.data[k * 4 + 2] = td.data[k * 4 + 2];
+      out.data[k * 4 + 3] = sd[k * 4];
+    }
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    upload(4 + i, layerTex[i], out);
+  }
+
+  /* ── Layout ───────────────────────────────────────────────── */
+  let W = 0, H = 0, DPR = 1, FRAME = 14, resizeTimer = 0;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = hero.clientWidth; H = hero.clientHeight;
+    FRAME = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--frame")) || 14;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => SLIDES.forEach((_, i) => buildLayer(i)), 120);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function cardRect(speed, intro) {
+    const hw = (W - 2 * FRAME) / 2, hh = (H - 2 * FRAME) / 2;
+    const k = 1 - 0.06 * Math.min(1, speed);                 // the card recedes while moving
+    const iw = 0.01 + 0.99 * easeExpo(clamp((intro - 0.05) / 0.75, 0, 1)); // opens from a slit of light
+    const ih = 0.6 + 0.4 * easeExpo(clamp(intro / 0.6, 0, 1));
+    return { cx: W / 2, cy: H / 2, hw: hw * k * iw, hh: hh * k * ih };
+  }
+
+  /* ── Frame loop ───────────────────────────────────────────── */
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(64, now - last) / 16.667; last = now;
+    const intro = clamp((now - introStart) / INTRO_MS, 0, 1);
+    if (intro > 0.45 && !hero.classList.contains("ready")) hero.classList.add("ready");
+
+    const allLoaded = state.every((s) => s.loadedAt);
+    if (!reduce && !dragging && intro >= 1 && allLoaded && document.visibilityState === "visible") {
+      const t = (now - autoT0) / AUTOPLAY_MS;
+      segs[wrap(Math.round(target), N)].bar.style.transform = `scaleX(${clamp(t, 0, 1)})`;
+      if (t >= 1) { step(1); autoT0 = now; }
+    }
+
+    const ease = reduce ? 1 : 1 - Math.pow(1 - 0.07, dt);
+    pos += (target - pos) * ease;
+    if (Math.abs(target - pos) < 0.0004) pos = target;
+    const dp = (pos - prevPos) / Math.max(dt, 0.001);
+    prevPos = pos;
+    vel += ((reduce ? 0 : clamp(dp * 11, -1, 1)) - vel) * Math.min(1, 0.22 * dt);
+    if (pos === target && Math.abs(vel) < 0.004) vel = 0;   // settle completely at rest
+    const speed = Math.abs(vel);
+
+    rect = cardRect(speed, intro);
+    const active = wrap(Math.round(pos), N);
+    if (intro > 0.3) showActive(active, Math.sign(target - pos) || 1);
+    bds.forEach((d, i) => { d.style.opacity = Math.max(0, 1 - Math.abs(wrapOffset(i - pos))).toFixed(3); });
+
+    // Cursor
+    cursorPos.x += (cursorTarget.x - cursorPos.x) * Math.min(1, 0.2 * dt);
+    cursorPos.y += (cursorTarget.y - cursorPos.y) * Math.min(1, 0.2 * dt);
+    const hr = hero.getBoundingClientRect();
+    const overUi = document.elementFromPoint(cursorTarget.x, cursorTarget.y)?.closest("a,button");
+    const showCursor = (pointerInside && !overUi) || dragging;
+    cursor.classList.toggle("show", showCursor);
+    hero.classList.toggle("is-grab", showCursor);
+    const sx = 1 + speed * 0.5, sy = 1 - speed * 0.2, press = dragging ? 0.82 : 1;
+    cursor.style.transform = `translate3d(${(cursorPos.x - hr.left).toFixed(1)}px, ${(cursorPos.y - hr.top).toFixed(1)}px, 0) scale(${press * sx}, ${press * sy})`;
+
+    if (hasGL) {
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(uni.uRes, canvas.width, canvas.height);
+      gl.uniform4f(uni.uRect, rect.cx * DPR, rect.cy * DPR, rect.hw * DPR, rect.hh * DPR);
+      gl.uniform1f(uni.uRadius, 18 * DPR);
+      gl.uniform1f(uni.uPos, pos);
+      gl.uniform1f(uni.uVel, vel);
+      gl.uniform1f(uni.uReveal, reduce ? 1 : clamp((intro - 0.15) / 0.85, 0, 1));
+      gl.uniform4f(uni.uAsp, ...SLIDES.map((s) => s.aspect || 16 / 9));
+      gl.uniform4f(uni.uReady, ...state.map((s) => (s.loadedAt ? clamp((now - s.loadedAt) / 500, 0, 1) : 0)));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    } else {
+      [...document.getElementById("fallback").children].forEach((im, i) => im.classList.toggle("on", i === active));
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") restartAutoplay(); });
+})();
+</script>
+</body>
+</html>
