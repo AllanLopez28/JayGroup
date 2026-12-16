@@ -41,7 +41,7 @@ function LocationDetails({ stop, visible }: { stop: number; visible: boolean }) 
         {active ? <><b>{numbered(stop)}</b> / {total} · {active.neighborhood}</> :
           overview ? "Manhattan and Brooklyn" : "Inwood to Flatbush"}
       </p>
-      <h3 className={styles.nn}>{active?.name ?? (overview ? `${total} buildings` : "The full portfolio")}</h3>
+      <h3 className={styles.nn} data-overview={overview || undefined}>{active?.name ?? (overview ? `${total} buildings` : "The full portfolio")}</h3>
       <p className={styles.na}>
         {active?.address ?? (overview
           ? "Select a building on the map, use the arrows or swipe to explore."

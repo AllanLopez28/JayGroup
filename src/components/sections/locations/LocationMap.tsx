@@ -94,7 +94,6 @@ export function LocationMap({ stop, goTo }: { stop: number; goTo: (stop: number)
               className={styles.bld}
               style={{ left: x, top: y, "--S": `${floorHeight}px`, "--footprint": `${opening ? 18 : width}px` } as CSSProperties}
             >
-              <div className={styles.ring} />
               <div className={styles.shade} />
               {opening ? (
                 <>
@@ -118,7 +117,6 @@ export function LocationMap({ stop, goTo }: { stop: number; goTo: (stop: number)
             aria-label={`${index + 1}. ${name}`}
             aria-current={index === stop - 1 || undefined}
             onClick={() => goTo(index + 1)}
-            style={{ "--i": index } as CSSProperties}
           >
             {index + 1}
           </button>
