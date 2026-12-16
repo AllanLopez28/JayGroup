@@ -8,9 +8,6 @@ import styles from "./Commercial.module.css";
 
 export function SpaceCard({ building, space }: { building: CommercialBuilding; space: CommercialSpace }) {
   const photo = spaceCardPhoto(building, space);
-  const caption = space.cardPhoto || space.photos?.length
-    ? space.name
-    : `${building.name} · ${photo.caption.toLowerCase()}`;
   const reference = space.sf === null && space.cardSizeReference
     ? building.spaces.find((candidate) => candidate.slug === space.cardSizeReference && candidate.sf !== null)
     : undefined;
@@ -24,9 +21,8 @@ export function SpaceCard({ building, space }: { building: CommercialBuilding; s
           alt={photo.alt}
           fill
           sizes="(max-width: 640px) 84vw, (max-width: 1000px) 340px, 360px"
-          style={photo.contain ? { objectFit: "contain", padding: "16px 16px 48px" } : space.cardPhotoPosition ? { objectPosition: space.cardPhotoPosition } : undefined}
+          style={photo.contain ? { objectFit: "contain", padding: "16px" } : space.cardPhotoPosition ? { objectPosition: space.cardPhotoPosition } : undefined}
         />
-        <figcaption>{caption}</figcaption>
       </figure>
       <div className={styles.cardCopy}>
         <h3 id={`space-${building.slug}-${space.slug}`}>{space.name}</h3>

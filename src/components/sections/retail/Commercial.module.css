@@ -88,60 +88,15 @@
 /* shared mono labels */
 .neighborhood,
 .position,
-.statusPill,
 .facts dt,
 .buildingStats dt,
 .bannerStats dt,
-.moreHeader p,
-.cardPhoto figcaption,
-.tileCaption,
-.photoControls > span {
+.moreHeader p {
   font-family: var(--commercial-mono);
   font-size: 10.5px;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-
-/* pill-shaped labels over photos */
-.cardPhoto figcaption,
-.tileCaption {
-  position: absolute;
-  max-width: calc(100% - 24px);
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / .92);
-  color: var(--ink);
-  font-size: 10px;
-  line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ===== status pill (always text + dot) ===== */
-.statusPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  padding: 5px 11px 5px 9px;
-  border-radius: 999px;
-  font-size: 10px;
-  color: var(--status, var(--muted));
-  background: var(--status-bg, #e9ebef);
-}
-
-.statusPill::before {
-  content: "";
-  flex: 0 0 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.statusPill[data-status="available"] { --status: #2f7d4f; --status-bg: #e6f2ea; }
-.statusPill[data-status="leased"] { --status: var(--ink); --status-bg: #f4f4f4; }
-.statusPill[data-status="development"] { --status: var(--color-brass-dark); --status-bg: #a08965; }
 
 /* ===== round buttons ===== */
 .navArrow,
@@ -261,7 +216,6 @@
   line-height: 0;
   letter-spacing: -.01em;
 }
-
 
 /* plain copy, no italic accent */
 .bannerBody {
@@ -596,8 +550,6 @@
   transition: transform .7s var(--motion);
 }
 
-.cardPhoto figcaption { left: 12px; bottom: 12px; }
-
 .cardCopy {
   display: flex;
   flex-direction: column;
@@ -726,7 +678,6 @@
   background: #fff;
 }
 
-
 .back {
   display: inline-flex;
   align-items: center;
@@ -764,10 +715,8 @@
 .detailText > :nth-child(7) { --step: 6; }
 .detailText > :nth-child(8) { --step: 7; }
 
-.detailStatus { margin-top: 0; }
-
 .detailTitle {
-  margin-top: 18px;
+  margin-top: 0;
   font-size: clamp(46px, 5.6vw, 92px);
   line-height: .98;
   letter-spacing: -.04em;
@@ -874,8 +823,6 @@
   animation: settle 1.4s var(--motion) calc(var(--order, 0) * 80ms) backwards;
 }
 
-.tileCaption { left: 12px; bottom: 12px; }
-
 .more { margin-top: clamp(56px, 7vw, 96px); }
 
 .moreHeader {
@@ -917,8 +864,7 @@
 }
 
 .miniPhoto img { object-fit: cover; }
-.mini .statusPill { padding: 3px 9px 3px 7px; font-size: 9px; }
-.mini strong { display: block; margin-top: 8px; font-size: 16px; font-weight: 500; line-height: 1.25; }
+.mini strong { display: block; font-size: 16px; font-weight: 500; line-height: 1.25; }
 .mini small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
 
 /* ----- lightbox ----- */
@@ -960,7 +906,6 @@
   text-align: center;
 }
 
-.photoControls > span { color: #ffffff; font-size: 11px; }
 .photoControls .navArrow { background: transparent; color: #fff; border-color: rgb(255 255 255 / .3); }
 
 /* ===== keyframes ===== */
@@ -1037,7 +982,6 @@
   .back span { display: none; }
   .positionBuilding { display: none; }
   .moreHeader { flex-direction: column; gap: 6px; }
-  .tileCaption, .cardPhoto figcaption { font-size: 9px; }
 }
 
 /* ===== reduced motion: no movement, scale or reveal; short fades only ===== */

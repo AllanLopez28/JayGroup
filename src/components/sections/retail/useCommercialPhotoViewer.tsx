@@ -64,7 +64,7 @@ export function useCommercialPhotoViewer() {
             </div>
             <figcaption className={styles.photoControls} aria-live="polite">
               {selected.photos.length > 1 && <button type="button" className={`${styles.navArrow} ${styles.reverse}`} onClick={() => stepPhoto(-1)} aria-label="Previous photo"><ArrowIcon /></button>}
-              <span>{selected.title} · {photo.caption}</span>
+              <span className="sr-only">{selected.title} · {photo.caption}</span>
               {selected.photos.length > 1 && <button type="button" className={styles.navArrow} onClick={() => stepPhoto(1)} aria-label="Next photo"><ArrowIcon /></button>}
             </figcaption>
           </figure>

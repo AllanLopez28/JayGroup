@@ -49,9 +49,6 @@ export function SpaceDetail({ building, space, overlay = false }: {
       <div className={styles.detailBody} key={`${building.slug}/${space.slug}`}>
         <div className={styles.detailGrid}>
           <div className={styles.detailText}>
-            <p className={styles.detailStatus}>
-              <span className={styles.statusPill} data-status={space.status}>{spaceStatusLabel[space.status]} · {space.use}</span>
-            </p>
             <Title className={styles.detailTitle} id="commercial-detail-title">
               {space.titleLead} <em>{space.titleAccent}</em>
             </Title>
@@ -88,7 +85,7 @@ export function SpaceDetail({ building, space, overlay = false }: {
                         <Image src={photo.src} alt="" fill sizes="96px" style={item.cardPhotoPosition ? { objectPosition: item.cardPhotoPosition } : undefined} />
                       </span>
                       <span>
-                        <span className={styles.statusPill} data-status={item.status}>{spaceStatusLabel[item.status]}</span>
+                        <span className="sr-only">{spaceStatusLabel[item.status]}</span>
                         <strong>{item.name}</strong>
                         <small>{item.use}{item.sf !== null && ` · ${formatSf({ value: item.sf, approx: item.sfApprox })} SF`}</small>
                       </span>
