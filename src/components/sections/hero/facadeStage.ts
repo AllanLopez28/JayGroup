@@ -204,7 +204,8 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
   let W = 0,
     H = 0,
     DPR = 1,
-    headerHeight = 0;
+    headerHeight = 0,
+    drawTitle = true; // false on phones: the name is plain HTML text there
   const state = SLIDES.map(() => ({
     mask: null as HTMLCanvasElement | null,
     layerKey: "",
@@ -233,7 +234,7 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     const sc = Math.min(1, 2048 / Math.max(cardW, cardH));
     const w = Math.max(2, Math.round(cardW * sc)),
       h = Math.max(2, Math.round(cardH * sc));
-    const key = `${w}x${h}-${headerHeight}`;
+    const key = `${w}x${h}-${headerHeight}-${drawTitle}`;
     if (state[i].layerKey === key) return;
     state[i].layerKey = key;
 
@@ -246,7 +247,7 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     t.fillRect(0, 0, w, h);
     t.fillStyle = "#f00";
 
-    const label = SLIDES[i].name.toUpperCase();
+    const label = drawTitle ? SLIDES[i].name.toUpperCase() : "";
     // One size for every building: the one that fits the longest name ("1889 ATLANTIC")
     t.font = `900 100px ${TITLE_FONT}, "Arial Black", sans-serif`;
     if ("letterSpacing" in t) t.letterSpacing = "-1px";
@@ -369,6 +370,9 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     resize,
     draw,
     buildLayer,
+    setDrawTitle(v: boolean) {
+      drawTitle = v;
+    },
     load(i: number, img: HTMLImageElement) {
       state[i].aspect = img.naturalWidth / img.naturalHeight;
       state[i].mask = skyMask(img);

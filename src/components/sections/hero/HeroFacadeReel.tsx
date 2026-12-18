@@ -26,6 +26,12 @@ export function HeroFacadeReel({ children }: { children: ReactNode }) {
       </div>
       <canvas className={styles.stage} aria-hidden="true" />
       <div className={styles.fallback} data-fallback aria-hidden="true" />
+      {/* Plain-text building name for phones (and the no-WebGL fallback) */}
+      <div className={styles.title} data-title aria-hidden="true">
+        {facadeSlides.map((s) => (
+          <span key={s.buildingId}>{s.name}</span>
+        ))}
+      </div>
       <div className={styles.copy}>{children}</div>
       <div className={styles.cursor} data-cursor aria-hidden="true">
         <span className={styles.arrows}>

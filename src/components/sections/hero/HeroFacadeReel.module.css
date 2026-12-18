@@ -155,6 +155,37 @@ canvas.stage {
   display: block;
 }
 
+/* Plain-text building name: used on phones / touch devices and when WebGL is off */
+.title {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  right: var(--pad);
+  top: var(--title-top, 120px);
+  display: none;
+  pointer-events: none;
+}
+.hero[data-html-title] .title {
+  display: grid;
+}
+.title span {
+  grid-area: 1 / 1;
+  text-align: center;
+  font-family: var(--font-archivo), "Arial Black", sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  font-size: clamp(30px, 9.5vw, 64px);
+  color: #fff;
+  text-shadow:
+    0 2px 18px rgb(20 29 49 / 0.45),
+    0 1px 3px rgb(20 29 49 / 0.35);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
 @media (max-width: 900px) {
   .copy {
     bottom: calc(32px + env(safe-area-inset-bottom, 0px));

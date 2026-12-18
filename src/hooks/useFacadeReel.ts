@@ -32,6 +32,9 @@ function mount(hero: HTMLElement) {
   const fallback = hero.querySelector<HTMLElement>("[data-fallback]")!;
   const bds = hero.querySelectorAll<HTMLElement>("[data-backdrop] div");
   const liveEl = hero.querySelector<HTMLElement>("[aria-live]")!;
+  const titles = hero.querySelectorAll<HTMLElement>("[data-title] span");
+  // Phones / touch: the building name is plain HTML text, not drawn into the canvas
+  const phone = matchMedia("(max-width: 900px), (hover: none)");
   let shown = 0;
 
   /* ── Motion state & input ─────────────────────────────────── */
@@ -162,17 +165,23 @@ function mount(hero: HTMLElement) {
     const header = document.querySelector<HTMLElement>(
       "header.header-safe-top",
     );
-    stage?.resize(
-      W,
-      H,
-      Math.min(window.devicePixelRatio || 1, 2),
-      header ? header.offsetHeight + header.offsetTop : 0,
+    const headerH = header ? header.offsetHeight + header.offsetTop : 0;
+    hero.style.setProperty(
+      "--title-top",
+      `${Math.round(Math.max(H * 0.17, headerH + 32))}px`,
     );
+    syncTitleMode();
+    stage?.resize(W, H, Math.min(window.devicePixelRatio || 1, 2), headerH);
     clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(buildLayers, 120);
   }
+  function syncTitleMode() {
+    hero.toggleAttribute("data-html-title", phone.matches || canvas.hidden);
+    stage?.setDrawTitle(!phone.matches);
+  }
   resize();
   window.addEventListener("resize", resize, { signal });
+  phone.addEventListener("change", resize, { signal });
   stage?.font
     .then(() => {
       if (signal.aborted) return;
@@ -184,6 +193,7 @@ function mount(hero: HTMLElement) {
     if (signal.aborted) return;
     canvas.hidden = true;
     fallback.replaceChildren(...images);
+    syncTitleMode();
   }
   const images = SLIDES.map((s, i) => {
     const img = new Image();
@@ -254,6 +264,16 @@ function mount(hero: HTMLElement) {
         3,
       );
     });
+    if (hero.hasAttribute("data-html-title")) {
+      const reveal = reduce ? 1 : clamp((intro - 0.35) / 0.65, 0, 1);
+      titles.forEach((el, i) => {
+        const o = wrapOffset(i - pos);
+        el.style.opacity = (
+          Math.max(0, 1 - Math.abs(o) * 1.8) * reveal
+        ).toFixed(3);
+        el.style.transform = `translate3d(${(o * 35).toFixed(2)}%, ${((1 - reveal) * 24).toFixed(1)}px, 0)`;
+      });
+    }
 
     // Cursor
     cursorPos.x += (cursorTarget.x - cursorPos.x) * Math.min(1, 0.2 * dt);
