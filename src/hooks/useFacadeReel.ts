@@ -3,7 +3,7 @@ import { useEffect, type RefObject } from "react";
 import { facadeSlides as SLIDES } from "@/lib/data/hero";
 import { createFacadeStage } from "@/components/sections/hero/facadeStage";
 const N = SLIDES.length,
-  AUTOPLAY_MS = 6500;
+  AUTOPLAY_MS = 5000;
 const wrap = (x: number, n: number) => ((x % n) + n) % n;
 const wrapOffset = (x: number) => wrap(x + N / 2, N) - N / 2;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -35,8 +35,6 @@ function mount(hero: HTMLElement) {
   const titles = hero.querySelectorAll<HTMLElement>("[data-title] span");
   // Phones / touch: the building name is plain HTML text, not drawn into the canvas
   const phone = matchMedia("(max-width: 900px), (hover: none)");
-  // The custom cursor is display:none on touch screens (CSS), so skip positioning it there
-  const noHover = matchMedia("(hover: none)");
   let shown = 0;
 
   /* ── Motion state & input ─────────────────────────────────── */
@@ -83,8 +81,6 @@ function mount(hero: HTMLElement) {
   hero.addEventListener(
     "pointermove",
     (e) => {
-      cursorTarget.x = e.clientX;
-      cursorTarget.y = e.clientY;
       if (!dragging || !e.isPrimary) return;
       target = dragTarget0 - (e.clientX - dragX) / Math.max(320, rect.hw * 1.4);
       const now = performance.now();
@@ -138,19 +134,6 @@ function mount(hero: HTMLElement) {
     },
     { signal },
   );
-
-  const cursor = hero.querySelector<HTMLElement>("[data-cursor]")!;
-  const cursorTarget = { x: -200, y: -200 },
-    cursorPos = { x: -200, y: -200 };
-  let pointerInside = false;
-  hero.addEventListener(
-    "pointerenter",
-    (e) => (pointerInside = e.pointerType === "mouse"),
-    { signal },
-  );
-  hero.addEventListener("pointerleave", () => (pointerInside = false), {
-    signal,
-  });
 
   const stage = createFacadeStage(canvas);
   let W = 0,
@@ -334,7 +317,6 @@ function mount(hero: HTMLElement) {
     vel +=
       ((reduce ? 0 : clamp(dp * 11, -1, 1)) - vel) * Math.min(1, 0.22 * dt);
     if (pos === target && Math.abs(vel) < 0.004) vel = 0; // settle completely at rest
-    const speed = Math.abs(vel);
 
     rect = cardRect(intro);
     const active = wrap(Math.round(pos), N);
@@ -364,30 +346,6 @@ function mount(hero: HTMLElement) {
           `translate3d(${(o * 35).toFixed(2)}%, ${((1 - reveal) * 24).toFixed(1)}px, 0)`,
         );
       });
-    }
-
-    // Cursor
-    cursorPos.x += (cursorTarget.x - cursorPos.x) * Math.min(1, 0.2 * dt);
-    cursorPos.y += (cursorTarget.y - cursorPos.y) * Math.min(1, 0.2 * dt);
-    // Hit-testing forces layout; it only matters while a mouse is over the hero
-    const overUi = pointerInside
-      ? document
-          .elementFromPoint(cursorTarget.x, cursorTarget.y)
-          ?.closest("a,button")
-      : null;
-    const showCursor = (pointerInside && !overUi) || dragging;
-    cursor.toggleAttribute("data-show", showCursor);
-    hero.toggleAttribute("data-grab", showCursor);
-    if (!noHover.matches) {
-      const hr = hero.getBoundingClientRect();
-      const sx = 1 + speed * 0.5,
-        sy = 1 - speed * 0.2,
-        press = dragging ? 0.82 : 1;
-      setStyle(
-        cursor,
-        "transform",
-        `translate3d(${(cursorPos.x - hr.left).toFixed(1)}px, ${(cursorPos.y - hr.top).toFixed(1)}px, 0) scale(${press * sx}, ${press * sy})`,
-      );
     }
 
     if (canvas.hidden)

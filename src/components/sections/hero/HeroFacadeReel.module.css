@@ -14,9 +14,6 @@
   -webkit-user-select: none;
   outline: none;
 }
-.hero[data-grab] {
-  cursor: none;
-}
 
 /* Visible during the opening animation. */
 .backdrop {
@@ -99,39 +96,6 @@ canvas.stage {
   transition-delay: 0.2s;
 }
 
-/* Custom cursor */
-.cursor {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 6;
-  pointer-events: none;
-  width: 88px;
-  height: 88px;
-  margin: -44px 0 0 -44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgb(255 255 255 / 0.12);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgb(255 255 255 / 0.5);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  opacity: 0;
-  transition: opacity 0.3s var(--ease-soft);
-}
-.cursor[data-show] {
-  opacity: 1;
-}
-.cursor .arrows {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .fallback {
   position: absolute;
   inset: 0;
@@ -194,14 +158,6 @@ canvas.stage {
     display: none;
   }
 }
-@media (hover: none) {
-  .cursor {
-    display: none;
-  }
-  .hero[data-grab] {
-    cursor: auto;
-  }
-}
 
 .hero:focus-visible {
   outline: 2px solid var(--color-brass);
@@ -214,8 +170,7 @@ canvas.stage {
 }
 @media (prefers-reduced-motion: reduce) {
   .hero .copy,
-  .hero .fallback img,
-  .hero .cursor {
+  .hero .fallback img {
     transition: none;
     transform: none;
   }

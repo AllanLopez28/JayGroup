@@ -515,6 +515,41 @@
 
 .track[data-dragging] * { cursor: grabbing; }
 
+/* Wide screens: the row runs the full width of the page (both sides), with whole
+   cards only, so it sits centred instead of peeking into an empty right edge.
+   --page-w is the page width without the scrollbar (100vw would include it). */
+@property --page-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.listPage { container-type: inline-size; }
+.listContainer { --page-w: 100cqw; }
+
+@media (min-width: 1220px) {
+  /* The whole building block (title, arrows, divider line, stats) spans the page
+     too, with the same side margin as the cards. 100cqw = page width here. */
+  .building {
+    --side: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+    margin-inline: calc((100% - 100cqw) / 2);
+    padding-inline: var(--side);
+  }
+  .track {
+    --side: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+    container-type: inline-size;
+    margin-inline: calc(50cqw - var(--page-w) / 2);
+    padding: 0 var(--side) 6px;
+    scroll-padding-inline: var(--side);
+  }
+  /* A lone card stays on the content width, like the heading above it */
+  .track[data-single] { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+  /* 100cqw here = the track's inner width (page minus both side margins) */
+  .track:not([data-single]) .card { width: calc((100cqw - 20px) / 2); }
+}
+@media (min-width: 1800px) {
+  .track:not([data-single]) .card { width: calc((100cqw - 40px) / 3); }
+}
+
 /* ----- card ----- */
 .card {
   display: grid;

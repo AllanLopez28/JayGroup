@@ -33,13 +33,6 @@ export function HeroFacadeReel({ children }: { children: ReactNode }) {
         ))}
       </div>
       <div className={styles.copy}>{children}</div>
-      <div className={styles.cursor} data-cursor aria-hidden="true">
-        <span className={styles.arrows}>
-          <span>←</span>
-          <span>Drag</span>
-          <span>→</span>
-        </span>
-      </div>
       <div className={styles.grain} />
       <p className="sr-only" aria-live="polite">
         {facadeSlides[0].full}
