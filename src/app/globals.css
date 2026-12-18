@@ -175,14 +175,6 @@
     color: var(--color-fog);
   }
 
-  .eyebrow::before {
-    content: "";
-    display: block;
-    width: 28px;
-    height: 1px;
-    background: var(--color-brass);
-  }
-
   .btn {
     position: relative;
     display: inline-flex;
@@ -504,10 +496,6 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--color-brass);
-  }
-
-  .story-kicker::before {
-    display: none;
   }
 
   .story-title {
@@ -1427,10 +1415,6 @@
       gap: 10px;
     }
 
-    .story-kicker::before {
-      display: none;
-    }
-
     .story-title {
       margin-top: 14px;
       max-width: none;
@@ -1747,10 +1731,6 @@
     justify-content: space-between;
     align-items: flex-end;
     gap: 24px;
-  }
-
-  .figs-head .eyebrow::before {
-    display: none;
   }
 
   .figs-head p {
@@ -2568,15 +2548,6 @@
   color: var(--color-steel);
 }
 
-.who-eyebrow::before,
-.who .panel .eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 28px;
-  height: 1px;
-  background: var(--color-brass);
-}
-
 .who-title,
 .who .panel h3 {
   margin: 24px 0 0;
@@ -2800,16 +2771,6 @@
   animation: wel-up 0.9s var(--ease-expo) 0.35s forwards;
 }
 
-.wel-kick::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: var(--color-brass);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  animation: wel-grow 0.9s var(--ease-expo) 0.45s forwards;
-}
-
 .wel-h {
   margin: 22px 0 0;
   font-family: var(--font-display);
@@ -2980,12 +2941,6 @@
   }
 }
 
-@keyframes wel-grow {
-  to {
-    transform: scaleX(1);
-  }
-}
-
 @media (max-width: 640px) {
   .wel {
     --wel-shift: 0px;
@@ -3055,13 +3010,6 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-brass);
-}
-
-.news-kick::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: var(--color-brass);
 }
 
 .news-title {
@@ -3772,16 +3720,6 @@
   );
 }
 
-.dash-hk::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: var(--color-brass);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  animation: dash-grow 0.9s var(--ease-expo) 0.2s forwards;
-}
-
 .dash-quick-card {
   position: relative;
   overflow: hidden;
@@ -3977,7 +3915,6 @@
     transform: none !important;
   }
 
-  .dash-hk::before,
   .dash-step-bar {
     animation: none !important;
     transform: scaleX(1) !important;
@@ -5381,13 +5318,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.rp-hero-eyebrow::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: var(--color-brass);
 }
 
 .rp-hero-h1 {
@@ -7982,7 +7912,7 @@
   transform: scaleY(0);
 }
 
-/* Residents & brokers panels: rise in, watermark glides, eyebrow rule draws */
+/* Residents & brokers panels: rise in, watermark glides */
 .who-panel[data-reveal] {
   transition:
     opacity calc(1.6s * var(--reveal-speed)) var(--ease-soft)
@@ -8006,16 +7936,6 @@
 .who-panel.reveal-pending .who-watermark {
   opacity: 0;
   transform: translateX(14%);
-}
-
-.who-eyebrow::before {
-  transform-origin: left;
-  transition: transform calc(1.6s * var(--reveal-speed)) var(--ease-expo)
-    calc((var(--i, 0) * var(--reveal-stagger) * 1.5 + 0.6s) * var(--reveal-speed));
-}
-
-.who-panel.reveal-pending .who-eyebrow::before {
-  transform: scaleX(0);
 }
 
 @media (hover: hover) and (pointer: fine) {

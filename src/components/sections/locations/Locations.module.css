@@ -73,13 +73,6 @@
   color: var(--panel-gold);
 }
 
-.kicker::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: var(--panel-gold);
-}
-
 .title {
   font-family: var(--font-display);
   margin: 20px 0 0;

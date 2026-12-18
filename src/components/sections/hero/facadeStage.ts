@@ -299,15 +299,37 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     mx.drawImage(mask, 0, 0, w, h);
     const md = mx.getImageData(0, 0, w, h).data;
 
-    const out = new ImageData(w, h);
+    // iOS Safari keeps canvas memory until the element shrinks; free it now
+    for (const c of [tc, sc2, mc]) c.width = c.height = 0;
+
+    const out = new Uint8Array(w * h * 4);
     for (let k = 0; k < w * h; k++) {
-      out.data[k * 4] = td.data[k * 4];
-      out.data[k * 4 + 1] = md[k * 4];
-      out.data[k * 4 + 2] = td.data[k * 4 + 2];
-      out.data[k * 4 + 3] = sd[k * 4];
+      out[k * 4] = td.data[k * 4];
+      out[k * 4 + 1] = md[k * 4];
+      out[k * 4 + 2] = td.data[k * 4 + 2];
+      out[k * 4 + 3] = sd[k * 4];
     }
+    /* Upload raw bytes, not ImageData: the four channels are data (fill, sky,
+       outline, shadow), not a colour. Mobile browsers premultiply ImageData
+       on upload, which wipes R/G/B wherever the shadow (alpha) is 0, so the
+       title vanished on phones while desktop kept it. */
+    gl.activeTexture(gl.TEXTURE0 + 4 + i);
+    gl.bindTexture(gl.TEXTURE_2D, layerTex[i]);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    upload(4 + i, layerTex[i], out);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      w,
+      h,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      out,
+    );
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
   }
 
   function draw(

@@ -78,13 +78,6 @@
   text-transform: uppercase;
 }
 
-.kicker::before {
-  content: "";
-  flex: 0 0 28px;
-  border-top: 1px solid currentColor;
-  opacity: .6;
-}
-
 /* shared mono labels */
 .neighborhood,
 .position,
@@ -185,9 +178,6 @@
   letter-spacing: .16em;
   color: var(--color-brass);
 }
-
-/* no rule before the eyebrow in the banner */
-.banner .kicker::before { content: none; }
 
 .section .bannerTitle {
   margin-top: 0;
