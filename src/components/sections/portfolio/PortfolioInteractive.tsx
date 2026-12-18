@@ -5,6 +5,7 @@ import { BuildingDialog } from "@/components/sections/portfolio/BuildingDialog";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { imageSize } from "@/lib/data/image-variants";
 import type {
   Building,
   NextProjectSkyline,
@@ -310,6 +311,12 @@ export function PortfolioInteractive({
                     <img
                       src={nextProject.cutout}
                       alt=""
+                      width={imageSize(nextProject.cutout)?.width}
+                      height={imageSize(nextProject.cutout)?.height}
+                      // Eager: on phones the skyline scrolls sideways and lazy images would pop in
+                      // mid-swipe. Low priority keeps them from competing with the hero photos.
+                      fetchPriority="low"
+                      decoding="async"
                       draggable={false}
                     />
                   </a>
@@ -340,6 +347,10 @@ export function PortfolioInteractive({
                       <img
                         src={building.cutout}
                         alt=""
+                        width={imageSize(building.cutout)?.width}
+                        height={imageSize(building.cutout)?.height}
+                        fetchPriority="low"
+                        decoding="async"
                         draggable={false}
                       />
                     </button>

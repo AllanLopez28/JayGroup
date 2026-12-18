@@ -1,6 +1,9 @@
 export interface StoryImage {
   src: string;
   alt: string;
+  /** `sizes` for the responsive variants (see scripts/optimize-images.mjs). Measured
+   *  from the rendered slot, including object-fit: cover overflow and the hover zoom. */
+  sizes?: string;
 }
 
 export interface StoryChapterNav {
@@ -120,8 +123,9 @@ export const storyContent: StoryContent = {
     ariaLabel: "Chapter 1 of 5, 2012",
     year: "2012",
     image: {
-      src: "/images/story/construction.jpg",
+      src: "/images/story/construction-1440.webp",
       alt: "17 Troutman Street, Brooklyn",
+      sizes: "(max-width: 480px) 163vw, 792px",
     },
     badgeCount: 8,
     badgeLabel: "modern homes",
@@ -134,7 +138,7 @@ export const storyContent: StoryContent = {
     ariaLabel: "Chapter 2 of 5, the portfolio",
     mosaic: [
       {
-        src: "/images/story/the-fleet.jpg",
+        src: "/images/story/the-fleet-760.webp",
         alt: "102 Fleet Place, Downtown Brooklyn",
       },
       {
@@ -142,7 +146,7 @@ export const storyContent: StoryContent = {
         alt: "401 West 207th Street, Inwood",
       },
       {
-        src: "/images/story/210-greenpoint-ave.jpg",
+        src: "/images/story/210-greenpoint-ave-street-900.webp",
         alt: "210 Greenpoint Avenue, Greenpoint",
       },
     ],
@@ -177,11 +181,11 @@ export const storyContent: StoryContent = {
     quote: "great development goes beyond building structures.",
     strip: [
       {
-        src: "/images/story/401_W_207th_St_Living_Dining_6_Correctecd_3.jpg",
+        src: "/images/story/401-w-207th-living-6-1000.webp",
         alt: "401 West 207th Street, Living & Dining interior",
       },
       {
-        src: "/images/story/401_W_207th_St_Living_Dining_7_Corrected (1).jpg",
+        src: "/images/story/401-w-207th-living-7-1000.webp",
         alt: "401 West 207th Street, Living & Dining view",
       },
     ],

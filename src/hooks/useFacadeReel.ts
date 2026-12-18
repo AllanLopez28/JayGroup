@@ -35,6 +35,8 @@ function mount(hero: HTMLElement) {
   const titles = hero.querySelectorAll<HTMLElement>("[data-title] span");
   // Phones / touch: the building name is plain HTML text, not drawn into the canvas
   const phone = matchMedia("(max-width: 900px), (hover: none)");
+  // The custom cursor is display:none on touch screens (CSS), so skip positioning it there
+  const noHover = matchMedia("(hover: none)");
   let shown = 0;
 
   /* ── Motion state & input ─────────────────────────────────── */
@@ -156,8 +158,59 @@ function mount(hero: HTMLElement) {
     resizeTimer = 0,
     loaded = 0,
     fontsReady = false;
+  // One task per layer (each is a few full-screen canvas passes), so the browser can
+  // paint and handle input in between instead of stalling on all four at once
+  const layerTimers = new Set<number>();
+  function queueLayer(i: number) {
+    whenNeeded(i, () => {
+      if (!stage) return;
+      // One step per task (see layerSteps), so the reveal keeps animating meanwhile
+      const steps = stage.layerSteps(i);
+      const next = () => {
+        const t = window.setTimeout(() => {
+          layerTimers.delete(t);
+          if (!steps.next().done) next();
+        });
+        layerTimers.add(t);
+      };
+      next();
+    });
+  }
+
+  /* During the opening reveal the card rests on slide 0, so only its photo is on screen.
+     The other slides' texture uploads and layers (tens to hundreds of ms each on a phone)
+     wait until the reveal ends, then run one per task; any drag, key or wheel runs them at
+     once. Autoplay still starts only when all four are in. */
+  let introDone = false;
+  const deferred = new Map<number, () => void>();
+  function whenNeeded(i: number, work: () => void) {
+    if (introDone || i === 0) return work();
+    const prev = deferred.get(i);
+    deferred.set(i, prev ? () => (prev(), work()) : work);
+  }
+  let deferTimer = 0;
+  function runDeferred(all: boolean) {
+    if (all) {
+      clearTimeout(deferTimer);
+      deferTimer = 0;
+      for (const [i, work] of deferred) {
+        deferred.delete(i);
+        work();
+      }
+      return;
+    }
+    // One slide per task, outside the animation frame
+    if (deferTimer || !deferred.size) return;
+    deferTimer = window.setTimeout(() => {
+      deferTimer = 0;
+      const [i, work] = deferred.entries().next().value!;
+      deferred.delete(i);
+      work();
+      runDeferred(false);
+    });
+  }
   function buildLayers() {
-    if (fontsReady) SLIDES.forEach((_, i) => stage?.buildLayer(i));
+    if (fontsReady) SLIDES.forEach((_, i) => queueLayer(i));
   }
   function resize() {
     W = hero.clientWidth;
@@ -202,9 +255,19 @@ function mount(hero: HTMLElement) {
     img.addEventListener(
       "load",
       () => {
-        loaded++;
-        stage?.load(i, img);
-        if (fontsReady) stage?.buildLayer(i);
+        // Decode off the main thread first; otherwise the texture upload decodes
+        // the 2400px photo synchronously and blocks input for hundreds of ms on phones.
+        img
+          .decode()
+          .catch(() => {})
+          .then(() => {
+            if (signal.aborted) return;
+            whenNeeded(i, () => {
+              loaded++;
+              stage?.load(i, img);
+            });
+            if (fontsReady) queueLayer(i);
+          });
       },
       { signal },
     );
@@ -220,12 +283,32 @@ function mount(hero: HTMLElement) {
     return { cx: W / 2, cy: H / 2, hw: hw * iw, hh: hh * ih };
   }
 
+  // Last value written to each inline style, so unchanged frames cost no style work
+  const written = {
+    opacity: new Map<HTMLElement, string>(),
+    transform: new Map<HTMLElement, string>(),
+  };
+  const setStyle = (
+    el: HTMLElement,
+    prop: "opacity" | "transform",
+    value: string,
+  ) => {
+    if (written[prop].get(el) === value) return;
+    written[prop].set(el, value);
+    el.style[prop] = value;
+  };
+
   /* ── Frame loop ───────────────────────────────────────────── */
   let last = performance.now();
   function frame(now: number) {
     const dt = Math.min(64, now - last) / 16.667;
     last = now;
     const intro = reduce ? 1 : clamp((now - introStart) / 1900, 0, 1);
+    if (!introDone && (intro >= 1 || dragging || target !== 0 || pos !== 0)) {
+      introDone = true;
+      // Moved away from slide 0 during the reveal: the others may be on screen, no waiting
+      runDeferred(intro < 1);
+    }
     if (intro > 0.45 && !hero.hasAttribute("data-ready"))
       hero.setAttribute("data-ready", "");
 
@@ -260,35 +343,52 @@ function mount(hero: HTMLElement) {
       liveEl.textContent = SLIDES[active].full;
     }
     bds.forEach((d, i) => {
-      d.style.opacity = Math.max(0, 1 - Math.abs(wrapOffset(i - pos))).toFixed(
-        3,
+      setStyle(
+        d,
+        "opacity",
+        Math.max(0, 1 - Math.abs(wrapOffset(i - pos))).toFixed(3),
       );
     });
     if (hero.hasAttribute("data-html-title")) {
       const reveal = reduce ? 1 : clamp((intro - 0.35) / 0.65, 0, 1);
       titles.forEach((el, i) => {
         const o = wrapOffset(i - pos);
-        el.style.opacity = (
-          Math.max(0, 1 - Math.abs(o) * 1.8) * reveal
-        ).toFixed(3);
-        el.style.transform = `translate3d(${(o * 35).toFixed(2)}%, ${((1 - reveal) * 24).toFixed(1)}px, 0)`;
+        setStyle(
+          el,
+          "opacity",
+          (Math.max(0, 1 - Math.abs(o) * 1.8) * reveal).toFixed(3),
+        );
+        setStyle(
+          el,
+          "transform",
+          `translate3d(${(o * 35).toFixed(2)}%, ${((1 - reveal) * 24).toFixed(1)}px, 0)`,
+        );
       });
     }
 
     // Cursor
     cursorPos.x += (cursorTarget.x - cursorPos.x) * Math.min(1, 0.2 * dt);
     cursorPos.y += (cursorTarget.y - cursorPos.y) * Math.min(1, 0.2 * dt);
-    const hr = hero.getBoundingClientRect();
-    const overUi = document
-      .elementFromPoint(cursorTarget.x, cursorTarget.y)
-      ?.closest("a,button");
+    // Hit-testing forces layout; it only matters while a mouse is over the hero
+    const overUi = pointerInside
+      ? document
+          .elementFromPoint(cursorTarget.x, cursorTarget.y)
+          ?.closest("a,button")
+      : null;
     const showCursor = (pointerInside && !overUi) || dragging;
     cursor.toggleAttribute("data-show", showCursor);
     hero.toggleAttribute("data-grab", showCursor);
-    const sx = 1 + speed * 0.5,
-      sy = 1 - speed * 0.2,
-      press = dragging ? 0.82 : 1;
-    cursor.style.transform = `translate3d(${(cursorPos.x - hr.left).toFixed(1)}px, ${(cursorPos.y - hr.top).toFixed(1)}px, 0) scale(${press * sx}, ${press * sy})`;
+    if (!noHover.matches) {
+      const hr = hero.getBoundingClientRect();
+      const sx = 1 + speed * 0.5,
+        sy = 1 - speed * 0.2,
+        press = dragging ? 0.82 : 1;
+      setStyle(
+        cursor,
+        "transform",
+        `translate3d(${(cursorPos.x - hr.left).toFixed(1)}px, ${(cursorPos.y - hr.top).toFixed(1)}px, 0) scale(${press * sx}, ${press * sy})`,
+      );
+    }
 
     if (canvas.hidden)
       images.forEach((img, i) =>
@@ -332,6 +432,8 @@ function mount(hero: HTMLElement) {
     cancelAnimationFrame(raf);
     clearTimeout(resizeTimer);
     clearTimeout(wheelTimer);
+    layerTimers.forEach((t) => clearTimeout(t));
+    clearTimeout(deferTimer);
     stage?.dispose();
     fallback.replaceChildren();
     canvas.hidden = false;

@@ -16,7 +16,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-ts-paths.mjs scripts/db.ts migrate",
     "db:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-ts-paths.mjs scripts/db.ts seed",
-    "db:reset": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-ts-paths.mjs scripts/db.ts reset"
+    "db:reset": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-ts-paths.mjs scripts/db.ts reset",
+    "optimize:images": "node scripts/optimize-images.mjs",
+    "optimize:videos": "node scripts/optimize-videos.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -40,6 +42,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

@@ -46,7 +46,6 @@ export function HeroReel({ clips, children }: HeroReelProps) {
             <video
               key={clip.id}
               ref={setVideoRef(index)}
-              src={clip.src}
               poster={clip.poster}
               muted
               playsInline
@@ -60,7 +59,13 @@ export function HeroReel({ clips, children }: HeroReelProps) {
               className={`absolute inset-0 block h-full w-full object-cover object-center transition-opacity duration-[1400ms] ease-soft ${
                 isActive ? "opacity-100" : "opacity-0"
               }`}
-            />
+            >
+              {clip.mobileSrc && (
+                <source src={clip.mobileSrc} type="video/mp4" media="(max-width: 900px)" />
+              )}
+              {/* With <source> children, a load failure fires "error" on the last source, not the video */}
+              <source src={clip.src} type="video/mp4" onError={() => handleError(index)} />
+            </video>
           );
         })}
       </div>

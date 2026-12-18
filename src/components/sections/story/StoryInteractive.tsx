@@ -2,11 +2,28 @@
 
 import { Fragment } from "react";
 import { useStoryCarousel } from "@/hooks/useStoryScroll";
-import type { StoryContent } from "@/lib/data/story";
+import { imageSize } from "@/lib/data/image-variants";
+import type { StoryContent, StoryImage } from "@/lib/data/story";
 import { PrimeIcon } from "@/components/ui/PrimeIcon";
 
 export interface StoryInteractiveProps {
   content: StoryContent;
+}
+
+/** Below-the-fold photo: responsive WebP variants, intrinsic size (no layout shift), lazy.
+ *  `alt` is passed at each <img> so the a11y lint can see it. */
+function photoProps(image: StoryImage) {
+  const size = imageSize(image.src);
+  return {
+    src: image.src,
+    srcSet: size?.srcSet,
+    sizes: size?.srcSet ? image.sizes : undefined,
+    width: size?.width,
+    height: size?.height,
+    loading: "lazy",
+    decoding: "async",
+    draggable: false,
+  } as const;
 }
 
 export function StoryInteractive({ content }: StoryInteractiveProps) {
@@ -134,11 +151,7 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
                   {content.chapter1.year}
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={content.chapter1.image.src}
-                  alt={content.chapter1.image.alt}
-                  draggable={false}
-                />
+                <img {...photoProps(content.chapter1.image)} alt={content.chapter1.image.alt} />
               </div>
 
               <div className="story-c-body">
@@ -163,12 +176,7 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
                 {content.chapter2.mosaic.map((img) => (
                   <div key={img.src} className="story-ph">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      loading="lazy"
-                      draggable={false}
-                    />
+                    <img {...photoProps(img)} alt={img.alt} />
                   </div>
                 ))}
               </div>
@@ -188,12 +196,7 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
             <div className="story-card-face">
               <div className="story-ph">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={content.chapter3.image.src}
-                  alt={content.chapter3.image.alt}
-                  loading="lazy"
-                  draggable={false}
-                />
+                <img {...photoProps(content.chapter3.image)} alt={content.chapter3.image.alt} />
               </div>
               <div className="story-c-body">
                 <div className="story-c-tag in">{content.chapter3.tag}</div>
@@ -248,12 +251,7 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
                   {content.chapter4.strip.map((img) => (
                     <div key={img.src} className="story-ph">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={img.src}
-                        alt={img.alt}
-                        loading="lazy"
-                        draggable={false}
-                      />
+                      <img {...photoProps(img)} alt={img.alt} />
                     </div>
                   ))}
                 </div>
@@ -279,12 +277,7 @@ export function StoryInteractive({ content }: StoryInteractiveProps) {
               <div className="story-c5-media">
                 <div className="story-ph">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={content.chapter5.image.src}
-                    alt={content.chapter5.image.alt}
-                    loading="lazy"
-                    draggable={false}
-                  />
+                  <img {...photoProps(content.chapter5.image)} alt={content.chapter5.image.alt} />
                 </div>
               </div>
             </div>

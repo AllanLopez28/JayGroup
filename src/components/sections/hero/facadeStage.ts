@@ -41,41 +41,44 @@ function skyMask(img: HTMLImageElement) {
     Math.abs(d[a * 4] - d[b * 4]) +
     Math.abs(d[a * 4 + 1] - d[b * 4 + 1]) +
     Math.abs(d[a * 4 + 2] - d[b * 4 + 2]);
+  const visit = (p: number, n: number) => {
+    if (!sky[n] && skyLike[n] && diff(p, n) < 42) {
+      sky[n] = 1;
+      stack.push(n);
+    }
+  };
   while (stack.length) {
     const p = stack.pop()!,
       px = p % w,
       py = (p / w) | 0;
-    const ns = [
-      px > 0 ? p - 1 : -1,
-      px < w - 1 ? p + 1 : -1,
-      py > 0 ? p - w : -1,
-      py < h - 1 ? p + w : -1,
-    ];
-    for (const n of ns)
-      if (n >= 0 && !sky[n] && skyLike[n] && diff(p, n) < 42) {
-        sky[n] = 1;
-        stack.push(n);
-      }
+    if (px > 0) visit(p, p - 1);
+    if (px < w - 1) visit(p, p + 1);
+    if (py > 0) visit(p, p - w);
+    if (py < h - 1) visit(p, p + w);
   }
-  // Soften the edge by one pixel
-  const out = x.createImageData(w, h);
+  // Soften the edge by one pixel: 3×3 average (clipped at the borders), done as a
+  // vertical then a horizontal pass. Same sums and counts as the direct 3×3 loop.
+  const col = new Uint8Array(w * h);
   for (let py = 0; py < h; py++)
     for (let px = 0; px < w; px++) {
-      let s = 0,
-        n = 0;
-      for (let oy = -1; oy <= 1; oy++)
-        for (let ox = -1; ox <= 1; ox++) {
-          const qx = px + ox,
-            qy = py + oy;
-          if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
-          s += sky[qy * w + qx];
-          n++;
-        }
+      const i = py * w + px;
+      col[i] =
+        sky[i] + (py > 0 ? sky[i - w] : 0) + (py < h - 1 ? sky[i + w] : 0);
+    }
+  const out = x.createImageData(w, h);
+  for (let py = 0; py < h; py++) {
+    const rows = 1 + (py > 0 ? 1 : 0) + (py < h - 1 ? 1 : 0);
+    for (let px = 0; px < w; px++) {
+      const i = py * w + px;
+      const s =
+        col[i] + (px > 0 ? col[i - 1] : 0) + (px < w - 1 ? col[i + 1] : 0);
+      const n = rows * (1 + (px > 0 ? 1 : 0) + (px < w - 1 ? 1 : 0));
       const v = Math.round((s / n) * 255),
-        o = (py * w + px) * 4;
+        o = i * 4;
       out.data[o] = out.data[o + 1] = out.data[o + 2] = v;
       out.data[o + 3] = 255;
     }
+  }
   x.putImageData(out, 0, 0);
   return c;
 }
@@ -207,6 +210,7 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     headerHeight = 0,
     drawTitle = true; // false on phones: the name is plain HTML text there
   const state = SLIDES.map(() => ({
+    img: null as HTMLImageElement | null,
     mask: null as HTMLCanvasElement | null,
     layerKey: "",
     aspect: 16 / 9,
@@ -225,10 +229,30 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     gl.viewport(0, 0, canvas.width, canvas.height);
+    dirty = true;
   }
-  function buildLayer(i: number) {
-    const mask = state[i].mask;
-    if (!mask || !W) return;
+  /* Builds a slide's layer texture in steps: callers can run one step per task so the
+     opening reveal keeps animating (each step is one or two full-screen canvas passes).
+     Running every step back to back gives the same texture as before. */
+  const layerToken: number[] = [];
+  function* layerSteps(i: number): Generator<void, void, void> {
+    // Without a canvas title (phones: the name is HTML) the layer has no visible effect:
+    // the sky mask (G) only blends the letters, and the letters are all zero. Keep the
+    // empty 1×1 layer instead of building a full-screen one.
+    if (!drawTitle) {
+      if (state[i].layerKey !== "none") {
+        state[i].layerKey = "none";
+        upload(
+          4 + i,
+          layerTex[i],
+          new ImageData(new Uint8ClampedArray([0, 0, 0, 0]), 1, 1),
+        );
+        dirty = true;
+      }
+      return;
+    }
+    const img = state[i].img;
+    if (!img || !W) return;
     const cardW = W * DPR,
       cardH = H * DPR;
     const sc = Math.min(1, 2048 / Math.max(cardW, cardH));
@@ -237,59 +261,74 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     const key = `${w}x${h}-${headerHeight}-${drawTitle}`;
     if (state[i].layerKey === key) return;
     state[i].layerKey = key;
-
-    // Title
-    const tc = document.createElement("canvas");
-    tc.width = w;
-    tc.height = h;
-    const t = tc.getContext("2d", { willReadFrequently: true })!;
-    t.fillStyle = "#000";
-    t.fillRect(0, 0, w, h);
-    t.fillStyle = "#f00";
+    const token = (layerToken[i] = (layerToken[i] ?? 0) + 1);
+    // Computed on first use rather than on load, so loading a photo and building its
+    // layer are separate tasks
+    if (!state[i].mask) {
+      state[i].mask = skyMask(img);
+      yield;
+    }
+    const mask = state[i].mask;
 
     const label = drawTitle ? SLIDES[i].name.toUpperCase() : "";
-    // One size for every building: the one that fits the longest name ("1889 ATLANTIC")
-    t.font = `900 100px ${TITLE_FONT}, "Arial Black", sans-serif`;
-    if ("letterSpacing" in t) t.letterSpacing = "-1px";
-    const widest = Math.max(
-      ...SLIDES.map((sl) => t.measureText(sl.name.toUpperCase()).width),
-    );
-    const sidePad = w * 0.095;
-    const size = Math.min(
-      (100 * (w - sidePad * 2)) / widest,
-      h * (w < h ? 0.108 : 0.18),
-    );
-    t.font = `900 ${size}px ${TITLE_FONT}, "Arial Black", sans-serif`;
-    if ("letterSpacing" in t)
-      t.letterSpacing = `${(-0.01 * size).toFixed(2)}px`;
-    const m = t.measureText(label);
-    const asc = m.actualBoundingBoxAscent || size * 0.72;
-    const topY = Math.max(h * 0.17, (headerHeight + 32) * DPR * sc);
-    t.textBaseline = "alphabetic";
-    t.fillText(label, (w - m.width) / 2, topY + asc);
-    // Outline in the blue channel: shown where the building passes in front of the letters
-    t.globalCompositeOperation = "lighter";
-    t.strokeStyle = "#00f";
-    t.lineJoin = "round";
-    t.lineWidth = Math.max(1.5, size * 0.011);
-    t.strokeText(label, (w - m.width) / 2, topY + asc);
-    t.globalCompositeOperation = "source-over";
-    const td = t.getImageData(0, 0, w, h);
+    // Title and shadow channels (all zero when there is no label: the phone title is HTML)
+    let td: Uint8ClampedArray | null = null,
+      sd: Uint8ClampedArray | null = null;
+    if (label) {
+      const tc = document.createElement("canvas");
+      tc.width = w;
+      tc.height = h;
+      const t = tc.getContext("2d", { willReadFrequently: true })!;
+      t.fillStyle = "#000";
+      t.fillRect(0, 0, w, h);
+      t.fillStyle = "#f00";
 
-    // Soft shadow under the letters, so they never dissolve into a pale sky or a bright facade
-    const sc2 = document.createElement("canvas");
-    sc2.width = w;
-    sc2.height = h;
-    const sx = sc2.getContext("2d", { willReadFrequently: true })!;
-    sx.fillStyle = "#000";
-    sx.fillRect(0, 0, w, h);
-    sx.filter = `blur(${Math.round(size * 0.09)}px)`;
-    sx.font = t.font;
-    if ("fontStretch" in sx) sx.fontStretch = t.fontStretch; // match the title exactly
-    if ("letterSpacing" in sx) sx.letterSpacing = t.letterSpacing;
-    sx.fillStyle = "#fff";
-    sx.fillText(label, (w - m.width) / 2, topY + asc + size * 0.04);
-    const sd = sx.getImageData(0, 0, w, h).data;
+      // One size for every building: the one that fits the longest name ("1889 ATLANTIC")
+      t.font = `900 100px ${TITLE_FONT}, "Arial Black", sans-serif`;
+      if ("letterSpacing" in t) t.letterSpacing = "-1px";
+      const widest = Math.max(
+        ...SLIDES.map((sl) => t.measureText(sl.name.toUpperCase()).width),
+      );
+      const sidePad = w * 0.095;
+      const size = Math.min(
+        (100 * (w - sidePad * 2)) / widest,
+        h * (w < h ? 0.108 : 0.18),
+      );
+      t.font = `900 ${size}px ${TITLE_FONT}, "Arial Black", sans-serif`;
+      if ("letterSpacing" in t)
+        t.letterSpacing = `${(-0.01 * size).toFixed(2)}px`;
+      const m = t.measureText(label);
+      const asc = m.actualBoundingBoxAscent || size * 0.72;
+      const topY = Math.max(h * 0.17, (headerHeight + 32) * DPR * sc);
+      t.textBaseline = "alphabetic";
+      t.fillText(label, (w - m.width) / 2, topY + asc);
+      // Outline in the blue channel: shown where the building passes in front of the letters
+      t.globalCompositeOperation = "lighter";
+      t.strokeStyle = "#00f";
+      t.lineJoin = "round";
+      t.lineWidth = Math.max(1.5, size * 0.011);
+      t.strokeText(label, (w - m.width) / 2, topY + asc);
+      t.globalCompositeOperation = "source-over";
+      td = t.getImageData(0, 0, w, h).data;
+      yield;
+
+      // Soft shadow under the letters, so they never dissolve into a pale sky or a bright facade
+      const sc2 = document.createElement("canvas");
+      sc2.width = w;
+      sc2.height = h;
+      const sx = sc2.getContext("2d", { willReadFrequently: true })!;
+      sx.fillStyle = "#000";
+      sx.fillRect(0, 0, w, h);
+      sx.filter = `blur(${Math.round(size * 0.09)}px)`;
+      sx.font = t.font;
+      if ("fontStretch" in sx) sx.fontStretch = t.fontStretch; // match the title exactly
+      if ("letterSpacing" in sx) sx.letterSpacing = t.letterSpacing;
+      sx.fillStyle = "#fff";
+      sx.fillText(label, (w - m.width) / 2, topY + asc + size * 0.04);
+      sd = sx.getImageData(0, 0, w, h).data;
+      for (const c of [tc, sc2]) c.width = c.height = 0;
+      yield;
+    }
 
     // Sky mask stretched to the same canvas (sampled with photo UVs in the shader)
     const mc = document.createElement("canvas");
@@ -298,18 +337,22 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     const mx = mc.getContext("2d", { willReadFrequently: true })!;
     mx.imageSmoothingQuality = "high";
     mx.drawImage(mask, 0, 0, w, h);
+    yield;
     const md = mx.getImageData(0, 0, w, h).data;
 
     // iOS Safari keeps canvas memory until the element shrinks; free it now
-    for (const c of [tc, sc2, mc]) c.width = c.height = 0;
+    mc.width = mc.height = 0;
 
     const out = new Uint8Array(w * h * 4);
-    for (let k = 0; k < w * h; k++) {
-      out[k * 4] = td.data[k * 4];
-      out[k * 4 + 1] = md[k * 4];
-      out[k * 4 + 2] = td.data[k * 4 + 2];
-      out[k * 4 + 3] = sd[k * 4];
-    }
+    if (td && sd)
+      for (let k = 0; k < w * h; k++) {
+        out[k * 4] = td[k * 4];
+        out[k * 4 + 1] = md[k * 4];
+        out[k * 4 + 2] = td[k * 4 + 2];
+        out[k * 4 + 3] = sd[k * 4];
+      }
+    else for (let k = 0; k < w * h; k++) out[k * 4 + 1] = md[k * 4];
+    if (layerToken[i] !== token) return; // a newer build of this layer took over
     /* Upload raw bytes, not ImageData: the four channels are data (fill, sky,
        outline, shadow), not a colour. Mobile browsers premultiply ImageData
        on upload, which wipes R/G/B wherever the shadow (alpha) is 0, so the
@@ -331,7 +374,15 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
       out,
     );
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    dirty = true;
   }
+  function buildLayer(i: number) {
+    for (const _ of layerSteps(i)) void _;
+  }
+
+  let dirty = true;
+  const lastUniforms = new Float64Array(18);
+  const nextUniforms = new Float64Array(18);
 
   function draw(
     rect: CardRect,
@@ -340,6 +391,20 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     reveal: number,
     now: number,
   ) {
+    const asp = state.map((s) => s.aspect);
+    const ready = state.map((s) =>
+      s.loadedAt ? Math.max(0, Math.min(1, (now - s.loadedAt) / 500)) : 0,
+    );
+    nextUniforms.set([
+      ...[rect.cx, rect.cy, rect.hw, rect.hh, pos, vel, reveal],
+      ...[DPR, canvas.width, canvas.height, ...asp, ...ready],
+    ]);
+    let same = !dirty;
+    for (let k = 0; same && k < nextUniforms.length; k++)
+      same = nextUniforms[k] === lastUniforms[k];
+    if (same) return;
+    lastUniforms.set(nextUniforms);
+    dirty = false;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uni.uRes, canvas.width, canvas.height);
@@ -353,16 +418,8 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     gl.uniform1f(uni.uPos, pos);
     gl.uniform1f(uni.uVel, vel);
     gl.uniform1f(uni.uReveal, reveal);
-    gl.uniform4fv(
-      uni.uAsp,
-      state.map((s) => s.aspect),
-    );
-    gl.uniform4fv(
-      uni.uReady,
-      state.map((s) =>
-        s.loadedAt ? Math.max(0, Math.min(1, (now - s.loadedAt) / 500)) : 0,
-      ),
-    );
+    gl.uniform4fv(uni.uAsp, asp);
+    gl.uniform4fv(uni.uReady, ready);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   return {
@@ -370,14 +427,16 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     resize,
     draw,
     buildLayer,
+    layerSteps,
     setDrawTitle(v: boolean) {
       drawTitle = v;
     },
     load(i: number, img: HTMLImageElement) {
       state[i].aspect = img.naturalWidth / img.naturalHeight;
-      state[i].mask = skyMask(img);
+      state[i].img = img;
       upload(i, photoTex[i], img);
       state[i].loadedAt = performance.now();
+      dirty = true;
     },
     font: document.fonts.load(`900 100px ${TITLE_FONT}`),
   };

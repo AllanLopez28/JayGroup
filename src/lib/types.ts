@@ -53,6 +53,8 @@ export interface NextProjectSkyline {
 export interface HeroClip {
   id: string;
   src: string;
+  /** Lower-resolution encode for phones (≤ 900px wide); see scripts/optimize-videos.mjs. */
+  mobileSrc?: string;
   poster?: string;
   buildingId: Building["id"];
 }
