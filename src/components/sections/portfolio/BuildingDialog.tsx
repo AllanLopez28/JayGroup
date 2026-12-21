@@ -92,7 +92,7 @@ export function BuildingDialog({
       if (storiesRef.current) {
         storiesRef.current.textContent = String(building.stories);
       }
-      if (invRef.current) {
+      if (invRef.current && building.investmentText) {
         invRef.current.textContent = building.investmentText;
       }
 
@@ -103,15 +103,17 @@ export function BuildingDialog({
       countTimerRef.current = window.setTimeout(() => {
         runCountTo(unitsRef.current, building.units, 0, "", "", 1200);
         runCountTo(storiesRef.current, building.stories, 0, "", "", 1200);
-        const invDecimals = building.investment % 1 !== 0 ? 1 : 0;
-        runCountTo(
-          invRef.current,
-          building.investment,
-          invDecimals,
-          "$",
-          "M",
-          1600
-        );
+        if (building.investment !== undefined) {
+          const invDecimals = building.investment % 1 !== 0 ? 1 : 0;
+          runCountTo(
+            invRef.current,
+            building.investment,
+            invDecimals,
+            "$",
+            "M",
+            1600
+          );
+        }
       }, 600);
     },
     [clearCountAnimations, prefersReducedMotion, runCountTo]
@@ -307,15 +309,17 @@ export function BuildingDialog({
             </div>
           </div>
 
-          <div className="sp-inv">
-            <div className="k">Investment</div>
-            <div ref={invRef} className="v">
-              {currentBuilding.investmentText}
+          {currentBuilding.investmentText && (
+            <div className="sp-inv">
+              <div className="k">Investment</div>
+              <div ref={invRef} className="v">
+                {currentBuilding.investmentText}
+              </div>
+              {currentBuilding.investmentNote && (
+                <div className="note">{currentBuilding.investmentNote}</div>
+              )}
             </div>
-            {currentBuilding.investmentNote && (
-              <div className="note">{currentBuilding.investmentNote}</div>
-            )}
-          </div>
+          )}
 
           {currentBuilding.features.length > 0 && (
             <ul className="sp-feat">

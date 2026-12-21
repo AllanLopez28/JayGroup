@@ -148,6 +148,29 @@ export const buildings: Building[] = [
     cutoutAspectRatio: 0.994,
     url: "https://www.1889atlantic.com/",
   },
+  {
+    id: "60-west-125th",
+    name: "60 West 125th Street",
+    hood: "Harlem",
+    boro: "Manhattan",
+    address: "60 West 125th Street, New York, NY",
+    units: 141,
+    unitsLabel: "Units",
+    stories: 17,
+    status: "Completed",
+    tags: [],
+    features: [
+      "Landscaped rooftop terrace",
+      "Fitness center and tenant lounge",
+      "Co-working spaces and conference rooms",
+      "Bicycle room and laundry facilities",
+      "Outdoor garden and terrace",
+      "Near the 2/3 trains at 125th Street",
+    ],
+    image: "/images/buildings/60-west-125th.webp",
+    cutout: "/images/buildings/60-west-125th-cutout.webp",
+    cutoutAspectRatio: 0.797,
+  },
 ];
 
 export const skylineOrder: readonly Building["id"][] = [
@@ -156,6 +179,7 @@ export const skylineOrder: readonly Building["id"][] = [
   "dome",
   "1889-atlantic",
   "inwood",
+  "60-west-125th",
   "sunrose",
 ];
 
@@ -175,8 +199,8 @@ export const nextProjectSkyline: NextProjectSkyline = {
 export const portfolioStats: PortfolioStat[] = [
   {
     id: "buildings",
-    value: 6,
-    displayValue: "6",
+    value: 7,
+    displayValue: "7",
     label: "Featured residential buildings",
   },
   {
@@ -187,9 +211,9 @@ export const portfolioStats: PortfolioStat[] = [
   },
   {
     id: "homes",
-    value: 1447,
+    value: 1588,
     useSeparator: true,
-    displayValue: "1,447",
+    displayValue: "1,588",
     label: "Homes across these buildings",
   },
   {

@@ -16,6 +16,9 @@ import {
   routeLength,
 } from "./camera";
 
+/** Chips are 24px circles: keep their centres at least this far apart on screen. */
+const CHIP_GAP = 26;
+
 export function useLocationJourney() {
   const sectionRef = useRef<HTMLElement>(null);
   const activeStop = useRef(0);
@@ -88,8 +91,9 @@ export function useLocationJourney() {
       plane.style.transform = matrix.toString();
       route.style.strokeDashoffset = String(routeLength - drawn);
 
+      const pins: { x: number; y: number }[] = [];
       buildings.forEach((building, index) => {
-        const { element, marker, roof, height: fullHeight } = building;
+        const { element, roof, height: fullHeight } = building;
         const target = index < stop ? 1 : restingHeight;
         if (Math.abs(target - building.rise) > 0.001) {
           building.rise = lerp(building.rise, target, riseEasing);
@@ -102,18 +106,46 @@ export function useLocationJourney() {
         element.style.setProperty("--shadow-opacity", String(Math.min(1, building.rise * 1.4)));
 
         roof.z = roofHeight + 4;
-        const point = projectPoint(matrix, roof, width, height, perspective);
-        marker.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, -100%)`;
-        marker.style.visibility = point.x < -24 || point.x > width + 24 || point.y < -24 || point.y > height + 24
-          ? "hidden"
-          : "visible";
-        marker.toggleAttribute("data-distant", distant && index >= stop);
+        pins.push(projectPoint(matrix, roof, width, height, perspective));
 
         if (index === stop - 1) {
           roof.z = roofHeight + 2;
           const label = projectPoint(matrix, roof, width, height, perspective);
           callout.style.transform = `translate(${label.x}px, ${label.y}px) translate(-50%, calc(-100% - 16px))`;
         }
+      });
+
+      /* Buildings sit at their real coordinates, so neighbours (99 Fleet and The Fleet
+         share a block) can project onto the same spot. Only the number chips are spread
+         apart on screen until they stop touching; the active one never moves. */
+      const chips = pins.map(({ x, y }) => ({ x, y }));
+      for (let pass = 0; pass < 6; pass++) {
+        for (let a = 0; a < chips.length; a++) {
+          for (let b = a + 1; b < chips.length; b++) {
+            let dx = chips[b].x - chips[a].x;
+            let dy = chips[b].y - chips[a].y;
+            let distance = Math.hypot(dx, dy);
+            if (distance >= CHIP_GAP) continue;
+            if (distance < 0.5) [dx, dy, distance] = [1, 0, 1];
+            const overlap = CHIP_GAP - distance;
+            const aFixed = a === stop - 1;
+            const bFixed = b === stop - 1;
+            const shareA = aFixed ? 0 : bFixed ? 1 : 0.5;
+            const shareB = bFixed ? 0 : aFixed ? 1 : 0.5;
+            chips[a].x -= (dx / distance) * overlap * shareA;
+            chips[a].y -= (dy / distance) * overlap * shareA;
+            chips[b].x += (dx / distance) * overlap * shareB;
+            chips[b].y += (dy / distance) * overlap * shareB;
+          }
+        }
+      }
+      buildings.forEach(({ marker }, index) => {
+        const point = chips[index];
+        marker.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, -100%)`;
+        marker.style.visibility = point.x < -24 || point.x > width + 24 || point.y < -24 || point.y > height + 24
+          ? "hidden"
+          : "visible";
+        marker.toggleAttribute("data-distant", distant && index >= stop);
       });
 
       if (moving) requestFrame();

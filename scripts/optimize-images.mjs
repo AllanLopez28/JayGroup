@@ -65,6 +65,7 @@ const MEASURE_ONLY = [
   "images/buildings/dome-cutout.webp",
   "images/buildings/sunrose-cutout.webp",
   "images/buildings/1889-atlantic-cutout.webp",
+  "images/buildings/60-west-125th-cutout.webp",
   "images/buildings/greenpoint-waterfront-cutout.webp",
 ];
 

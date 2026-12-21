@@ -14,8 +14,9 @@ export interface Building {
   unitsLabel: string;
   stories: number;
   status: string;
-  investment: number; /* millones USD */
-  investmentText: string;
+  /** Millions USD. Leave out (with investmentText) when not public; the dialog then hides it. */
+  investment?: number;
+  investmentText?: string;
   investmentNote?: string;
   tags: string[];
   features: string[];

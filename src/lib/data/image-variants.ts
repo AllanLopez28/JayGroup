@@ -85,6 +85,11 @@ export const imageVariants: Record<string, ImageVariants> = {
     "width": 795,
     "height": 800
   },
+  "/images/buildings/60-west-125th-cutout.webp": {
+    "src": "/images/buildings/60-west-125th-cutout.webp",
+    "width": 775,
+    "height": 972
+  },
   "/images/buildings/greenpoint-waterfront-cutout.webp": {
     "src": "/images/buildings/greenpoint-waterfront-cutout.webp",
     "width": 585,
