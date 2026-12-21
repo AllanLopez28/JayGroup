@@ -3,32 +3,20 @@
   --gap: clamp(10px, 1.05vw, 20px);
   --narrow: calc(var(--h) * 0.56);
   --wide: calc(var(--h) * 0.84);
-  padding-block: clamp(56px, 7vw, 140px) clamp(48px, 4vw, 72px);
+  --drift: clamp(18px, 2.4vw, 44px);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  /* top gap stays just above --drift, so the parallax never reaches the banner */
+  padding-block: clamp(28px, 3.2vw, 60px) clamp(48px, 4vw, 72px);
   background: #fafafa;
-  overflow: hidden;
+  /* clip sideways only, so the vertical drift never gets cut */
+  overflow-x: clip;
 }
 
-.viewport {
-  overflow: hidden;
-}
-
-.track {
+/* Wider than the screen and centred: the outer columns bleed off both edges */
+.strip {
   display: flex;
-  width: max-content;
-  animation: drift 90s linear infinite;
-}
-
-/* Hover to look closer */
-@media (hover: hover) and (pointer: fine) {
-  .track:hover {
-    animation-play-state: paused;
-  }
-}
-
-.set {
-  display: flex;
+  justify-content: center;
   gap: var(--gap);
-  padding-right: var(--gap);
   height: var(--h);
 }
 
@@ -62,24 +50,98 @@
 
 .tile img {
   object-fit: cover;
+  transition: transform 1.4s var(--ease);
+}
+
+/* ── Unveil: each tile opens upward, column by column, as the strip enters ── */
+.tile {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.3s var(--ease) calc(var(--i, 0) * 90ms);
+}
+
+.tile img {
+  transform: scale(1.18);
+  transition: transform 1.8s var(--ease) calc(var(--i, 0) * 90ms);
+}
+
+.section[data-in] .tile {
+  clip-path: inset(0);
+}
+
+.section[data-in] .tile img {
+  transform: scale(1);
+}
+
+/* Hover: slow push-in, once the unveil is over */
+@media (hover: hover) and (pointer: fine) {
+  .section[data-in] .tile:hover img {
+    transform: scale(1.05);
+    transition: transform 1.2s var(--ease);
+  }
+}
+
+/* ── Scroll parallax: neighbouring columns drift in opposite directions ── */
+@supports (animation-timeline: view()) {
+  .up,
+  .down {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+
+  .down {
+    animation-direction: reverse;
+  }
 }
 
 @keyframes drift {
+  from {
+    transform: translate3d(0, var(--drift), 0);
+  }
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(0, calc(var(--drift) * -1), 0);
   }
 }
 
-/* No drift: the strip becomes a plain horizontal scroller */
-@media (prefers-reduced-motion: reduce) {
-  .viewport {
+/* Phones: a swipeable strip that starts at the first photo */
+@media (max-width: 700px) {
+  .section {
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
     scrollbar-width: none;
   }
-  .track {
+  .section::-webkit-scrollbar {
+    display: none;
+  }
+  .strip {
+    justify-content: flex-start;
+    width: max-content;
+    padding-inline: 20px;
+  }
+  .tall,
+  .stack,
+  .feature {
+    scroll-snap-align: start;
+  }
+  /* the drift would need vertical room the swipe strip does not have */
+  .up,
+  .down {
     animation: none;
   }
-  .set[aria-hidden] {
-    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile img,
+  .section[data-in] .tile:hover img {
+    clip-path: none;
+    transform: none;
+    transition: none;
+  }
+  .up,
+  .down {
+    animation: none;
   }
 }

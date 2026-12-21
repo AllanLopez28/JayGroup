@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { collageColumns, type CollageColumn, type CollagePhoto } from "@/lib/data/collage";
+import { InView } from "./retail/InView";
 import styles from "./collage/Collage.module.css";
 
 // Must match Collage.module.css: strip height --h = clamp(340px, 32vw, 620px),
@@ -18,12 +20,12 @@ function sizesFor(photo: CollagePhoto, widthFactor: number, heightFactor: number
   ].join(", ");
 }
 
-function Tile({ photo, sizes, decorative }: { photo: CollagePhoto; sizes: string; decorative: boolean }) {
+function Tile({ photo, sizes, order }: { photo: CollagePhoto; sizes: string; order: number }) {
   return (
-    <div className={styles.tile}>
+    <div className={styles.tile} style={{ "--i": order } as CSSProperties}>
       <Image
         src={photo.src}
-        alt={decorative ? "" : photo.alt}
+        alt={photo.alt}
         fill
         sizes={sizes}
         quality={85}
@@ -33,40 +35,36 @@ function Tile({ photo, sizes, decorative }: { photo: CollagePhoto; sizes: string
   );
 }
 
-function Column({ column, decorative }: { column: CollageColumn; decorative: boolean }) {
+function Column({ column, index }: { column: CollageColumn; index: number }) {
+  // Odd and even columns drift in opposite directions while the page scrolls
+  const drift = index % 2 ? styles.up : styles.down;
   if (column.kind === "stack") {
     return (
-      <div className={styles.stack} data-short={column.short}>
+      <div className={`${styles.stack} ${drift}`} data-short={column.short}>
         {column.photos.map((photo, i) => {
           const isShort = (i === 0) === (column.short === "top");
-          return <Tile key={photo.src} photo={photo} sizes={sizesFor(photo, NARROW, isShort ? 1 / 3 : 2 / 3)} decorative={decorative} />;
+          return <Tile key={photo.src} photo={photo} order={index + i * 0.5} sizes={sizesFor(photo, NARROW, isShort ? 1 / 3 : 2 / 3)} />;
         })}
       </div>
     );
   }
   return (
-    <div className={column.kind === "feature" ? styles.feature : styles.tall}>
-      <Tile photo={column.photo} sizes={sizesFor(column.photo, column.kind === "feature" ? FEATURE : NARROW, 1)} decorative={decorative} />
+    <div className={`${column.kind === "feature" ? styles.feature : styles.tall} ${drift}`}>
+      <Tile photo={column.photo} order={index} sizes={sizesFor(column.photo, column.kind === "feature" ? FEATURE : NARROW, 1)} />
     </div>
   );
 }
 
-/** Photo strip of homes and amenities that drifts slowly sideways (static with reduced motion). */
+/** Edge-to-edge photo strip of homes and amenities. Tiles unveil column by column when the
+ *  strip scrolls into view, then the columns drift apart with the scroll (static with reduced motion). */
 export function Collage() {
   return (
-    <section className={styles.section} aria-label="Homes and amenities">
-      <div className={styles.viewport}>
-        <div className={styles.track}>
-          {/* The set is drawn twice so the loop is seamless; the copy is hidden from assistive tech */}
-          {[false, true].map((copy) => (
-            <div key={String(copy)} className={styles.set} aria-hidden={copy || undefined}>
-              {collageColumns.map((column, i) => (
-                <Column key={i} column={column} decorative={copy} />
-              ))}
-            </div>
-          ))}
-        </div>
+    <InView as="section" className={styles.section} aria-label="Homes and amenities" rootMargin="0px 0px -20% 0px">
+      <div className={styles.strip}>
+        {collageColumns.map((column, i) => (
+          <Column key={i} column={column} index={i} />
+        ))}
       </div>
-    </section>
+    </InView>
   );
 }

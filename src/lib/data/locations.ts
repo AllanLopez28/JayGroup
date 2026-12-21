@@ -61,7 +61,7 @@ function brooklyn(
   neighborhood: string,
   lat: number,
   lon: number,
-  details: Pick<Location, "status" | "opening" | "category">,
+  { image, ...details }: Pick<Location, "status" | "opening" | "category"> & { image?: string },
 ): Location {
   return {
     id,
@@ -70,7 +70,7 @@ function brooklyn(
     neighborhood: `${neighborhood}, Brooklyn`,
     borough: "Brooklyn",
     address: `${name}, Brooklyn, NY`,
-    image: photo(id),
+    image: photo(image ?? id),
     ...details,
   };
 }
@@ -86,7 +86,7 @@ export const locations = [
   }),
   featured("dome", 40.7303118, -73.951647, "dome-location"),
   brooklyn("679-grand-street", "679 Grand Street", "Williamsburg", 40.7117039, -73.9453217, { category: "Residential" }),
-  brooklyn("70-bushwick-avenue", "70 Bushwick Avenue", "Williamsburg", 40.71277, -73.94148, { category: "Residential" }),
+  brooklyn("70-bushwick-avenue", "70 Bushwick Avenue", "Williamsburg", 40.71277, -73.94148, { category: "Residential", image: "70-bushwick-avenue-location" }),
   brooklyn("17-troutman-street", "17 Troutman Street", "Bushwick", 40.697668, -73.9337736, { category: "Residential" }),
   brooklyn("735-737-bushwick-avenue", "735-737 Bushwick Avenue", "Bushwick", 40.6962526, -73.9298022, { category: "Residential" }),
   brooklyn("894-bushwick-avenue", "894 Bushwick Avenue", "Bushwick", 40.6933, -73.92552, { category: "Residential" }),
