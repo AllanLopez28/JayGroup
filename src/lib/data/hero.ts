@@ -2,7 +2,7 @@ import { getBuildingById } from "@/lib/data/buildings";
 import { siteConfig } from "@/lib/data/site";
 import type { HeroClip, NavItem } from "@/lib/types";
 
-// The shader binds one photo and one title texture for each of these four slots.
+// Each slide is one photo plus one title texture; the shader binds the visible ones to its slots.
 export const facadeSlides = [
   { buildingId: "inwood", name: "Inwood", src: "/images/hero/inwood-2.webp" },
   {
@@ -18,7 +18,12 @@ export const facadeSlides = [
   {
     buildingId: "99-fleet",
     name: "99 Fleet",
-    src: "/images/hero/99fleet.webp",
+    src: "/images/hero/99fleet-2.webp",
+  },
+  {
+    buildingId: "sunrose",
+    name: "Sunrose",
+    src: "/images/hero/sunrose.webp",
   },
 ].map((slide) => {
   const building = getBuildingById(slide.buildingId);

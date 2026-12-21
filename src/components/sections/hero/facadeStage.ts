@@ -1,4 +1,8 @@
 import { facadeSlides as SLIDES } from "@/lib/data/hero";
+
+/** Photo/layer sampler pairs in the shader (8 texture units, the WebGL minimum). */
+const SLOTS = 4;
+const wrap = (x: number, n: number) => ((x % n) + n) % n;
 import { archivo } from "@/lib/fonts";
 import { VERT, FRAG } from "./facadeShaders";
 
@@ -183,14 +187,19 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
       "uAsp",
       "uReady",
     ].forEach((n) => (uni[n] = gl.getUniformLocation(prog, n)));
+    /* The shader has SLOTS photo/layer samplers, but only ever shows three neighbouring
+       buildings at once, so any number of slides fits: draw() binds each slot to the
+       slide that currently passes through it. Textures are uploaded through unit 0. */
+    for (let k = 0; k < SLOTS; k++) {
+      gl.uniform1i(gl.getUniformLocation(prog, "p" + k), k);
+      gl.uniform1i(gl.getUniformLocation(prog, "l" + k), SLOTS + k);
+    }
     SLIDES.forEach((s, i) => {
-      photoTex[i] = newTex(i);
-      gl.uniform1i(gl.getUniformLocation(prog, "p" + i), i);
-      layerTex[i] = newTex(4 + i);
-      gl.uniform1i(gl.getUniformLocation(prog, "l" + i), 4 + i);
+      photoTex[i] = newTex(0);
+      layerTex[i] = newTex(0);
       // empty layer = no title, no sky
       upload(
-        4 + i,
+        0,
         layerTex[i],
         new ImageData(new Uint8ClampedArray([0, 0, 0, 0]), 1, 1),
       );
@@ -243,7 +252,7 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
       if (state[i].layerKey !== "none") {
         state[i].layerKey = "none";
         upload(
-          4 + i,
+          0,
           layerTex[i],
           new ImageData(new Uint8ClampedArray([0, 0, 0, 0]), 1, 1),
         );
@@ -357,7 +366,7 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
        outline, shadow), not a colour. Mobile browsers premultiply ImageData
        on upload, which wipes R/G/B wherever the shadow (alpha) is 0, so the
        title vanished on phones while desktop kept it. */
-    gl.activeTexture(gl.TEXTURE0 + 4 + i);
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, layerTex[i]);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -391,10 +400,22 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     reveal: number,
     now: number,
   ) {
-    const asp = state.map((s) => s.aspect);
-    const ready = state.map((s) =>
-      s.loadedAt ? Math.max(0, Math.min(1, (now - s.loadedAt) / 500)) : 0,
-    );
+    // Slot k shows strip cell fi (k = fi mod SLOTS), which is slide fi mod N. The visible
+    // cells are floor(pos)-1 .. floor(pos)+2: four in a row, so no two share a slot.
+    const asp: number[] = [],
+      ready: number[] = [];
+    const base = Math.floor(pos) - 1;
+    for (let fi = base; fi < base + SLOTS; fi++) {
+      const k = wrap(fi, SLOTS),
+        i = wrap(fi, SLIDES.length),
+        s = state[i];
+      gl.activeTexture(gl.TEXTURE0 + k);
+      gl.bindTexture(gl.TEXTURE_2D, photoTex[i]);
+      gl.activeTexture(gl.TEXTURE0 + SLOTS + k);
+      gl.bindTexture(gl.TEXTURE_2D, layerTex[i]);
+      asp[k] = s.aspect;
+      ready[k] = s.loadedAt ? Math.max(0, Math.min(1, (now - s.loadedAt) / 500)) : 0;
+    }
     nextUniforms.set([
       ...[rect.cx, rect.cy, rect.hw, rect.hh, pos, vel, reveal],
       ...[DPR, canvas.width, canvas.height, ...asp, ...ready],
@@ -434,7 +455,7 @@ export function createFacadeStage(canvas: HTMLCanvasElement) {
     load(i: number, img: HTMLImageElement) {
       state[i].aspect = img.naturalWidth / img.naturalHeight;
       state[i].img = img;
-      upload(i, photoTex[i], img);
+      upload(0, photoTex[i], img);
       state[i].loadedAt = performance.now();
       dirty = true;
     },

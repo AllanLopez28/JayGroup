@@ -37,7 +37,10 @@ vec3 strip(float x, float y, float winAsp){
   // passes in front it turns into a frosted outline, so the name always stays readable.
   // It rides with the card (not the photo), so the rooftops slide across the letters.
   float sky = layer(i, uv).g;
-  float rise = abs(par) * 0.28 + (1.0 - uReveal) * 0.32;   // letters sink behind the roofs as a building leaves
+  // Opening drop: the letters land in ~60% of the reveal (ease-out), ahead of the facade bays
+  float drop = clamp(uReveal / 0.6, 0.0, 1.0);
+  drop = 1.0 - (1.0 - drop) * (1.0 - drop) * (1.0 - drop);
+  float rise = abs(par) * 0.28 + (1.0 - drop) * 0.32;      // letters sink behind the roofs as a building leaves
   vec2 tuv = vec2(lx, y + rise);
   vec4 tl = tuv.y < 1.0 ? layer(i, tuv) : vec4(0.0);
   float fill = tl.r, outline = tl.b;

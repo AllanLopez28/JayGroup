@@ -84,7 +84,7 @@ export const locations = [
     status: "In development",
     opening: "2028",
   }),
-  featured("dome", 40.7303118, -73.951647),
+  featured("dome", 40.7303118, -73.951647, "dome-location"),
   brooklyn("679-grand-street", "679 Grand Street", "Williamsburg", 40.7117039, -73.9453217, { category: "Residential" }),
   brooklyn("70-bushwick-avenue", "70 Bushwick Avenue", "Williamsburg", 40.71277, -73.94148, { category: "Residential" }),
   brooklyn("17-troutman-street", "17 Troutman Street", "Bushwick", 40.697668, -73.9337736, { category: "Residential" }),
