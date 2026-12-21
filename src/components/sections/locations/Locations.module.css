@@ -116,9 +116,9 @@
 
 .media {
   position: relative;
+  /* Always exactly 16:10: on short screens it shrinks in width instead of cropping */
   aspect-ratio: 16/10;
-  max-height: 26vh;
-  width: 100%;
+  width: min(100%, 26vh * 1.6);
   overflow: hidden;
   border-radius: 4px;
   background: var(--night-2);
@@ -751,14 +751,13 @@
     display: none;
   }
   .now {
-    grid-template-columns: 96px minmax(0,1fr);
+    grid-template-columns: 128px minmax(0,1fr);
     gap: 16px;
     align-items: center;
     padding: 16px var(--pad) 0;
   }
   .media {
-    aspect-ratio: 1;
-    max-height: none;
+    width: 100%;
     border-radius: 3px;
   }
   .nn {
@@ -812,7 +811,7 @@
 
 @media (max-width:420px) {
   .now {
-    grid-template-columns: 80px minmax(0,1fr);
+    grid-template-columns: 112px minmax(0,1fr);
   }
   .rail {
     gap: 2px;
@@ -867,7 +866,7 @@
     padding-top: 14px;
   }
   .media {
-    max-height: 24vh;
+    width: min(100%, 24vh * 1.6);
   }
   .nf {
     margin-top: 12px;
