@@ -1,0 +1,85 @@
+.section {
+  --h: clamp(340px, 32vw, 620px);
+  --gap: clamp(10px, 1.05vw, 20px);
+  --narrow: calc(var(--h) * 0.56);
+  --wide: calc(var(--h) * 0.84);
+  padding-block: clamp(56px, 7vw, 140px) clamp(48px, 4vw, 72px);
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.viewport {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: drift 90s linear infinite;
+}
+
+/* Hover to look closer */
+@media (hover: hover) and (pointer: fine) {
+  .track:hover {
+    animation-play-state: paused;
+  }
+}
+
+.set {
+  display: flex;
+  gap: var(--gap);
+  padding-right: var(--gap);
+  height: var(--h);
+}
+
+.tall,
+.stack {
+  flex: none;
+  width: var(--narrow);
+}
+
+.feature {
+  flex: none;
+  width: var(--wide);
+}
+
+.stack {
+  display: grid;
+  gap: var(--gap);
+  grid-template-rows: 1fr 2fr;
+}
+
+.stack[data-short="bottom"] {
+  grid-template-rows: 2fr 1fr;
+}
+
+.tile {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #ecebe8;
+}
+
+.tile img {
+  object-fit: cover;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* No drift: the strip becomes a plain horizontal scroller */
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .track {
+    animation: none;
+  }
+  .set[aria-hidden] {
+    display: none;
+  }
+}

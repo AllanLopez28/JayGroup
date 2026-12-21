@@ -4,16 +4,16 @@ import type { HeroClip, NavItem } from "@/lib/types";
 
 // The shader binds one photo and one title texture for each of these four slots.
 export const facadeSlides = [
-  { buildingId: "inwood", name: "Inwood", src: "/images/hero/inwood.webp" },
+  { buildingId: "inwood", name: "Inwood", src: "/images/hero/inwood-2.webp" },
   {
     buildingId: "1889-atlantic",
     name: "1889 Atlantic",
-    src: "/images/hero/1889-atlantic.webp",
+    src: "/images/hero/1889-atlantic-2.webp",
   },
   {
     buildingId: "the-fleet",
     name: "The Fleet",
-    src: "/images/hero/thefleet.webp",
+    src: "/images/hero/thefleet-2.webp",
   },
   {
     buildingId: "99-fleet",

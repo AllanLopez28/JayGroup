@@ -31,7 +31,7 @@ vec3 strip(float x, float y, float winAsp){
   vec2 uv = vec2(0.5 + (lx - 0.5) * range.x + par * 0.05 * range.x * s,
                  0.5 + (y - 0.5) * range.y);
   uv = clamp(uv, 0.001, 0.999);
-  vec3 c = photo(i, uv);
+  vec3 c = photo(i, uv) * 0.7;            // dim the photo; the title is composited after, at full white
 
   // Title sits "behind" the building: solid white over open sky; where the building
   // passes in front it turns into a frosted outline, so the name always stays readable.

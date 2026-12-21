@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    // 85 for photos that fill large cropped tiles (the collage); 75 stays the default
+    qualities: [75, 85],
   },
   async headers() {
     return [
