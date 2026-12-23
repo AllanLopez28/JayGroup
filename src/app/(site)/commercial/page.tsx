@@ -17,7 +17,7 @@ export default function CommercialPage() {
   return (
     <section id="commercial" className={`${styles.section} ${styles.listPage}`}>
       <div className={styles.listContainer}>
-        <CommercialList statuses={retail.flatMap(({ spaces }) => spaces.map(({ status }) => status))}>
+        <CommercialList>
           {retail.map((building) => <BuildingBlock key={building.slug} building={building} />)}
         </CommercialList>
       </div>

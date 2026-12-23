@@ -67,7 +67,7 @@ export function SpaceDetail({ building, space, overlay = false }: {
               <a className={styles.primaryAction} href={action.href}>{action.label} <ArrowIcon className={styles.icon} /></a>
             </div>
           </div>
-          <SpaceMosaic photos={spaceMosaicPhotos(building, space)} title={space.name} preload={!overlay} position={space.photos?.length ? undefined : space.cardPhotoPosition} />
+          <SpaceMosaic photos={spaceMosaicPhotos(building, space)} title={space.name} preload={!overlay} position={space.cardPhotoPosition} />
         </div>
         {others.length > 0 && (
           <section className={styles.more} aria-labelledby="commercial-more-title">

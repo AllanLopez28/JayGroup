@@ -3,55 +3,41 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
-import type { SpaceStatus } from "@/lib/types";
-import { useSpaceFilter } from "./CommercialList";
 import styles from "./Commercial.module.css";
 
-type Slide = { key: string; status: SpaceStatus; card: ReactNode };
+type Slide = { key: string; card: ReactNode };
 type Drag = { id: number; x: number; left: number; started: boolean };
 
 const offsetOf = (list: HTMLElement, item: HTMLElement) =>
   item.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
-export function SpaceCarousel({ label, buildingName, slides }: {
-  label: string;
+export function SpaceCarousel({ title, buildingName, slides }: {
+  /** Building heading, on the same line as the arrows. */
+  title: ReactNode;
   buildingName: string;
   slides: Slide[];
 }) {
-  const { key, matches } = useSpaceFilter();
   const track = useRef<HTMLUListElement>(null);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
-  const [position, setPosition] = useState({ index: 0, start: true, end: true });
-  const visible = slides.filter(({ status }) => matches(status));
-  const count = visible.length;
-
-  const visibleItems = useCallback(
-    () => Array.from(track.current?.children ?? []).filter((item): item is HTMLElement => item instanceof HTMLElement && !item.hidden),
-    [],
-  );
+  const progress = useRef<HTMLSpanElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  // Everything fits: no arrows and no progress line.
+  const fits = edges.start && edges.end;
 
   const update = useCallback(() => {
     const list = track.current;
     if (!list) return;
-    const items = visibleItems();
-    const left = list.scrollLeft;
-    const start = left <= 2;
-    const end = left >= list.scrollWidth - list.clientWidth - 2;
-    let index = 0;
-    let closest = Infinity;
-    items.forEach((item, i) => {
-      const distance = Math.abs(offsetOf(list, item) - left);
-      if (distance < closest) {
-        closest = distance;
-        index = i;
-      }
-    });
-    if (end && !start) index = items.length - 1;
-    setPosition((previous) => (previous.index === index && previous.start === start && previous.end === end ? previous : { index, start, end }));
-  }, [visibleItems]);
+    const max = list.scrollWidth - list.clientWidth;
+    const start = list.scrollLeft <= 2;
+    const end = list.scrollLeft >= max - 2;
+    if (progress.current && max > 2) {
+      const part = list.clientWidth / list.scrollWidth;
+      progress.current.style.width = `${part * 100}%`;
+      progress.current.style.marginInlineStart = `${(list.scrollLeft / max) * (1 - part) * 100}%`;
+    }
+    setEdges((previous) => (previous.start === start && previous.end === end ? previous : { start, end }));
+  }, []);
 
   useEffect(() => {
     const list = track.current;
@@ -60,14 +46,6 @@ export function SpaceCarousel({ label, buildingName, slides }: {
     observer.observe(list);
     return () => observer.disconnect();
   }, [update]);
-
-  // A new filter starts every carousel from its first card.
-  useEffect(() => {
-    const list = track.current;
-    if (!list) return;
-    list.scrollLeft = 0;
-    update();
-  }, [key, update]);
 
   function scrollToCard(list: HTMLUListElement, left: number) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -78,7 +56,7 @@ export function SpaceCarousel({ label, buildingName, slides }: {
     const list = track.current;
     if (!list) return;
     const origin = from ?? list.scrollLeft;
-    const offsets = visibleItems().map((item) => offsetOf(list, item));
+    const offsets = Array.from(list.children, (item) => offsetOf(list, item as HTMLElement));
     const left = direction < 0
       ? offsets.findLast((offset) => offset < origin - 2)
       : offsets.find((offset) => offset > origin + 2);
@@ -124,27 +102,26 @@ export function SpaceCarousel({ label, buildingName, slides }: {
     }
   }
 
-  const single = count < 2;
-
   return (
     <div className={styles.carousel}>
-      {!single && (
-        <div className={styles.carouselControls}>
-          <span className={styles.position} aria-hidden="true"><b>{pad(position.index + 1)}</b> / {pad(count)}</span>
-          <button type="button" className={`${styles.navArrow} ${styles.reverse}`} disabled={position.start} aria-label={`Previous space in ${buildingName}`} onClick={() => step(-1)}>
+      <header className={styles.buildingHeader}>
+        {title}
+        <div className={styles.carouselControls} hidden={fits}>
+          <button type="button" className={`${styles.navArrow} ${styles.reverse}`} disabled={edges.start} aria-label={`Previous space in ${buildingName}`} onClick={() => step(-1)}>
             <ArrowIcon className={styles.icon} />
           </button>
-          <button type="button" className={styles.navArrow} disabled={position.end} aria-label={`Next space in ${buildingName}`} onClick={() => step(1)}>
+          <button type="button" className={styles.navArrow} disabled={edges.end} aria-label={`Next space in ${buildingName}`} onClick={() => step(1)}>
             <ArrowIcon className={styles.icon} />
           </button>
         </div>
-      )}
+      </header>
       <ul
         ref={track}
         className={styles.track}
-        data-single={single || undefined}
-        tabIndex={0}
-        aria-label={label}
+        data-count={Math.min(slides.length, 3)}
+        data-overflow={!fits || undefined}
+        tabIndex={fits ? undefined : 0}
+        aria-label={`Spaces in ${buildingName}`}
         onScroll={() => requestAnimationFrame(update)}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
@@ -165,15 +142,11 @@ export function SpaceCarousel({ label, buildingName, slides }: {
           step(event.key === "ArrowLeft" ? -1 : 1);
         }}
       >
-        {slides.map(({ key: slideKey, card }) => {
-          const order = visible.findIndex((slide) => slide.key === slideKey);
-          return (
-            <li key={slideKey} hidden={order < 0} style={{ "--order": Math.max(order, 0) } as CSSProperties}>
-              {card}
-            </li>
-          );
-        })}
+        {slides.map(({ key, card }, order) => (
+          <li key={key} style={{ "--order": order } as CSSProperties}>{card}</li>
+        ))}
       </ul>
+      <div className={styles.progress} hidden={fits} aria-hidden="true"><span ref={progress} /></div>
     </div>
   );
 }
